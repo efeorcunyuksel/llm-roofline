@@ -148,10 +148,13 @@ management, which is what users experience.
   (b) configurations whose VRAM estimate is within **256 MiB** of the free GPU
   memory reported at load;
   (c) the final step to full offload, where block 0 moves to the GPU;
-  (d) the mid-sweep region where both devices are active for a comparable share
-  of the token time. Operationally, the GPU share
-  `s = (B_gpu/BW_gpu) / (B_gpu/BW_gpu + B_cpu/BW_cpu)`, computed with the measured
-  bandwidths, lies between **0.1 and 0.9**.
+  (d) the **low GPU duty-cycle region (both devices active)**: configurations
+  whose GPU share of the memory time,
+  `s = (B_gpu/BW_gpu) / (B_gpu/BW_gpu + B_cpu/BW_cpu)` computed with the measured
+  bandwidths, satisfies **0 < s ≤ 0.25**. (a) is the named special case of (d)
+  with the smallest share (7B Q8_0: s ≈ 0.014 at ngl 1). In the pilot, ngl 7
+  (s ≈ 0.05) and ngl 14 (s ≈ 0.12) lie inside (d). ngl 21 (s ≈ 0.28) lies
+  outside; it ran in P0 with a residual of about 0.
   Outside these regions the M1 residual is within **±10 %**.
 
 ## 4. Pre-named mechanisms for residuals
@@ -164,14 +167,27 @@ In order of expected importance:
   depends on the state. The pilot showed P8 (memory 405 MHz) at ngl 1, P4
   (memory 6001 MHz, SM 300–450 MHz) at ngl 7–14, and P0 at full clocks from ngl
   25 on (`docs/PILOT_REPORT.md`, section 14).
-  **Quantitative check:** for every split configuration, the predicted extra time
-  is `Δt_i = B_gpu * (1/BW_gpu(f) - 1/BW_gpu,peak)`, with
-  `BW_gpu(f) = BW_gpu,peak * f / 8501 MHz` and `f` the median memory clock during
-  token generation (from `nvidia.csv`). The report gives `Δt_i` and the fraction
-  of the M1 residual it explains at each configuration. (i) counts as supported
-  at a configuration where `Δt_i` has the sign of the residual and explains at
-  least 50 % of it. This mechanism was identified on pilot data, before any
-  confirmatory run.
+  **Quantitative check (both clocks):** for every split configuration, the
+  predicted extra time per token is
+
+  `Δt_i = B_gpu * (1/BW_gpu(f_mem) - 1/BW_gpu,peak) + n_g * c_gpu * (f_sm,peak/f_sm - 1)`
+
+  - `BW_gpu(f_mem) = BW_gpu,peak * f_mem / 8501 MHz`.
+  - `n_g * c_gpu` is the fitted GPU overhead of the configuration (per_layer form).
+  - `f_mem` and `f_sm` are the median memory and SM clocks during token
+    generation (from `nvidia.csv`).
+  - `f_sm,peak` is the median SM clock of the full-offload P0 runs (≈ 2640 MHz).
+
+  Rationale: weight reads are bandwidth-bound and scale with the memory clock.
+  Per-unit kernel-launch and synchronisation latency scales inversely with the SM
+  clock. The report gives `Δt_i` and the fraction of the M1 residual it explains
+  at each configuration. (i) counts as supported at a configuration where
+  `Δt_i` explains at least 50 % of the residual. This mechanism was identified on
+  pilot data, before any confirmatory run.
+
+  For reference only (pilot data, not confirmatory): the share explained was
+  78 % at 7B Q8_0 ngl 1 (45.1 of 58.1 ms), 58 % at ngl 7, 44 % at ngl 14 and 96 %
+  at ngl 21; at 7B Q4_K_M ngl 14 it was 43 %.
 - **(ii) Shared CPU/GPU power budget** (Dynamic Boost, package PL1/PL2): CPU-resident
   layers would run slower in split runs than in CPU-only calibration, and the
   first repetition would be faster. This is a secondary candidate: GPU power was
@@ -207,9 +223,11 @@ reach the 6-core bandwidth (38.5 vs 39.0 GB/s), so it cannot discriminate.
 - **D1:** ngl 0 with `scripts/diag_gpu_load.py` keeping the GPU at about 100 %
   utilisation, against ngl 0 without it. This tests (ii). A slowdown of the
   CPU-only run by more than the run-to-run spread (2 × CV) supports (ii).
-- **D2:** ngl 1 and ngl 14 with GPU clocks locked (`nvidia-smi -lgc`, an
-  administrator step), against the same configurations unlocked. This tests (i)
-  independently of the power-management setting.
+- **D2:** ngl 1 and ngl 14 with GPU clocks locked, against the same
+  configurations unlocked. Owner step: run `nvidia-smi -lgc 2600,3105` in an
+  administrator prompt before the locked runs and `nvidia-smi -rgc` after them
+  (`env/NVIDIA_SETTINGS.md`). This tests (i) independently of the
+  power-management setting.
 
 ## 7. Predicted curves
 
@@ -231,8 +249,9 @@ and committed before any test run.
 4. H2: the half-point configuration; `evaluate` reports the shortfall of measured
    tokens/s against the baseline.
 5. H3: M1 residuals grouped by break region (a)–(d) and "regular".
-6. Mechanism (i): `Δt_i` and the fraction of the residual it explains, per
-   configuration, using the median memory clock from `nvidia.csv`.
+6. Mechanism (i): `Δt_i` (both clocks) and the fraction of the residual it
+   explains, per configuration, using the generation-window median memory and SM
+   clocks from `nvidia.csv`.
 7. Memory check: the fits/borderline/exceeds label (with the compute allowance of
    **96 MiB** and the free VRAM llama.cpp reported at load) against the outcome
    (ok/oom).

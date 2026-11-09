@@ -1,0 +1,69 @@
+
+Coreinfo v4.02 - Dump information on system CPU and memory topology
+Copyright (C) 2008-2026 Mark Russinovich
+Sysinternals - www.sysinternals.com
+
+
+Logical to Physical Processor Map:
+**------------------  Physical Processor 0    [P-CORE] (Hyperthreaded)
+--**----------------  Physical Processor 1    [P-CORE] (Hyperthreaded)
+----**--------------  Physical Processor 2    [P-CORE] (Hyperthreaded)
+------**------------  Physical Processor 3    [P-CORE] (Hyperthreaded)
+--------**----------  Physical Processor 4    [P-CORE] (Hyperthreaded)
+----------**--------  Physical Processor 5    [P-CORE] (Hyperthreaded)
+------------*-------  Physical Processor 6    [E-CORE]
+-------------*------  Physical Processor 7    [E-CORE]
+--------------*-----  Physical Processor 8    [E-CORE]
+---------------*----  Physical Processor 9    [E-CORE]
+----------------*---  Physical Processor 10   [E-CORE]
+-----------------*--  Physical Processor 11   [E-CORE]
+------------------*-  Physical Processor 12   [E-CORE]
+-------------------*  Physical Processor 13   [E-CORE]
+
+Logical Processor to Socket Map:
+********************  Socket 0
+
+Logical Processor to NUMA Node Map:
+********************  NUMA Node 0
+
+Logical Processor to Cache Map:
+**------------------  Data Cache          0, Level 1,   48 KB, Assoc  12, LineSize  64
+**------------------  Instruction Cache   0, Level 1,   32 KB, Assoc   8, LineSize  64
+**------------------  Unified Cache       0, Level 2,    1 MB, Assoc  10, LineSize  64
+********************  Unified Cache       1, Level 3,   24 MB, Assoc  12, LineSize  64
+--**----------------  Data Cache          1, Level 1,   48 KB, Assoc  12, LineSize  64
+--**----------------  Instruction Cache   1, Level 1,   32 KB, Assoc   8, LineSize  64
+--**----------------  Unified Cache       2, Level 2,    1 MB, Assoc  10, LineSize  64
+----**--------------  Data Cache          2, Level 1,   48 KB, Assoc  12, LineSize  64
+----**--------------  Instruction Cache   2, Level 1,   32 KB, Assoc   8, LineSize  64
+----**--------------  Unified Cache       3, Level 2,    1 MB, Assoc  10, LineSize  64
+------**------------  Data Cache          3, Level 1,   48 KB, Assoc  12, LineSize  64
+------**------------  Instruction Cache   3, Level 1,   32 KB, Assoc   8, LineSize  64
+------**------------  Unified Cache       4, Level 2,    1 MB, Assoc  10, LineSize  64
+--------**----------  Data Cache          4, Level 1,   48 KB, Assoc  12, LineSize  64
+--------**----------  Instruction Cache   4, Level 1,   32 KB, Assoc   8, LineSize  64
+--------**----------  Unified Cache       5, Level 2,    1 MB, Assoc  10, LineSize  64
+----------**--------  Data Cache          5, Level 1,   48 KB, Assoc  12, LineSize  64
+----------**--------  Instruction Cache   5, Level 1,   32 KB, Assoc   8, LineSize  64
+----------**--------  Unified Cache       6, Level 2,    1 MB, Assoc  10, LineSize  64
+------------*-------  Data Cache          6, Level 1,   32 KB, Assoc   8, LineSize  64
+------------*-------  Instruction Cache   6, Level 1,   64 KB, Assoc   8, LineSize  64
+------------****----  Unified Cache       7, Level 2,    2 MB, Assoc  16, LineSize  64
+-------------*------  Data Cache          7, Level 1,   32 KB, Assoc   8, LineSize  64
+-------------*------  Instruction Cache   7, Level 1,   64 KB, Assoc   8, LineSize  64
+--------------*-----  Data Cache          8, Level 1,   32 KB, Assoc   8, LineSize  64
+--------------*-----  Instruction Cache   8, Level 1,   64 KB, Assoc   8, LineSize  64
+---------------*----  Data Cache          9, Level 1,   32 KB, Assoc   8, LineSize  64
+---------------*----  Instruction Cache   9, Level 1,   64 KB, Assoc   8, LineSize  64
+----------------*---  Data Cache         10, Level 1,   32 KB, Assoc   8, LineSize  64
+----------------*---  Instruction Cache  10, Level 1,   64 KB, Assoc   8, LineSize  64
+----------------****  Unified Cache       8, Level 2,    2 MB, Assoc  16, LineSize  64
+-----------------*--  Data Cache         11, Level 1,   32 KB, Assoc   8, LineSize  64
+-----------------*--  Instruction Cache  11, Level 1,   64 KB, Assoc   8, LineSize  64
+------------------*-  Data Cache         12, Level 1,   32 KB, Assoc   8, LineSize  64
+------------------*-  Instruction Cache  12, Level 1,   64 KB, Assoc   8, LineSize  64
+-------------------*  Data Cache         13, Level 1,   32 KB, Assoc   8, LineSize  64
+-------------------*  Instruction Cache  13, Level 1,   64 KB, Assoc   8, LineSize  64
+
+Logical Processor to Group Map:
+********************  Group 0

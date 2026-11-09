@@ -1,0 +1,19 @@
+﻿# powercfg /getactivescheme
+Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Dengeli)
+
+# powercfg /list
+
+Existing Power Schemes (* Active)
+-----------------------------------
+Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Dengeli) *
+
+
+# AC/DC status
+BatteryStatus EstimatedChargeRemaining
+------------- ------------------------
+            2                      100
+(BatteryStatus 2 = on AC power)
+
+# Windows 11 power mode overlay (registry; getoverlayscheme not supported on this build)
+ActiveOverlayAcPowerScheme = ded574b5-45a0-4f42-8737-46345c09c238 -> Best performance
+ActiveOverlayDcPowerScheme =  -> 

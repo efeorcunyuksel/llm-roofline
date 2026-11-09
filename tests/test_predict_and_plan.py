@@ -165,6 +165,24 @@ def test_h3_summary():
     lines = [{"break_point": "a_output_unit_only", "err_pct_M1_fixed": -24.0},
              {"break_point": "regular", "err_pct_M1_fixed": 4.0},
              {"break_point": "regular", "err_pct_M1_fixed": -6.5},
-             {"break_point": "d_both_active", "err_pct_M1_fixed": None}]
+             {"break_point": "d_low_gpu_duty", "err_pct_M1_fixed": None}]
     h = predict.h3_summary(lines, "M1_fixed", 10.0)
     assert h["n_large"] == 1 and h["n_large_in_regions"] == 1 and h["regular_within_band"]
+
+
+def test_pstate_dt_both_clocks():
+    # pilot 7B Q8_0 ngl 1: 579 MB output matrix at 405 of 8501 MHz memory clock
+    dt_mem = predict.pstate_dt(579e6, 1, 260.1e9, 405, 2640, 2640, 50.8e-6)
+    assert abs(dt_mem - 579e6 * (8501 / 405 - 1) / 260.1e9) < 1e-12 and 0.044 < dt_mem < 0.046
+    # SM term only: 14 units x 50 us at 315 instead of 2640 MHz
+    dt_sm = predict.pstate_dt(0.0, 14, 260.1e9, 8501, 315, 2640, 14 * 50e-6)
+    assert abs(dt_sm - 14 * 50e-6 * (2640 / 315 - 1)) < 1e-12
+    # clocks at or above the reference add nothing
+    assert predict.pstate_dt(1e9, 29, 260.1e9, 8501, 2700, 2640, 1e-3) == 0.0
+
+
+def test_gpu_overhead_by_form():
+    assert predict.gpu_overhead({"c_gpu_unit_s": 2.0}, "per_layer", 3) == 6.0
+    assert predict.gpu_overhead({"c_gpu_s": 5.0}, "per_device", 3) == 5.0
+    assert predict.gpu_overhead({"c_s": 1.0}, "shared", 3) == 1.0
+    assert predict.gpu_overhead({"c_gpu_unit_s": 2.0}, "per_layer", 0) == 0.0

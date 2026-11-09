@@ -127,7 +127,7 @@ def summarize_csv(path: Path | str, t_from: dt.datetime | None = None,
         "power_median_w": med(power),
         "power_max_w": max(power) if power else None,
         "temp_max_c": max(temp) if temp else None,
-        "clock_sm_median_mhz": med(sm),
+        "clock_sm_median_mhz": med(sm) if sm else med(gr),  # old logs: graphics clock only
         "clock_gr_max_mhz": max(gr) if gr else None,
         "clock_mem_max_mhz": max(memclk) if memclk else None,
         "clock_mem_median_mhz": med(memclk),
