@@ -1,6 +1,6 @@
 {
   "plan_version": 2,
-  "created": "2026-11-09T16:18:42+01:00",
+  "created": "2026-11-09T17:13:40+01:00",
   "generator": "scripts/make_plan.py",
   "notes": [
     "run_bench.py shuffles the selected runs with a logged seed",
@@ -49,9 +49,11 @@
     "qwen2.5-7b-instruct-q4_k_m": {
       "name": "qwen2.5-7b-instruct-q4_k_m",
       "n_layer": 28,
-      "n_layer_source": "template (TODO: verify)",
-      "fit_boundary": null,
-      "bytes": 4683074240,
+      "n_layer_source": "GGUF (bytes_qwen2.5-7b-instruct-q4_k_m.json)",
+      "fit_boundary": 29,
+      "bytes": 4677120000,
+      "first_not_fitting": null,
+      "vram_budget_mib": 7100.0,
       "sweep": [
         0,
         1,
@@ -72,9 +74,11 @@
     "qwen2.5-7b-instruct-q8_0": {
       "name": "qwen2.5-7b-instruct-q8_0",
       "n_layer": 28,
-      "n_layer_source": "template (TODO: verify)",
-      "fit_boundary": null,
-      "bytes": 8100000000,
+      "n_layer_source": "GGUF (bytes_qwen2.5-7b-instruct-q8_0.json)",
+      "fit_boundary": 28,
+      "bytes": 8092571648,
+      "first_not_fitting": 29,
+      "vram_budget_mib": 7100.0,
       "sweep": [
         0,
         1,
@@ -95,9 +99,11 @@
     "qwen2.5-14b-instruct-q4_k_m": {
       "name": "qwen2.5-14b-instruct-q4_k_m",
       "n_layer": 48,
-      "n_layer_source": "template (TODO: verify)",
-      "fit_boundary": null,
-      "bytes": 8990000000,
+      "n_layer_source": "GGUF (bytes_qwen2.5-14b-instruct-q4_k_m.json)",
+      "fit_boundary": 41,
+      "bytes": 8982142976,
+      "first_not_fitting": 42,
+      "vram_budget_mib": 7100.0,
       "sweep": [
         0,
         1,
@@ -111,7 +117,12 @@
         28,
         32,
         36,
+        38,
+        39,
         40,
+        41,
+        42,
+        43,
         44,
         45,
         46,
@@ -124,7 +135,7 @@
   "estimated_hours": {
     "calibration": 0.26,
     "intervention": 0.09,
-    "test": 1.6
+    "test": 1.54
   },
   "runs": [
     {
@@ -504,12 +515,52 @@
       "ngl": 36
     },
     {
+      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl38/t6",
+      "phase": "test",
+      "session": "main",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 38
+    },
+    {
+      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl39/t6",
+      "phase": "test",
+      "session": "main",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 39
+    },
+    {
       "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl40/t6",
       "phase": "test",
       "session": "main",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 40
+    },
+    {
+      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl41/t6",
+      "phase": "test",
+      "session": "main",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 41
+    },
+    {
+      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl42/t6",
+      "phase": "test",
+      "session": "main",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 42
+    },
+    {
+      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl43/t6",
+      "phase": "test",
+      "session": "main",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 43
     },
     {
       "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl44/t6",

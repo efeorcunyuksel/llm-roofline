@@ -1,6 +1,6 @@
 {
   "plan_version": 2,
-  "created": "2026-11-09T16:18:42+01:00",
+  "created": "2026-11-09T17:13:40+01:00",
   "generator": "scripts/make_plan.py",
   "notes": [
     "phase 'pilot' is excluded from calibration and evaluation",
@@ -87,29 +87,35 @@
     "qwen2.5-7b-instruct-q4_k_m": {
       "name": "qwen2.5-7b-instruct-q4_k_m",
       "n_layer": 28,
-      "n_layer_source": "template (TODO: verify)",
-      "fit_boundary": null,
-      "bytes": 4683074240
+      "n_layer_source": "GGUF (bytes_qwen2.5-7b-instruct-q4_k_m.json)",
+      "fit_boundary": 29,
+      "bytes": 4677120000,
+      "first_not_fitting": null,
+      "vram_budget_mib": 7100.0
     },
     "qwen2.5-7b-instruct-q8_0": {
       "name": "qwen2.5-7b-instruct-q8_0",
       "n_layer": 28,
-      "n_layer_source": "template (TODO: verify)",
-      "fit_boundary": null,
-      "bytes": 8100000000
+      "n_layer_source": "GGUF (bytes_qwen2.5-7b-instruct-q8_0.json)",
+      "fit_boundary": 28,
+      "bytes": 8092571648,
+      "first_not_fitting": 29,
+      "vram_budget_mib": 7100.0
     },
     "qwen2.5-14b-instruct-q4_k_m": {
       "name": "qwen2.5-14b-instruct-q4_k_m",
       "n_layer": 48,
-      "n_layer_source": "template (TODO: verify)",
-      "fit_boundary": null,
-      "bytes": 8990000000
+      "n_layer_source": "GGUF (bytes_qwen2.5-14b-instruct-q4_k_m.json)",
+      "fit_boundary": 41,
+      "bytes": 8982142976,
+      "first_not_fitting": 42,
+      "vram_budget_mib": 7100.0
     }
   },
   "estimated_hours": {
     "microbench": 0.3,
-    "llama_bench": 0.6,
-    "total": 0.9
+    "llama_bench": 0.56,
+    "total": 0.86
   },
   "runs": [
     {
