@@ -41,9 +41,13 @@ the ratio of fitted to measured bandwidth is reported as "effective bandwidth
 efficiency".
 
 Calibration uses only fully resident configurations of Qwen2.5-Instruct
-0.5B/1.5B/3B/7B Q4_K_M: the CPU build with `-ngl 0`, and the CUDA build with
-`-ngl 99`. Both run with 6 threads, `-C 0x555 --cpu-strict 1`. That gives
-4 models x 2 devices = 8 points per session.
+0.5B/1.5B/3B/7B Q4_K_M at `-ngl 0` and at `-ngl 99`. All runs, calibration and
+test alike, use the **CUDA build** of llama.cpp with 6 threads,
+`-C 0x555 --cpu-strict 1`, `-fa off` and `-nopo 1`. With a single binary, the CPU
+kernels are the same in calibration and in the split sweep; the CPU-only build
+repacks Q4_K weights and would use different kernels. That gives 4 models x 2
+devices = 8 points per session. The CPU-only build at `-ngl 0` is run once per
+model as a side result (phase `build_check`) and is not used for the hypotheses.
 
 ### 2.2 Overhead form: chosen on pilot data, then fixed
 

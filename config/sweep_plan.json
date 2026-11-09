@@ -1,12 +1,13 @@
 {
   "plan_version": 2,
-  "created": "2026-11-09T17:13:40+01:00",
+  "created": "2026-11-09T17:14:14+01:00",
   "generator": "scripts/make_plan.py",
   "notes": [
     "run_bench.py shuffles the selected runs with a logged seed",
     "ngl 99 = full offload (llama.cpp caps it at n_layer + 1)",
     "test sweep ngl = n_layer + 1 is full offload; ngl = 1 offloads only the output layer",
-    "flash attention pinned off (-fa off) for every run"
+    "flash attention pinned off (-fa off) and op offload disabled (-nopo 1) for every run",
+    "CUDA build for every run except phase build_check (CPU build, repacked weights)"
   ],
   "defaults": {
     "n_prompt": 0,
@@ -16,6 +17,7 @@
     "cpu_mask": "0x555",
     "cpu_strict": 1,
     "flash_attn": "off",
+    "no_op_offload": 1,
     "extra_args": []
   },
   "models": {
@@ -135,15 +137,16 @@
   "estimated_hours": {
     "calibration": 0.26,
     "intervention": 0.09,
+    "build_check": 0.08,
     "test": 1.54
   },
   "runs": [
     {
-      "key": "calibration/day1/qwen2.5-0.5b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "calibration/day1/qwen2.5-0.5b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "calibration",
       "session": "day1",
       "model": "qwen2.5-0.5b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -155,11 +158,11 @@
       "ngl": 99
     },
     {
-      "key": "calibration/day2/qwen2.5-0.5b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "calibration/day2/qwen2.5-0.5b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "calibration",
       "session": "day2",
       "model": "qwen2.5-0.5b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -171,21 +174,29 @@
       "ngl": 99
     },
     {
-      "key": "intervention/day1/qwen2.5-0.5b-instruct-q4_k_m/cpu/ngl0/t3",
+      "key": "intervention/day1/qwen2.5-0.5b-instruct-q4_k_m/cuda/ngl0/t3",
       "phase": "intervention",
       "session": "day1",
       "model": "qwen2.5-0.5b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0,
       "threads": 3,
       "cpu_mask": "0x15"
     },
     {
-      "key": "calibration/day1/qwen2.5-1.5b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "build_check/day1/qwen2.5-0.5b-instruct-q4_k_m/cpu/ngl0/t6",
+      "phase": "build_check",
+      "session": "day1",
+      "model": "qwen2.5-0.5b-instruct-q4_k_m",
+      "exe": "cpu",
+      "ngl": 0
+    },
+    {
+      "key": "calibration/day1/qwen2.5-1.5b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "calibration",
       "session": "day1",
       "model": "qwen2.5-1.5b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -197,11 +208,11 @@
       "ngl": 99
     },
     {
-      "key": "calibration/day2/qwen2.5-1.5b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "calibration/day2/qwen2.5-1.5b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "calibration",
       "session": "day2",
       "model": "qwen2.5-1.5b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -213,21 +224,29 @@
       "ngl": 99
     },
     {
-      "key": "intervention/day1/qwen2.5-1.5b-instruct-q4_k_m/cpu/ngl0/t3",
+      "key": "intervention/day1/qwen2.5-1.5b-instruct-q4_k_m/cuda/ngl0/t3",
       "phase": "intervention",
       "session": "day1",
       "model": "qwen2.5-1.5b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0,
       "threads": 3,
       "cpu_mask": "0x15"
     },
     {
-      "key": "calibration/day1/qwen2.5-3b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "build_check/day1/qwen2.5-1.5b-instruct-q4_k_m/cpu/ngl0/t6",
+      "phase": "build_check",
+      "session": "day1",
+      "model": "qwen2.5-1.5b-instruct-q4_k_m",
+      "exe": "cpu",
+      "ngl": 0
+    },
+    {
+      "key": "calibration/day1/qwen2.5-3b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "calibration",
       "session": "day1",
       "model": "qwen2.5-3b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -239,11 +258,11 @@
       "ngl": 99
     },
     {
-      "key": "calibration/day2/qwen2.5-3b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "calibration/day2/qwen2.5-3b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "calibration",
       "session": "day2",
       "model": "qwen2.5-3b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -255,21 +274,29 @@
       "ngl": 99
     },
     {
-      "key": "intervention/day1/qwen2.5-3b-instruct-q4_k_m/cpu/ngl0/t3",
+      "key": "intervention/day1/qwen2.5-3b-instruct-q4_k_m/cuda/ngl0/t3",
       "phase": "intervention",
       "session": "day1",
       "model": "qwen2.5-3b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0,
       "threads": 3,
       "cpu_mask": "0x15"
     },
     {
-      "key": "calibration/day1/qwen2.5-7b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "build_check/day1/qwen2.5-3b-instruct-q4_k_m/cpu/ngl0/t6",
+      "phase": "build_check",
+      "session": "day1",
+      "model": "qwen2.5-3b-instruct-q4_k_m",
+      "exe": "cpu",
+      "ngl": 0
+    },
+    {
+      "key": "calibration/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "calibration",
       "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -281,11 +308,11 @@
       "ngl": 99
     },
     {
-      "key": "calibration/day2/qwen2.5-7b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "calibration/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "calibration",
       "session": "day2",
       "model": "qwen2.5-7b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -297,14 +324,22 @@
       "ngl": 99
     },
     {
-      "key": "intervention/day1/qwen2.5-7b-instruct-q4_k_m/cpu/ngl0/t3",
+      "key": "intervention/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t3",
       "phase": "intervention",
       "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0,
       "threads": 3,
       "cpu_mask": "0x15"
+    },
+    {
+      "key": "build_check/day1/qwen2.5-7b-instruct-q4_k_m/cpu/ngl0/t6",
+      "phase": "build_check",
+      "session": "day1",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cpu",
+      "ngl": 0
     },
     {
       "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6",

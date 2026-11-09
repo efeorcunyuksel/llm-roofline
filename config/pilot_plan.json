@@ -1,6 +1,6 @@
 {
   "plan_version": 2,
-  "created": "2026-11-09T17:13:40+01:00",
+  "created": "2026-11-09T17:14:14+01:00",
   "generator": "scripts/make_plan.py",
   "notes": [
     "phase 'pilot' is excluded from calibration and evaluation",
@@ -14,6 +14,7 @@
     "cpu_mask": "0x555",
     "cpu_strict": 1,
     "flash_attn": "off",
+    "no_op_offload": 1,
     "extra_args": []
   },
   "microbench": [
@@ -119,11 +120,11 @@
   },
   "runs": [
     {
-      "key": "pilot/pilot/qwen2.5-0.5b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "pilot/pilot/qwen2.5-0.5b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "pilot",
       "session": "pilot",
       "model": "qwen2.5-0.5b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -135,11 +136,11 @@
       "ngl": 99
     },
     {
-      "key": "pilot/pilot/qwen2.5-1.5b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "pilot/pilot/qwen2.5-1.5b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "pilot",
       "session": "pilot",
       "model": "qwen2.5-1.5b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -151,11 +152,11 @@
       "ngl": 99
     },
     {
-      "key": "pilot/pilot/qwen2.5-3b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "pilot/pilot/qwen2.5-3b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "pilot",
       "session": "pilot",
       "model": "qwen2.5-3b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {
@@ -167,11 +168,11 @@
       "ngl": 99
     },
     {
-      "key": "pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cpu/ngl0/t6",
+      "key": "pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "pilot",
       "session": "pilot",
       "model": "qwen2.5-7b-instruct-q4_k_m",
-      "exe": "cpu",
+      "exe": "cuda",
       "ngl": 0
     },
     {

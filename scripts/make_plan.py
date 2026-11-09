@@ -1,11 +1,17 @@
 """Generate the run plans: config/sweep_plan.json (main study) and config/pilot_plan.json.
 
 Main plan phases
-  calibration   the four Q4_K_M models, fully resident: CPU build -ngl 0 and CUDA
-                build -ngl 99, in two sessions (day1, day2)
-  intervention  the same four models on the CPU build with 3 P-cores instead of 6
+  calibration   the four Q4_K_M models, fully resident: -ngl 0 and -ngl 99, in two
+                sessions (day1, day2)
+  intervention  the same four models at -ngl 0 with 3 P-cores instead of 6
                 (checks that CPU-only time follows the measured bandwidth change)
-  test          -ngl sweep on the CUDA build for the three test models
+  test          -ngl sweep for the three test models
+  build_check   optional side result: the CPU-only build at -ngl 0 for the four
+                Q4_K_M models. That build repacks Q4_K weights (CPU_REPACK buffer),
+                the CUDA build at -ngl 0 does not.
+
+Every run except build_check uses the CUDA build, also at -ngl 0, so the CPU-side
+kernels are the same in calibration and in the split sweep.
 
 -ngl values of the test sweep (llama.cpp b12224 offloads the output layer first, so
 ngl = 1 moves only the output matrix, and full offload is ngl = n_layer + 1):
@@ -20,7 +26,7 @@ run on the file; otherwise from config/models.template.json (marked in the plan)
 Pilot plan (phase "pilot", excluded from all analyses): micro-benchmark repeats
 (executed by run_pilot.py) and a short llama-bench set.
 
-All runs use -fa off (see README). The run order is NOT decided here;
+All runs use -fa off and -nopo 1 (see README). The run order is NOT decided here;
 run_bench.py shuffles at run time.
 
 Usage: python scripts/make_plan.py [--pilot-out config/pilot_plan.json]
@@ -40,7 +46,7 @@ CALIBRATION_MODELS = ["qwen2.5-0.5b-instruct-q4_k_m", "qwen2.5-1.5b-instruct-q4_
 TEST_MODELS = ["qwen2.5-7b-instruct-q8_0", "qwen2.5-14b-instruct-q4_k_m",
                "qwen2.5-7b-instruct-q4_k_m"]
 DEFAULTS = {"n_prompt": 0, "n_gen": 128, "reps": 5, "threads": 6, "cpu_mask": "0x555",
-            "cpu_strict": 1, "flash_attn": "off", "extra_args": []}
+            "cpu_strict": 1, "flash_attn": "off", "no_op_offload": 1, "extra_args": []}
 MASK_3P = "0x15"   # logical CPUs 0,2,4: a subset of the 6-P-core set 0x555
 
 # Rough constants for the wall-time estimate only (not used by any analysis).
@@ -132,9 +138,10 @@ def make_plan(sessions=("day1", "day2")) -> dict:
     for m in CALIBRATION_MODELS:
         models[m] = model_info(m)
         for s in sessions:
-            _add(runs, "calibration", s, m, "cpu", 0)
+            _add(runs, "calibration", s, m, "cuda", 0)
             _add(runs, "calibration", s, m, "cuda", 99)
-        _add(runs, "intervention", sessions[0], m, "cpu", 0, threads=3, cpu_mask=MASK_3P)
+        _add(runs, "intervention", sessions[0], m, "cuda", 0, threads=3, cpu_mask=MASK_3P)
+        _add(runs, "build_check", sessions[0], m, "cpu", 0)
     for m in TEST_MODELS:
         info = models.get(m) or model_info(m)
         models[m] = info
@@ -149,7 +156,8 @@ def make_plan(sessions=("day1", "day2")) -> dict:
             "run_bench.py shuffles the selected runs with a logged seed",
             "ngl 99 = full offload (llama.cpp caps it at n_layer + 1)",
             "test sweep ngl = n_layer + 1 is full offload; ngl = 1 offloads only the output layer",
-            "flash attention pinned off (-fa off) for every run",
+            "flash attention pinned off (-fa off) and op offload disabled (-nopo 1) for every run",
+            "CUDA build for every run except phase build_check (CPU build, repacked weights)",
         ],
         "defaults": DEFAULTS,
         "models": models,
@@ -163,7 +171,7 @@ def make_pilot_plan() -> dict:
     models = {}
     for m in CALIBRATION_MODELS:
         models[m] = model_info(m)
-        _add(runs, "pilot", "pilot", m, "cpu", 0)
+        _add(runs, "pilot", "pilot", m, "cuda", 0)
         _add(runs, "pilot", "pilot", m, "cuda", 99)
     for m, ngls in PILOT_SWEEPS.items():
         models[m] = models.get(m) or model_info(m)

@@ -161,14 +161,28 @@ also `song2024powerinfer`).
 | `-fitt, --fit-target` | automatic fitting to device memory; default off | never used, so llama.cpp never changes `-ngl` |
 | `-lm, --load-mode` | default auto (memory-mapped where possible) | default, recorded |
 | `-lzm, --lazy-mode` | default auto | default, recorded |
-| `--repack <0\|1>` | default 1: CPU weights repacked for the host's SIMD kernels; the size in memory does not change (CPU_Mapped + CPU_REPACK = 373.71 MiB for the 0.5B) | default |
+| `--repack <0\|1>` | default 1: CPU weights repacked for the host's SIMD kernels; the size in memory does not change (CPU_Mapped + CPU_REPACK = 373.71 MiB for the 0.5B). Only the CPU-only build repacks; see below | default |
+| `-nopo, --no-op-offload <0\|1>` | default 0: large-batch operations on host-resident weights may run on the GPU | `1`, so every operation runs where its weights are (no effect at batch 1, removes ambiguity) |
 | `--no-warmup` | skips the warm-up run | **not** used; warm-up kept |
 | `-p 0 -n 128 -r 5` | token generation only, 128 tokens, 5 repetitions | as given |
 | `-o json` | JSON on stdout: build_commit, build_number, cpu_info, gpu_info, model_filename, model_type, model_size, model_n_params, n_threads, cpu_mask, cpu_strict, n_gpu_layers, n_gen, test_time, avg_ns, stddev_ns, avg_ts, stddev_ts, samples_ns, samples_ts and the other parameters | kept verbatim |
 | `-v` | verbose log on stderr; nothing is printed per generated token | used for every run |
 
-The load-log captures use `llama-completion` with the same `-ngl`, threads and
-`-fa`. In this build `llama-completion --fit` can adjust unset arguments to
+**Build choice.** At `-ngl 0` the CPU-only build repacks Q4_K weights, while
+the CUDA build keeps all host weights memory-mapped. Logs of the 0.5B at `-ngl 0`:
+
+```
+CPU build  (env/smoke_0.5B_ngl0.log):          CPU_Mapped ... (12 chunks) + CPU_REPACK model buffer size =    28.05 MiB
+CUDA build (env/smoke_0.5B_ngl0_cudabuild.log): CPU_Mapped model buffer size =   373.71 MiB   (no CPU_REPACK)
+```
+
+The two builds would therefore run different CPU kernels for the same layers. All
+calibration and test runs use the CUDA build, so the CPU part of a split model
+uses the same kernels as the CPU-only calibration point. The CPU-only build is run
+once per Q4_K_M model as a side result (phase `build_check`).
+
+The load-log captures use `llama-completion` with the same `-ngl`, threads,
+`-fa` and `--no-op-offload`. In this build `llama-completion --fit` can adjust unset arguments to
 device memory, so it is switched off explicitly (`--fit off`).
 
 ## 6. Usable VRAM

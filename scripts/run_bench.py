@@ -60,6 +60,8 @@ def build_bench_cmd(run: dict, model_file: Path, verbose: bool = True) -> list[s
         cmd += ["-C", run["cpu_mask"], "--cpu-strict", str(int(run.get("cpu_strict", 1)))]
     if run.get("flash_attn") is not None:
         cmd += ["-fa", str(run["flash_attn"])]
+    if run.get("no_op_offload") is not None:
+        cmd += ["-nopo", str(int(run["no_op_offload"]))]
     cmd += [str(x) for x in run.get("extra_args", [])]
     if verbose:
         cmd.append("-v")
@@ -75,6 +77,8 @@ def build_load_log_cmd(run: dict, model_file: Path) -> list[str]:
            "-no-cnv", "--no-warmup", "--fit", "off", "-v"]
     if run.get("flash_attn") is not None:
         cmd += ["-fa", str(run["flash_attn"])]
+    if run.get("no_op_offload"):
+        cmd.append("--no-op-offload")
     return cmd
 
 
@@ -130,6 +134,7 @@ def expected_label(model_key: str, ngl: int) -> dict:
     row = b["table"][min(max(ngl, 0), n_total)]
     return {"expected_vram_label": row["vram_label"], "expected_vram_est_mib": row["vram_est_mib"],
             "B_gpu": row["B_gpu"], "B_cpu": row["B_cpu"], "n_layer": b["hparams"]["n_layer"],
+            "gguf_tensor_bytes": b["tensor_bytes"],
             "_borderline_mib": b["assumptions"].get("borderline_mib", 256.0)}
 
 
@@ -165,7 +170,8 @@ def resolve_model(run: dict) -> Path:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plan", type=Path, default=common.CONFIG_DIR / "sweep_plan.json")
-    ap.add_argument("--phase", required=True, choices=["calibration", "test", "intervention", "pilot"],
+    ap.add_argument("--phase", required=True,
+                    choices=["calibration", "test", "intervention", "build_check", "pilot"],
                     help="which part of the plan to run")
     ap.add_argument("--session", default=None, help="only runs of this session tag (e.g. day1)")
     ap.add_argument("--models", default=None, help="comma-separated model names to keep")
@@ -307,6 +313,11 @@ def main(argv: list[str] | None = None) -> int:
             rec["t_token_s_mean"] = b["avg_ns"] / n_gen / 1e9
             rec["t_token_s_median"] = sorted(samples)[len(samples) // 2] / n_gen / 1e9
             rec["tg_ts"] = b["avg_ts"]
+            # llama-bench model_size is the sum of tensor bytes (not the file size)
+            rec["model_size"] = b.get("model_size")
+            rec["model_n_params"] = b.get("model_n_params")
+            if rec["model_size"] and rec.get("gguf_tensor_bytes"):
+                rec["model_size_vs_gguf_pct"] = 100 * (rec["model_size"] - rec["gguf_tensor_bytes"])                     / rec["gguf_tensor_bytes"]
             total = mon.get("vram_total_mib")
             peak = mon.get("vram_used_peak_mib")
             # With sysmem fallback disabled, a full VRAM together with an "exceeds" label

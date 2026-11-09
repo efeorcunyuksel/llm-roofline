@@ -93,10 +93,12 @@ def test_classify_and_label():
     assert run_bench.label_at_load(7500, 7106, 256) == "exceeds"
 
 
-def test_bench_command_pins_flash_attention_off():
+def test_bench_command_pins_flash_attention_off_and_no_op_offload():
     run = {**make_plan.DEFAULTS, "exe": "cuda", "ngl": 5}
     cmd = run_bench.build_bench_cmd(run, Path("m.gguf"))
     assert cmd[cmd.index("-fa") + 1] == "off"
+    assert cmd[cmd.index("-nopo") + 1] == "1"
+    assert "cuda" in cmd[0]
     assert cmd[cmd.index("-C") + 1] == "0x555" and cmd[cmd.index("--cpu-strict") + 1] == "1"
     assert cmd[-1] == "-v"
 
@@ -108,3 +110,9 @@ def test_overlap_model_equals_m1_when_resident_and_is_smaller_when_split():
     assert predict.t_overlap(p, "shared", resident) == predict.t_model(p, "shared", resident)
     assert predict.t_overlap(p, "shared", split) == pytest.approx(2e9 * B + 1e-3)
     assert predict.t_overlap(p, "shared", split) < predict.t_model(p, "shared", split)
+
+
+def test_plan_uses_cuda_build_except_build_check():
+    plan = make_plan.make_plan()
+    for r in plan["runs"]:
+        assert (r["exe"] == "cpu") == (r["phase"] == "build_check"), r["key"]

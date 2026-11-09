@@ -132,13 +132,18 @@ export LLM_ROOFLINE_MODELS_DIR=/path/to/gguf
    ```
 8. **Calibration** (two sessions on different days):
    `python scripts/run_bench.py --phase calibration --session day1`, then `--session day2`.
-   Optionally `--phase intervention` (CPU-only runs with 3 P-cores).
+   Optionally `--phase intervention` (CPU-only runs with 3 P-cores) and
+   `--phase build_check` (CPU-only build, side result).
 9. **Commit the predictions before testing:**
    `python scripts/predict.py fit --overhead <form chosen on the pilot>`, then commit
    `data/processed/predictions_committed.json` and the completed PREREGISTRATION.md.
 10. **Test sweeps:** `python scripts/run_bench.py --phase test --capture-load-log`
 11. **Evaluate and plot:** `python scripts/predict.py evaluate`, then
     `python scripts/plots.py --residuals data/processed/residuals_<stamp>.csv`
+
+Each successful run also stores llama-bench's `model_size` (the sum of tensor
+bytes, not the file size) and `model_n_params`, and the difference between
+`model_size` and the tensor total from `gguf_bytes.py` (`model_size_vs_gguf_pct`).
 
 `run_bench.py --dry-run` prints the shuffled command list without running
 anything. `--resume data/raw/<batch>` continues an interrupted batch in the same
@@ -147,8 +152,15 @@ order.
 ### What one benchmark run is
 
 ```
-llama-bench -m <model> -ngl <n> -t 6 -C 0x555 --cpu-strict 1 -p 0 -n 128 -r 5 -o json -fa off -v
+llama-bench -m <model> -ngl <n> -t 6 -C 0x555 --cpu-strict 1 -p 0 -n 128 -r 5 -o json -fa off -nopo 1 -v
 ```
+
+Every run uses the **CUDA build**, also at `-ngl 0`. The CPU-only build repacks
+Q4_K weights into a different memory layout (`CPU_REPACK` buffer) with different
+kernels, while the CUDA build at `-ngl 0` does not. Using one binary keeps the
+CPU-side kernels identical in calibration and in the split sweep. The CPU-only
+build is run once per Q4_K_M model at `-ngl 0` as a side result
+(`--phase build_check`).
 
 The run uses 6 threads pinned to one logical CPU per P-core (`0x555` = CPUs
 0,2,4,6,8,10). It generates 128 tokens with no prompt and repeats 5 times;
@@ -164,6 +176,9 @@ Flags that are pinned and the reasons:
 - `-fa off`: flash attention is off for every run, so both devices use the same
   class of attention kernel. At 256 KV cells, attention traffic is negligible
   next to the weights.
+- `-nopo 1` (no op offload): no operation runs on a device other than the one
+  that holds its weights. llama.cpp would only do this for large batches, so it
+  makes no difference at batch size 1, but pinning it removes the ambiguity.
 - `--cpu-strict 1`: without it, llama-bench treats `-C` only as a hint.
 - `-ngl` is always passed explicitly. The llama-bench default is -1, and the
   automatic fitting option `-fitt` stays off, so llama.cpp never changes the
