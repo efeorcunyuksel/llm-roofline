@@ -1,0 +1,3 @@
+batch 20261109-194141_pilot_diag_gpubusy: 1 runs, seed 1794249701, cooldown 0 s
+[1/1] pilot/diag_gpubusy/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6:     4.83 t/s  (peak VRAM 744.0 MiB, SM 2610.0 MHz, CPU load 41.62607407407408%, 135 s)
+results: data\raw\pilot2_20261109-193141\20261109-194141_pilot_diag_gpubusy\results.jsonl

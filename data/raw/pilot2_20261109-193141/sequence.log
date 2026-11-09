@@ -1,0 +1,6 @@
+start 19:31:41
+445 MiB, 42, P8
+quiet exit 0 19:41:31
+diag bench start 19:41:41
+diag exit 0 19:44:03
+end 19:44:55

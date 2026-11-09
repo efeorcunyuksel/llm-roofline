@@ -559,3 +559,127 @@ once more. If (A) holds, ngl 1 should rise from 4.16 towards about 5.4 t/s and
 ngl 14 from 7.28 towards about 8.9 t/s (M1 predictions 5.49 and 8.96 t/s).
 Whether the main study runs with that setting (it changes the system under
 test) is a design decision for the owner.
+
+## 15. Follow-up runs (pilot2, 2026-11-09 19:31–19:45)
+
+> Pilot data (`phase = "pilot"`), excluded from calibration and evaluation like
+> the rest of this report.
+
+Raw data: `data/raw/pilot2_20261109-193141/` (batches `…_pilot_quiet` and
+`…_pilot_diag_gpubusy`, `diag_gpu_load.json`, `sequence.log`,
+`cpu_load_gate.txt`); summary `pilot2_summary.json` in the same folder. Code at
+commit `8fb09b8`: unique run ids, 200 ms nvidia-smi logging with `clocks.sm`,
+`monitor_cpu.py` started by `run_bench.py` and pinned to CPU 19, nvidia-smi
+logger on CPU 18. Plan: `config/pilot2_plan.json`, as prepared in section 14.4.
+
+**Conditions and sequence.**
+- At 19:30 ComfyUI held 4093 MiB of VRAM. It was freed with its `/free`
+  endpoint, leaving 445 MiB in use.
+- CPU load gate: 30 s average 8.5 % at 19:31:29.
+- Quiet sweep (4 runs, shuffled): 19:31:41–19:41:31.
+- `diag_gpu_load.py --seconds 200 --cpu 17`: started 19:41:31, exited 19:44:55.
+- Diagnostic bench: 19:41:41–19:44:03.
+- **One deviation from 14.4:** the load script was pinned to CPU 17 instead of
+  the default 19, because CPU 19 is now used by the CPU logger. This is a
+  command-line option; no script was changed.
+- Both `run_bench.py` calls exited with 0. No run crashed, none was flagged
+  `suspect_sysmem_fallback`, and free VRAM at load was 7106 MiB as before.
+
+### 15.1 Results
+
+M1 = per_layer, fixed bandwidths, fitted on the pilot calibration subset
+(section 6). Clock, power, utilisation and CPU columns are medians over the
+200 ms samples inside the generation window (section 14 method). "CPU clock" is
+the effective clock of the six llama.cpp P-cores (PDH "% Processor Performance"
+× base clock).
+
+| Session | ngl (GPU blocks) | t/s | CV % | Rep 1 vs 2–5 | M1 t/s | M1 err % | Residual ms | SM / mem MHz | Main P-state (samples) | GPU W | util % | CPU clock MHz |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| quiet | 0 (0) | 4.94 | 1.16 | +0.7 % | 5.14 | −3.8 | +7.7 | 210 / 405 | P8 597 of 631 | 1.7 | 0 | 4646 |
+| quiet | 1 (0) | **3.90** | 1.71 | +2.8 % | 5.49 | **−29.1** | **+74.7** | **210 / 405** | **P8 756 of 796** | 3.0 | 17 | 4654 |
+| quiet | 14 (13) | 7.20 | 3.59 | +8.1 % | 8.96 | **−19.6** | +27.2 | **315 / 6001** | **P4 409 of 431** | 12.4 | 33 | 4651 |
+| quiet | 15 (14) | 7.31 | **5.44** | +10.6 % | 9.42 | **−22.4** | +30.7 | **330 / 6001** | **P4 400 of 427** | 12.6 | 29 | 4649 |
+| diag_gpubusy | 0 (0) | **4.83** | 0.28 | −0.1 % | 5.14 | −5.9 | +12.2 | 2610 / 8501 | P0 642 of 642 | **104.2** | 99 | **3854** |
+
+Comparison with the first pilot run of the same configuration: ngl 0 −5.4 %
+(4.94 vs 5.22), ngl 1 −6.4 % (3.90 vs 4.16), ngl 14 −1.1 % (7.20 vs 7.28). The
+whole quiet session ran slower than the first pilot at ngl 0 and 1. Total CPU
+load during the runs was 39–42 % (the six masked cores at 98–99 %).
+
+The GPU load script ran at a median of 31.2 TFLOP/s (fp16; min 24.2 over 189
+one-second intervals).
+
+### 15.2 Is (A) reproduced? Yes
+
+- **Same states as in the first pilot.** At ngl 1 the GPU again stays in P8
+  (210 MHz SM, 405 MHz memory) for 95 % of the 200 ms samples. At ngl 14 and 15
+  it stays in P4 (315–330 MHz SM, 6001 MHz memory). The large residuals sit
+  exactly in these configurations: +74.7 ms at ngl 1, +27.2 ms at ngl 14,
+  +30.7 ms at ngl 15.
+- **GPU busy time exceeds M1's GPU term.** util × token time, against M1's
+  GPU term:
+
+| ngl | GPU busy ms | M1 GPU term ms | Excess ms | Residual ms |
+|---|---|---|---|---|
+| 1 | 43.6 | 2.3 | +41.4 | +74.7 |
+| 14 | 45.8 | 15.3 | +30.5 | +27.2 |
+| 15 | 39.7 | 16.3 | +23.4 | +30.7 |
+
+  At ngl 14/15 the excess matches the residual to within 3–7 ms. At ngl 1 the
+  excess accounts for 41 of 75 ms. The session-wide CPU-side offset seen at
+  ngl 0 (+7.7 ms) explains a further part. About 25 ms remain unexplained;
+  P8 → active transition latency, which `utilization.gpu` does not count as
+  busy, is a candidate (interpretation).
+- **The first-repetition effect is on the GPU side.** Rep 1 is faster where
+  the SM clock in rep 1 was higher than afterwards: ngl 15 +10.6 % (705 →
+  330 MHz), ngl 14 +8.1 % (450 → 315 MHz). The effective CPU clock is the same
+  in rep 1 and reps 2–5 (194 % / 194 % of base) in all quiet runs.
+- **The CPU is not throttled in split runs.** The effective P-core clock at
+  ngl 1, 14 and 15 (4649–4654 MHz) equals the ngl 0 value (4646 MHz). At these
+  GPU power levels (3–13 W) the CPU runs at the same clock as in the CPU-only
+  run.
+
+### 15.3 Is (B) supported? The mechanism exists, but its effect on throughput stays below the threshold
+
+- **A busy GPU does lower the CPU clock.** With the GPU at 104 W (P0, 99 %
+  utilisation), the effective clock of the six llama.cpp P-cores dropped from
+  4646 to 3854 MHz (−17 %; mask mean 4620 → 3915 MHz in the run summary). Rep 1
+  ran at 173 % of base and reps 2–5 at 159 %, a decay within the run.
+- **Throughput barely moved.** CPU-only throughput fell from 4.94 to
+  4.83 t/s, i.e. **−2.2 %**. That is below the pre-set 3 % criterion
+  (section 14.4) but outside the two runs' CVs (1.16 % and 0.28 %).
+  Interpretation: CPU decode is memory-bound, so a 17 % lower core clock costs
+  only about 2 % throughput.
+- **(B) does not explain the split-run residuals.** In the split runs the GPU
+  draws 3–13 W and the CPU clock is not reduced (15.2). By the criterion in
+  14.4, (B) is not supported as a mechanism for the observed deviations. The
+  shared power budget is real and measurable, but at the GPU power levels of
+  mid-sweep configurations it has no effect on the CPU clock. Near full offload
+  the CPU share is small (≤ 0.3 of token time), so a 2 % CPU slowdown is
+  < 1 % of the token.
+
+### 15.4 Consequences (interpretation; decisions for the owner)
+
+1. **The dominant mid-sweep error is GPU DVFS, reproduced in two sessions.**
+   M1 assumes P0 bandwidth and P0 per-unit cost. For 7B Q8_0 the driver keeps
+   the GPU in P8 at ngl 1 and in P4 up to at least ngl 15, and reaches P0 only
+   from about ngl 21 on (section 14).
+2. **H2's second part would fail as proposed.** At the pre-registered half
+   point (ngl 15, 14 GPU blocks), measured t/s is **62.6 %** below the linear
+   baseline (7.31 vs 19.52 t/s). M1 is off by −22.4 %, outside the proposed
+   15 %.
+3. **Options before the pre-registration is fixed (2026-11-12):**
+   - (a) Keep the system as is: name GPU DVFS as a pre-named mechanism and as
+     a break-point category for H3.
+   - (b) Run with "Prefer maximum performance" for `llama-bench.exe`, so M1's
+     P0 assumptions hold, and report the default-driver behaviour as a
+     separate result.
+   - (c) Both: an intervention phase with the setting.
+
+   The direct test of (A) with that setting (section 14.4) is still pending
+   and needs the owner.
+4. **Session-to-session offset.** ngl 0 was 5.4 % slower than in the first
+   pilot. The calibration point of the final study is re-measured in the same
+   session as the sweep, which cancels such offsets. The pilot cannot say
+   whether the offset comes from background load, the new 200 ms loggers or
+   the machine state; the logs do not separate these.

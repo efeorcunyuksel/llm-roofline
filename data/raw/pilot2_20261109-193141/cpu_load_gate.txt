@@ -1,0 +1,15 @@
+2026-11-09T17:19:44 pre-micro try1: 30s avg 19,2% max 45,0% top: blender=280,WmiPrvSE#1=95,svchost#45=60,explorer=30
+2026-11-09T17:20:14 pre-micro try2: 30s avg 18,3% max 43,0% top: WmiPrvSE#3=18,System=9
+2026-11-09T17:20:44 pre-micro try3: 30s avg 8,9% max 33,0% top: WmiPrvSE#1=59,svchost#45=45,WmiPrvSE#3=22,System=9
+2026-11-09T17:21:14 pre-micro try4: 30s avg 11,0% max 25,0% top: Godot_v4.7.2-stable_win64=117,python#8=92,explorer=68,WmiPrvSE#3=19
+2026-11-09T17:21:45 pre-micro try5: 30s avg 16,0% max 26,0% top: Godot_v4.7.2-stable_win64=97,WmiPrvSE#3=18,svchost#45=13
+2026-11-09T17:22:15 pre-micro try6: 30s avg 11,7% max 32,0% top: Godot_v4.7.2-stable_win64=100,WmiPrvSE#3=23,WmiPrvSE#1=9
+2026-11-09T17:22:45 pre-micro try7: 30s avg 20,9% max 57,0% top: blender=295,Godot_v4.7.2-stable_win64=103,WmiPrvSE#1=59,svchost#45=49
+2026-11-09T17:23:26 pre-micro try1: 30s avg 14,1% max 32,0% top: Godot_v4.7.2-stable_win64=102,svchost#45=43,WmiPrvSE#1=34,WmiPrvSE#3=19
+2026-11-09T17:23:56 pre-micro try2: 30s avg 13,7% max 27,0% top: Godot_v4.7.2-stable_win64=112,WmiPrvSE#3=28,WmiPrvSE#1=23,esrv_svc=18
+2026-11-09T17:24:27 pre-micro try3: 30s avg 20,8% max 47,0% top: python#8=96,esrv_svc=45,WmiPrvSE#3=27,System=27
+2026-11-09T17:24:57 pre-micro try4: 30s avg 10,1% max 48,0% top: blender=309,explorer=95,svchost#68=33,MsMpEng=28
+2026-11-09T17:25:27 pre-micro try5: 30s avg 19,2% max 34,0% top: python#8=95,WmiPrvSE#3=27,opera#26=18,services=9
+2026-11-09T17:25:58 pre-micro try6: 30s avg 7,3% max 28,0% top: WmiPrvSE#1=23,svchost#45=19,WmiPrvSE#3=19
+2026-11-09T18:03:10 pre-build_check try1: 30s avg 7,9% max 39,0% top: WmiPrvSE#3=22,claude#2=9,Code#2=9
+2026-11-09T19:31:29 pre-pilot2 try1: 30s avg 8,5% max 21,0% top: MsMpEng=62,grep#2=38,WmiPrvSE#1=38,svchost#45=23

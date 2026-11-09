@@ -1,0 +1,6 @@
+batch 20261109-193142_pilot_quiet: 4 runs, seed 1794249102, cooldown 20 s
+[1/4] pilot/quiet/qwen2.5-7b-instruct-q8_0/cuda/ngl15/t6:     7.32 t/s  (peak VRAM 4488.0 MiB, SM 330.0 MHz, CPU load 40.698898678414146%, 91 s)
+[2/4] pilot/quiet/qwen2.5-7b-instruct-q8_0/cuda/ngl14/t6:     7.21 t/s  (peak VRAM 4252.0 MiB, SM 315.0 MHz, CPU load 39.236659436008715%, 93 s)
+[3/4] pilot/quiet/qwen2.5-7b-instruct-q8_0/cuda/ngl1/t6:     3.90 t/s  (peak VRAM 1170.0 MiB, SM 210.0 MHz, CPU load 41.128349282296604%, 167 s)
+[4/4] pilot/quiet/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6:     4.94 t/s  (peak VRAM 528.0 MiB, SM 210.0 MHz, CPU load 41.66686838124056%, 132 s)
+results: data\raw\pilot2_20261109-193141\20261109-193142_pilot_quiet\results.jsonl
