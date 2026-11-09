@@ -1,10 +1,19 @@
-# Pre-registration (TEMPLATE)
+# Pre-registration
 
-> **Status: draft.** Every value marked **[TBD]** is fixed after the pilot and
-> committed on **2026-11-12, before the main runs**. That commit, together with
-> `data/processed/predictions_committed.json`, must be dated before the first run
-> of the `test` phase. Any later change is listed under "Deviations" with its
-> reason.
+> **Status: DRAFT of 2026-11-09.** All values below are filled in from the pilot
+> (`docs/PILOT_REPORT.md`). The **final freeze commit** will be made on or before
+> **2026-11-12**, after (1) the owner has set "CUDA – Sysmem Fallback Policy =
+> Prefer No Sysmem Fallback" for the llama.cpp executables and (2) the three G1
+> configurations (14B Q4_K_M ngl 99, 7B Q8_0 ngl 28 and 29) have been re-run
+> once. That commit, together with `data/processed/predictions_committed.json`,
+> must be dated before the first confirmatory run (`calibration`, `test`,
+> `intervention`, `diagnostic`). Any later change is listed under "Deviations".
+>
+> **Added after the pilot, before any confirmatory run:** break region (d) and
+> mechanisms (i) and (ii) in section 4. They were added because the pilot showed
+> M1 errors of −24 % (−20 % in tokens/s) at ngl 1 and −19 % at ngl 14 for 7B Q8_0.
+> The overhead form and all numeric thresholds were also set from pilot data.
+> Pilot data never enter calibration or evaluation.
 
 ## 1. Question
 
@@ -35,23 +44,23 @@ tensor table by `scripts/gguf_bytes.py`.
 
 `BW_gpu` and `BW_cpu` are **fixed** to the independently measured
 micro-benchmark values: `scripts/bw_gpu.py`, and `scripts/bw_cpu_numba.py` with
-6 threads on 6 P-cores. Only the overhead parameters are fitted, on the
-calibration runs. A second fit with free bandwidths is reported as a diagnostic;
-the ratio of fitted to measured bandwidth is reported as "effective bandwidth
-efficiency".
+6 threads on 6 P-cores (median of 10 runs each). Only the overhead parameters
+are fitted, on the calibration runs. A second fit with free bandwidths is
+reported as a diagnostic; the ratio of fitted to measured bandwidth is reported
+as "effective bandwidth efficiency".
 
 Calibration uses only fully resident configurations of Qwen2.5-Instruct
-0.5B/1.5B/3B/7B Q4_K_M at `-ngl 0` and at `-ngl 99`. All runs, calibration and
-test alike, use the **CUDA build** of llama.cpp with 6 threads,
-`-C 0x555 --cpu-strict 1`, `-fa off` and `-nopo 1`. With a single binary, the CPU
-kernels are the same in calibration and in the split sweep; the CPU-only build
-repacks Q4_K weights and would use different kernels. That gives 4 models x 2
-devices = 8 points per session. The CPU-only build at `-ngl 0` is run once per
-model as a side result (phase `build_check`) and is not used for the hypotheses.
+0.5B/1.5B/3B/7B Q4_K_M at `-ngl 0` and at `-ngl 99`, in two sessions on
+different days. All runs, calibration and test alike, use the **CUDA build** of
+llama.cpp with 6 threads, `-C 0x555 --cpu-strict 1`, `-fa off` and `-nopo 1`.
+With a single binary, the CPU kernels are the same in calibration and in the
+split sweep; the CPU-only build repacks Q4_K weights and would use different
+kernels. The CPU-only build at `-ngl 0` is run once per model as a side result
+(phase `build_check`) and is not used for the hypotheses.
 
-### 2.2 Overhead form: chosen on pilot data, then fixed
+### 2.2 Overhead form: chosen on pilot data, fixed here
 
-Three forms are candidates (`predict.py --overhead`):
+Three forms were candidates (`predict.py --overhead`):
 
 | Form | overhead(n) | Parameters |
 |---|---|---|
@@ -59,20 +68,25 @@ Three forms are candidates (`predict.py --overhead`):
 | per_device | `c_cpu * [n_c > 0] + c_gpu * [n_g > 0]` | 2 |
 | per_layer | `n_c * c_cpu_unit + n_g * c_gpu_unit` | 2 |
 
-**Policy.** The form is chosen on the **pilot** calibration data: lowest
-leave-one-model-out mean absolute percentage error of the primary
-parameterisation, with AIC as the tie-breaker when the LOMO errors differ by less
-than [TBD] percentage points. The chosen form is written here on 2026-11-12. The
-final calibration is then **re-measured on fresh runs** (sessions day1 and day2);
-pilot runs never enter the final calibration or the evaluation.
+**Policy.** The form is chosen on the pilot calibration data: lowest
+leave-one-model-out (LOMO) MAPE of the primary parameterisation. AIC breaks a
+tie, and a tie means LOMO errors that differ by less than **1.0 percentage
+point**. The final calibration is re-measured on fresh runs (sessions day1 and
+day2); pilot runs never enter it.
 
-Chosen form: **[TBD after pilot]**.
+**Chosen form: `per_layer`.** On the 9-point pilot calibration subset, its LOMO
+MAPE was 5.57 %, against 6.84 % for shared and 8.08 % for per_device. The lead of
+1.27 points is outside the tie window, so AIC was not used. The 8-point
+sensitivity subset gave 3.44 % against 5.35 % and 6.10 %. The same choice
+follows from the 10-point subset selected by `predict.py --calib-only`, which
+also counts the 7B Q4_K_M ngl 29 sweep point as full offload: 5.03 % against
+6.18 % and 7.33 %.
 
-The reason for this policy is the 0.5B smoke test. All-GPU generation ran at
-331 tokens/s (3.0 ms per token for 374 MiB of weights), an effective 124 GB/s,
-about half of the measured 260 GB/s. A fixed per-token constant alone cannot
-describe overhead that grows with the number of kernel launches and
-synchronisations, that is, with the number of layers.
+The reason for considering overhead per layer is the 0.5B smoke test. All-GPU
+generation ran at 331 tokens/s (3.0 ms per token for 374 MiB of weights), an
+effective 124 GB/s, about half of the measured 260 GB/s. A fixed per-token
+constant cannot describe overhead that grows with the number of kernel launches
+and synchronisations.
 
 ### 2.3 Cross-device overhead (M2)
 
@@ -81,15 +95,15 @@ because `token_embd` stays in host memory) and one device-to-host copy (the
 logits) per token. This cost is inside the calibrated overhead. A split adds at
 most **one** further hand-off inside the graph: the activations crossing at the
 CPU/GPU boundary. Therefore `d = 1 x mean(round trip)/2` (`--extra-crossings 1`,
-`--d-stat mean`). The mean is used rather than the median because the latency
-distribution on Windows is multi-modal, and the mean is a conservative upper bound
-on the expected cost. With the self-test value `d ~ 25 us` against token times of
-roughly 10-200 ms, M2 is expected to differ from M1 by less than 0.3 %.
+`--d-stat mean`). The mean is a conservative upper bound on the expected cost of
+a multi-modal latency distribution. The pilot measured `d` = 20.9 µs (hidden size
+3584) and 24.4 µs (5120), against token times of 35–240 ms, so M2 is expected to
+differ from M1 by less than 0.1 %.
 
 **This is the pre-registered answer to "how is cross-device overhead accounted
 for".** The independently measured transfer and synchronisation cost is
 negligible. Any residual at split configurations much larger than `d` must come
-from other mechanisms, listed in advance in section 4.
+from other mechanisms, named in advance in section 4.
 
 ### 2.4 Alternative models: linear speedup; overlap/max
 
@@ -108,97 +122,162 @@ fitted parameters.
   maintainer reported that running CPU and GPU parts in parallel was slower than
   running them sequentially, because of synchronisation (`gaessler2023issue4667`).
   M3 is therefore expected to **under-predict** token time substantially at
-  intermediate `ngl`. It serves as a discriminating baseline: if M1 beats M3 by a
-  wide margin at mid-sweep, execution is sequential, as M1 assumes.
+  intermediate `ngl`. If M1 beats M3 by a wide margin at mid-sweep, execution is
+  sequential, as M1 assumes.
 
 ## 3. Hypotheses
 
-- **H1 (model vs baseline).** Across the out-of-sample `-ngl` sweeps of the three
-  test models, M1 with independently measured bandwidths (primary
+Test models: Qwen2.5-7B-Instruct Q8_0 (7.0 GiB of weights, at the VRAM limit),
+Qwen2.5-14B-Instruct Q4_K_M (8.0 GiB, exceeds it) and Qwen2.5-7B-Instruct Q4_K_M
+(4.1 GiB, fits; control). All test sweeps run under the driver's default power
+management, which is what users experience.
+
+- **H1 (model vs baseline).** Across the out-of-sample `-ngl` sweep of each of the
+  three test models, M1 with independently measured bandwidths (primary
   parameterisation) has a lower prediction error than the naive linear-speedup
   baseline. The error is MAPE over configurations that fit in GPU memory, and M1
-  must be lower by at least **[TBD]** percentage points per model.
+  must be lower by **at least 5 percentage points per model**.
 - **H2 (how wrong is linear intuition).** At the configuration closest to half of
-  the transformer blocks on the GPU, measured tokens/s lies below the
-  linear-speedup baseline by at least **[TBD] %** and within **[TBD] %** of M1's
-  prediction.
-- **H3 (where the model breaks).** Residuals of M1 larger than **[TBD] %** are
-  concentrated at pre-named break points:
+  the transformer blocks on the GPU (ngl 15 for the 7B models, ngl 25 for the 14B
+  model, since the output unit is offloaded first), measured tokens/s lies **at
+  least 25 % below** the linear-speedup baseline. M1's accuracy there is covered
+  by H1 and H3, not by H2.
+- **H3 (where the model breaks).** Residuals of M1 larger than **10 %** of the
+  measured token time are concentrated in four pre-named break regions:
   (a) `ngl = 1`, with only the output unit on the GPU;
-  (b) configurations within **[TBD] MiB** of the measured free GPU memory;
-  (c) the final step to full offload, where block 0 moves to the GPU.
-  Outside these points the residual is within **±[TBD] %**.
+  (b) configurations whose VRAM estimate is within **256 MiB** of the free GPU
+  memory reported at load;
+  (c) the final step to full offload, where block 0 moves to the GPU;
+  (d) the mid-sweep region where both devices are active for a comparable share
+  of the token time. Operationally, the GPU share
+  `s = (B_gpu/BW_gpu) / (B_gpu/BW_gpu + B_cpu/BW_cpu)`, computed with the measured
+  bandwidths, lies between **0.1 and 0.9**.
+  Outside these regions the M1 residual is within **±10 %**.
 
-The test models are Qwen2.5-7B-Instruct Q8_0 (about 7.5 GiB of weights, more than
-the usable VRAM), Qwen2.5-14B-Instruct Q4_K_M (more than the usable VRAM) and
-Qwen2.5-7B-Instruct Q4_K_M (fits; control).
-
-## 4. Pre-named candidate mechanisms for residuals
+## 4. Pre-named mechanisms for residuals
 
 In order of expected importance:
 
-1. Per-unit launch and synchronisation overhead that differs between the devices.
-2. CPU kernel efficiency at low layer counts (repacked Q4_K kernels, thread
-   spin/poll behaviour).
-3. GPU memory allocation near the limit (fragmentation, compute buffer).
-4. Transfer and synchronisation cost, bounded by the measured `d`.
+- **(i) GPU power-state (P-state) selection at low GPU duty cycle.** When the
+  GPU's share of the token time is small, the driver keeps it in a low P-state.
+  Memory and SM clocks then stay far below peak, so the effective GPU bandwidth
+  depends on the state. The pilot showed P8 (memory 405 MHz) at ngl 1, P4
+  (memory 6001 MHz, SM 300–450 MHz) at ngl 7–14, and P0 at full clocks from ngl
+  25 on (`docs/PILOT_REPORT.md`, section 14).
+  **Quantitative check:** for every split configuration, the predicted extra time
+  is `Δt_i = B_gpu * (1/BW_gpu(f) - 1/BW_gpu,peak)`, with
+  `BW_gpu(f) = BW_gpu,peak * f / 8501 MHz` and `f` the median memory clock during
+  token generation (from `nvidia.csv`). The report gives `Δt_i` and the fraction
+  of the M1 residual it explains at each configuration. (i) counts as supported
+  at a configuration where `Δt_i` has the sign of the residual and explains at
+  least 50 % of it. This mechanism was identified on pilot data, before any
+  confirmatory run.
+- **(ii) Shared CPU/GPU power budget** (Dynamic Boost, package PL1/PL2): CPU-resident
+  layers would run slower in split runs than in CPU-only calibration, and the
+  first repetition would be faster. This is a secondary candidate: GPU power was
+  only 3–14 W at the pilot's largest residuals. Tested by diagnostic D1 (section 6).
+- **(iii)** Per-unit launch and synchronisation overhead that differs between the
+  devices.
+- **(iv)** CPU kernel efficiency at low layer counts (thread spin/poll behaviour).
+- **(v)** Transfer and synchronisation cost, bounded by the measured `d`.
 
-## 5. Predicted curves
+## 5. Intervention: "maximum performance" power management
+
+The pilot result for (i) is tested by an intervention. The 3-P-core intervention
+of the earlier draft is dropped, because the pilot showed that 3 P-cores already
+reach the 6-core bandwidth (38.5 vs 39.0 GB/s), so it cannot discriminate.
+
+- **Condition:** NVIDIA per-program setting "Power management mode = Prefer
+  maximum performance" for `llama-bench.exe` (`env/NVIDIA_SETTINGS.md`). The
+  condition is recorded per run from the median memory clock during generation.
+  A batch counts as "maxperf" if the memory clock is at least 8000 MHz at ngl 1.
+- **Runs (phase `maxperf`):** 7B Q8_0 and 7B Q4_K_M at ngl {0, 1, 2, 4, 8, 15,
+  21, 25, 29} (18 runs), plus the four GPU-only calibration points (4 runs). The
+  calibration points re-fit `c_gpu_unit` under maxperf; everything else is
+  unchanged.
+- **Predictions:**
+  - Under maxperf, the M1 residual at ngl 1 and at ngl 15 shrinks to within
+    **±10 %**.
+  - The drop from ngl 0 to ngl 1 disappears. ngl 1 becomes faster than ngl 0 by
+    about the bandwidth saving on the output matrix,
+    `B_out * (1/BW_cpu - 1/BW_gpu)`; for 7B Q8_0 that is about 12.6 ms per token.
+
+## 6. Diagnostic runs (phase `diagnostic`, 7B Q8_0, each with a control in the same batch)
+
+- **D1:** ngl 0 with `scripts/diag_gpu_load.py` keeping the GPU at about 100 %
+  utilisation, against ngl 0 without it. This tests (ii). A slowdown of the
+  CPU-only run by more than the run-to-run spread (2 × CV) supports (ii).
+- **D2:** ngl 1 and ngl 14 with GPU clocks locked (`nvidia-smi -lgc`, an
+  administrator step), against the same configurations unlocked. This tests (i)
+  independently of the power-management setting.
+
+## 7. Predicted curves
 
 `data/processed/predictions_committed.json` (and the per-model CSVs
 `predictions_<model>.csv`) holds the predicted token time and tokens/s for every
-`ngl` of every test model under M1, M2 (fixed and free parameterisations) and the
-baseline. It also stores the fitted parameters, the micro-benchmark values used,
-the overhead-form comparison (AIC, LOMO) and the SHA-256 of every input file. It
-is written by `scripts/predict.py fit` from calibration data only and committed
-before any test run.
+`ngl` of every test model under M1, M2, M3 (fixed and free parameterisations)
+and the baseline. It also stores the fitted parameters, the micro-benchmark
+values used, the overhead-form comparison (AIC, LOMO) and the SHA-256 of every
+input file. It is written by `scripts/predict.py fit` from calibration data only
+and committed before any test run.
 
-## 6. Analysis plan
+## 8. Analysis plan
 
 1. `scripts/predict.py evaluate` reads the committed predictions and the test
    runs. Predictions are never refitted after test data exist.
 2. The measured value of a configuration is the median over runs of llama-bench's
    mean time per token (`avg_ns / n_gen`). Error = (predicted - measured) / measured.
 3. H1: MAPE per model and per method over configurations that ran (not OOM).
-4. H2: the configuration whose number of GPU blocks is closest to `n_layer / 2`;
-   `evaluate` reports the shortfall against the baseline and M1's error there.
-5. H3: M1 residuals grouped by break-point category (`output_unit_only`,
-   `near_vram_limit`, `final_step`, `regular`).
-6. Memory check: the fits/borderline/exceeds label (computed with the free VRAM
-   llama.cpp reported at load, `vram_free_at_load_mib`) against the outcome
+4. H2: the half-point configuration; `evaluate` reports the shortfall of measured
+   tokens/s against the baseline.
+5. H3: M1 residuals grouped by break region (a)–(d) and "regular".
+6. Mechanism (i): `Δt_i` and the fraction of the residual it explains, per
+   configuration, using the median memory clock from `nvidia.csv`.
+7. Memory check: the fits/borderline/exceeds label (with the compute allowance of
+   **96 MiB** and the free VRAM llama.cpp reported at load) against the outcome
    (ok/oom).
-7. M3 (overlap) is reported next to M1 and the linear baseline with the same
-   metrics. Its MAPE at split configurations is expected to exceed M1's.
-8. Sensitivity analyses, reported but not used for the hypotheses: the other
+8. M3 (overlap) is reported next to M1 and the linear baseline with the same
+   metrics.
+9. Sensitivity analyses, reported but not used for the hypotheses: the other
    overhead forms, the free-bandwidth fit, KV-cache reads included
    (`--include-kv`), and `d` from the median.
 
-## 7. Exclusion rules
+## 9. Exclusion rules
 
 - **Out-of-memory runs** are observations of a physical limit, not prediction
   errors. They are excluded from MAPE and counted in the memory check. CUDA
-  sysmem fallback is disabled in the driver for the llama.cpp executables, so a
-  configuration that does not fit fails instead of running slowly from host
-  memory. Runs flagged `suspect_sysmem_fallback` are reported separately.
+  sysmem fallback is disabled in the driver for the llama.cpp executables. Runs
+  flagged `suspect_sysmem_fallback` (section 10) are reported separately and are
+  not used for H1–H3.
 - **Pilot data** (`phase = "pilot"`) never enter calibration or evaluation.
 - **Unstable runs:** a run whose coefficient of variation over its 5 repetitions
-  exceeds **[TBD] %** is repeated once. If it is still above the limit, it is
-  reported as unstable.
-- **Background GPU use:** a calibration or test batch aborts if more than
-  1500 MiB of VRAM is in use before a run. It is resumed after the cause is
-  removed; the aborted run is not recorded.
+  exceeds **3 %** is repeated once. If it is still above 3 %, it is reported as
+  unstable and kept in the analysis with that flag.
+- **Background GPU use:** a confirmatory batch aborts if more than 1500 MiB of
+  VRAM is in use before a run. It is resumed once the cause is removed; the
+  aborted run is not recorded.
 
-## 8. Break point (memory)
+## 10. Break point (memory) and fallback detection
 
 The **measured break point** of a sweep is the largest `ngl` that runs without
 OOM. The **predicted break point** is the largest `ngl` whose VRAM estimate
-(resident GPU weights + GPU KV cache + compute allowance) is at most the free VRAM
-llama.cpp reports at load. The planning value is 7100 MiB. The compute allowance
-is **[TBD after pilot]** MiB, calibrated from the `CUDA0 compute buffer size`
-lines of the pilot logs. A prediction is correct if the two break points are
-equal; a configuration labelled "borderline" (within 256 MiB) counts as correct
-either way.
+(resident GPU weights + GPU KV cache + compute allowance of **96 MiB**) is at most
+the free VRAM llama.cpp reports at load; the planning value is 7100 MiB. The
+96 MiB is the largest llama-bench `CUDA0 compute buffer` seen in the pilot
+(85.4 MiB), rounded up. With it, all five pilot boundary configurations were
+labelled correctly. A prediction is correct if the two break points are equal;
+a configuration labelled "borderline" (within 256 MiB) counts as correct either
+way.
 
-## 9. Deviations
+A run is flagged `suspect_sysmem_fallback` when either of these holds:
+
+- (resident GPU weights + GPU KV + CUDA0 compute buffers + 101 MiB per-process
+  overhead) − (peak VRAM in use − VRAM in use before the run) > 200 MiB;
+- free VRAM at load − allocated CUDA0 buffers < 0.
+
+The 101 MiB is the mean VRAM a llama.cpp process used outside its reported
+buffers in 13 fully resident pilot runs.
+
+## 11. Deviations
 
 None yet.

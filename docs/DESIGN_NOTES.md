@@ -199,6 +199,40 @@ with 7100 MiB, and labels each run with the value printed at that run's load
 executables, so allocations beyond this limit fail instead of spilling into host
 memory.
 
+Pilot calibration of the VRAM accounting (`docs/PILOT_REPORT.md`, section 4):
+
+- llama-bench's `CUDA0 compute buffer` is 76.0 MiB at every split configuration
+  of the 7B models and 76.2–85.4 MiB at full offload. The compute allowance is
+  therefore **96 MiB**. `llama-completion` reserves about twice as much, for a
+  256-token ubatch.
+- A llama.cpp process uses **about 101 MiB** of VRAM outside its reported buffers
+  (CUDA context, cuBLAS workspaces): 96.6–104.6 MiB over 13 fully resident runs.
+  This constant (`gguf_bytes.PROCESS_OVERHEAD_MIB`) is used only by the
+  sysmem-fallback detector, not by the fits/exceeds label.
+- Under WDDM, total VRAM use stopped at about 7750 MiB in the two runs whose
+  buffers did not fit; the driver placed the rest in host memory while fallback
+  was still enabled. `memory.used` therefore never approaches `memory.total`, and
+  the detector compares predicted with observed VRAM use instead.
+
+## 6a. GPU power states at low duty cycle
+
+With the driver's default power management, the GPU's P-state follows its share
+of each token. Medians over the 7B Q8_0 pilot sweep:
+
+| ngl | P-state | SM clock | Memory clock |
+|---|---|---|---|
+| 1 | P8 | 210 MHz | 405 MHz |
+| 7–14 | P4 | 300–450 MHz | 6001 MHz |
+| 21 | P0 | ~1150 MHz | 8501 MHz |
+| ≥ 25 | P0 | 2640 MHz | 8501 MHz |
+
+At 405 MHz memory clock, reading the 579 MB output matrix at ngl 1 takes about
+46.7 ms instead of 2.2 ms, which accounts for most of the measured +58 ms
+residual. The setting that controls this is the per-program "Power management
+mode" (NVAPI `PREFERRED_PSTATE_ID = 0x1057EB71`; `env/NVIDIA_SETTINGS.md`). The
+main study keeps the default; the `maxperf` intervention sets "Prefer maximum
+performance".
+
 ## 7. Observed rates (self-test, 2026-11-09; not study data)
 
 | Quantity | Value | Script |
@@ -208,4 +242,5 @@ memory.
 | CPU read bandwidth, 6 P-cores | 36.0 GB/s (70 % of 51.2 GB/s) | `bw_cpu_numba.py` |
 | CPU read bandwidth, 3 P-cores | 30.8 GB/s | `bw_cpu_numba.py` |
 | H2D + kernel + D2H + sync round trip | median 29-36 us, mean 34-51 us (multi-modal) | `split_overhead.py` |
+| CPU read bandwidth, pilot (10 runs each) | 6 P-cores 38.97 GB/s (CV 4.8 %), 3 P-cores 38.51 GB/s | `bw_cpu_numba.py` |
 | 0.5B Q4_K_M, all GPU (smoke test) | 331 tokens/s = 3.0 ms per token for 374 MiB: an effective 124 GB/s, half of the measured read bandwidth, so overhead per layer matters | `env/smoke_bench_cuda.json` |

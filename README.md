@@ -61,7 +61,8 @@ evidence in [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md).
 - KV cache: `n_ctx` cells, padded to a multiple of 256 (llama-bench with
   `-p 0 -n 128` allocates 256 cells), f16 K and V, on the device of its layer.
 - A configuration's VRAM estimate is GPU weights + GPU KV cache + a
-  compute-buffer allowance (300 MiB by default, to be calibrated from pilot logs).
+  compute-buffer allowance of 96 MiB. That is the largest llama-bench
+  `CUDA0 compute buffer` seen in the pilot (85.4 MiB), rounded up.
   It is labelled `fits`, `borderline` (within 256 MiB) or `exceeds` against a
   usable budget of 7100 MiB. That budget is the free memory llama.cpp reports at
   start out of 8187 MiB; Windows and the driver keep the rest.
@@ -77,7 +78,7 @@ all model-buffer and KV-buffer sizes agree to within 0.01 %.
 | CPU | Intel Core i7-13700H, 6 P-cores (logical CPUs 0-11, SMT pairs) + 8 E-cores (12-19), 24 MB L3 |
 | RAM | 2 x 16 GB DDR4-3200 (Crucial CT16G4SFRA32A), dual channel, peak 51.2 GB/s |
 | GPU | NVIDIA GeForce RTX 4060 Laptop GPU, 8 GB GDDR6, 128-bit, published 256 GB/s; PCIe 4.0 x8 |
-| GPU driver | 617.14; CUDA sysmem fallback to be disabled for the llama.cpp executables (step 2 below) |
+| GPU driver | 617.14; per-program settings for the llama.cpp executables: sysmem fallback off, power management mode per condition (`env/NVIDIA_SETTINGS.md`) |
 | OS | Windows 11 (build 26300), power mode "Best performance", on AC power |
 | llama.cpp | release **b12224** (commit `806b3c2be`), official Windows binaries `llama-b12224-bin-win-cpu-x64.zip` and `llama-b12224-bin-win-cuda-12.4-x64.zip` (+ `cudart-llama-bin-win-cuda-12.4-x64.zip`); SHA-256 in `env/llamacpp_zip_sha256.txt` |
 | Models | Qwen2.5-Instruct 0.5B / 1.5B / 3B / 7B Q4_K_M, 7B Q8_0, 14B Q4_K_M (GGUF, bartowski); sizes and SHA-256 in `models.json` |
@@ -104,11 +105,14 @@ export LLM_ROOFLINE_MODELS_DIR=/path/to/gguf
    and `pip install -r requirements.txt`. Unpack the two llama.cpp b12224 zips
    into `$LLM_ROOFLINE_LLAMA_DIR/cpu` and `.../cuda`. Download the six GGUF files
    listed in `config/models.template.json` and check them against `models.json`.
-2. **Disable CUDA sysmem fallback** for `llama-bench.exe` and `llama-completion.exe`
-   (NVIDIA Control Panel, Manage 3D settings, Program settings, "CUDA - Sysmem
-   Fallback Policy" = "Prefer No Sysmem Fallback"). Without this, a configuration
-   that does not fit in VRAM runs slowly from system RAM instead of failing, and
-   "does not fit" cannot be told apart from "predicted badly".
+2. **Driver settings** for `llama-bench.exe` and `llama-completion.exe`, as
+   described in `env/NVIDIA_SETTINGS.md` (GUI or NVIDIA Profile Inspector):
+   - "CUDA - Sysmem Fallback Policy" = "Prefer No Sysmem Fallback". Without this,
+     a configuration that does not fit in VRAM runs slowly from system RAM
+     instead of failing, and "does not fit" cannot be told apart from "predicted
+     badly".
+   - "Power management mode" at the driver default for every phase except
+     `maxperf`, which uses "Prefer maximum performance".
 3. **Unit tests:** `python -m pytest tests`
 4. **Byte tables** (no GPU needed):
    `python scripts/gguf_bytes.py $LLM_ROOFLINE_MODELS_DIR/*.gguf`
@@ -127,17 +131,22 @@ export LLM_ROOFLINE_MODELS_DIR=/path/to/gguf
    ```
    python scripts/bw_gpu.py
    python scripts/bw_cpu_numba.py --cpus 0,2,4,6,8,10      # one thread per P-core
-   python scripts/bw_cpu_numba.py --cpus 0,2,4             # 3 P-cores (intervention)
+   python scripts/bw_cpu_numba.py --cpus 0,2,4             # 3 P-cores (side result)
    python scripts/split_overhead.py
    ```
 8. **Calibration** (two sessions on different days):
    `python scripts/run_bench.py --phase calibration --session day1`, then `--session day2`.
-   Optionally `--phase intervention` (CPU-only runs with 3 P-cores) and
-   `--phase build_check` (CPU-only build, side result).
+   Optionally `--phase build_check` (CPU-only build, side result).
 9. **Commit the predictions before testing:**
    `python scripts/predict.py fit --overhead <form chosen on the pilot>`, then commit
    `data/processed/predictions_committed.json` and the completed PREREGISTRATION.md.
 10. **Test sweeps:** `python scripts/run_bench.py --phase test --capture-load-log`
+    (default power management).
+    **Diagnostics:** `python scripts/run_bench.py --phase diagnostic` (six runs, see
+    below).
+    **Intervention:** set "Prefer maximum performance" (`env/NVIDIA_SETTINGS.md`),
+    run `python scripts/run_bench.py --phase maxperf`, then set the driver default
+    again.
 11. **Evaluate and plot:** `python scripts/predict.py evaluate`, then
     `python scripts/plots.py --residuals data/processed/residuals_<stamp>.csv`
 
@@ -167,9 +176,36 @@ The run uses 6 threads pinned to one logical CPU per P-core (`0x555` = CPUs
 llama-bench's own warm-up run comes first. The JSON output is kept verbatim. The
 verbose log (stderr) is kept as well and parsed for buffer sizes, the number of
 offloaded layers, free VRAM at start and the number of graph splits. While the
-run executes, `nvidia-smi` logs VRAM use, clocks, power and temperature once per
-second. Runs are shuffled with a logged seed, and the script waits 20 s between
-runs.
+run executes, two loggers sample every 200 ms:
+
+- `nvidia.csv` (nvidia-smi): VRAM use, SM, graphics and memory clocks, P-state,
+  utilisation, power and temperature;
+- `cpu.csv` (`scripts/monitor_cpu.py`): load and effective clock of every logical
+  CPU (Windows PDH counters, no administrator rights needed) and the ACPI
+  thermal zones.
+
+Both loggers run on E-cores, outside the P-cores llama.cpp uses. Each run's
+summary in `results.jsonl` holds the median SM clock, median and maximum GPU
+power, the most frequent P-state, the mean CPU load (in total and on the
+benchmark's CPUs) and the mean effective clock of the benchmark's CPUs. Runs are
+shuffled with a logged seed, and the script waits 20 s between runs.
+
+### Diagnostic and intervention runs
+
+The pilot traced the largest residuals (ngl 1 and ngl 7–14) to the GPU staying
+in a low power state when its share of each token is small (P8/P4; see
+`docs/PILOT_REPORT.md`, section 14). Two follow-ups are planned:
+
+- `diagnostic` (7B Q8_0, each condition with a control in the same batch):
+  - D1: ngl 0 while `scripts/diag_gpu_load.py` keeps the GPU busy. This tests a
+    shared CPU/GPU power budget.
+  - D2: ngl 1 and 14 with GPU clocks locked, which needs
+    `nvidia-smi -lgc 2600,3105` in an administrator prompt before the batch and
+    `nvidia-smi -rgc` after. `run_bench.py` checks the idle SM clock and skips
+    the locked runs if the clocks are not locked.
+- `maxperf`: the driver's "Prefer maximum performance" mode, with a reduced
+  sweep of both 7B models plus the four GPU-only calibration points. The
+  condition is verified from the measured memory clock.
 
 Flags that are pinned and the reasons:
 
@@ -203,9 +239,19 @@ allocation failure (`cudaMalloc failed`, `out of memory`, `failed to allocate`,
 and similar). A run that finishes with results is `ok` even if llama.cpp logged
 a recoverable allocation warning; such warnings are kept in `oom_warnings`. OOM
 runs are a **physical limit**, not a prediction error: they are excluded from the
-error metrics and compared with the pre-run `fits`/`exceeds` label instead. A run
-that succeeds although it was labelled `exceeds` and filled the VRAM is flagged
-`suspect_sysmem_fallback`.
+error metrics and compared with the pre-run `fits`/`exceeds` label instead.
+
+Under Windows (WDDM), VRAM use never reaches the 8188 MiB total: in the pilot it
+stopped at about 7750 MiB while the driver moved the rest to system memory. A
+run is therefore flagged `suspect_sysmem_fallback` when either of these holds:
+
+- the predicted resident VRAM (weights + KV + compute buffers + 101 MiB
+  per-process overhead) exceeds the observed increase in VRAM use by more than
+  200 MiB;
+- the free VRAM reported at load is smaller than the CUDA buffers llama.cpp
+  allocated.
+
+Both criteria and their inputs are stored in `fallback_check`.
 
 ## Data layout
 
@@ -218,7 +264,7 @@ env/                            environment records (hardware, driver, llama.cpp
 data/raw/<batch_id>/            one folder per run_bench.py call
     batch.json                  seed, run order, plan hash, machine fingerprint
     results.jsonl               one line per run: plan, status, llama-bench JSON, monitor summary
-    <run_id>/                   cmd.txt, bench.json, bench_stderr.log, nvidia.csv, load_log.txt
+    <run_id>/                   cmd.txt, bench.json, bench_stderr.log, nvidia.csv, cpu.csv, load_log.txt
 data/raw/bw_*.json, split_overhead_*.json   micro-benchmark results (all raw samples)
 data/raw/selftest/              first script self-tests (not study data)
 data/raw/pilot_<timestamp>/     pilot: micro/ (micro-benchmark repeats) and the pilot batch
