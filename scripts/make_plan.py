@@ -8,7 +8,7 @@ Main plan phases
                 21, 25, 29} plus the four GPU-only calibration points (to re-fit the GPU
                 overhead under that setting). Replaces the 3-P-core intervention, which
                 the pilot showed cannot discriminate (3 P-cores: 38.5 GB/s, 6: 39.0 GB/s).
-  test          -ngl sweep for the three test models
+  test          -ngl sweep for the three test models, in two sessions (day1, day2)
   build_check   optional side result: the CPU-only build at -ngl 0 for the four
                 Q4_K_M models. That build repacks Q4_K weights (CPU_REPACK buffer),
                 the CUDA build at -ngl 0 does not.
@@ -169,8 +169,9 @@ def make_plan(sessions=("day1", "day2")) -> dict:
         models[m] = info
         info["sweep"] = sweep_values(info["n_layer"], info["fit_boundary"])
         info["h2_half_point_ngl"] = half_point(info["n_layer"])
-        for ngl in info["sweep"]:
-            _add(runs, "test", "main", m, "cuda", ngl)
+        for s in sessions:
+            for ngl in info["sweep"]:
+                _add(runs, "test", s, m, "cuda", ngl)
     for m in MAXPERF_MODELS:
         for ngl in MAXPERF_NGL:
             _add(runs, "maxperf", "maxperf", m, "cuda", ngl, power_mode="maxperf")

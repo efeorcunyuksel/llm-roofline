@@ -186,3 +186,17 @@ def test_gpu_overhead_by_form():
     assert predict.gpu_overhead({"c_gpu_s": 5.0}, "per_device", 3) == 5.0
     assert predict.gpu_overhead({"c_s": 1.0}, "shared", 3) == 1.0
     assert predict.gpu_overhead({"c_gpu_unit_s": 2.0}, "per_layer", 0) == 0.0
+
+
+def test_test_phase_has_two_sessions():
+    plan = make_plan.make_plan()
+    test = [r for r in plan["runs"] if r["phase"] == "test"]
+    day1 = {(r["model"], r["ngl"]) for r in test if r["session"] == "day1"}
+    day2 = {(r["model"], r["ngl"]) for r in test if r["session"] == "day2"}
+    assert day1 == day2 and len(day1) * 2 == len(test)
+
+
+def test_session_summary():
+    lines = [{"session_diff_pct": 2.0}, {"session_diff_pct": -4.0}, {"session_diff_pct": None}]
+    s = predict.session_summary(lines)
+    assert s["n"] == 2 and s["max_abs_pct"] == 4.0 and s["mean_pct"] == -1.0

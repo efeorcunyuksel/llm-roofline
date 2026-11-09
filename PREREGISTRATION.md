@@ -130,7 +130,8 @@ fitted parameters.
 Test models: Qwen2.5-7B-Instruct Q8_0 (7.0 GiB of weights, at the VRAM limit),
 Qwen2.5-14B-Instruct Q4_K_M (8.0 GiB, exceeds it) and Qwen2.5-7B-Instruct Q4_K_M
 (4.1 GiB, fits; control). All test sweeps run under the driver's default power
-management, which is what users experience.
+management, which is what users experience. Each sweep is run in two sessions on
+different days (day1, day2), like the calibration.
 
 - **H1 (model vs baseline).** Across the out-of-sample `-ngl` sweep of each of the
   three test models, M1 with independently measured bandwidths (primary
@@ -243,8 +244,12 @@ and committed before any test run.
 
 1. `scripts/predict.py evaluate` reads the committed predictions and the test
    runs. Predictions are never refitted after test data exist.
-2. The measured value of a configuration is the median over runs of llama-bench's
-   mean time per token (`avg_ns / n_gen`). Error = (predicted - measured) / measured.
+2. The measured token time of a run is llama-bench's mean time per token
+   (`avg_ns / n_gen`). The pre-registered evaluation uses, per configuration, the
+   **mean of the two sessions** (day1, day2), each session being the median of its
+   runs (`predict.py evaluate --sessions mean`). The between-session difference,
+   (day2 - day1) / day1, is reported per configuration and per model. Error =
+   (predicted - measured) / measured.
 3. H1: MAPE per model and per method over configurations that ran (not OOM).
 4. H2: the half-point configuration; `evaluate` reports the shortfall of measured
    tokens/s against the baseline.

@@ -140,8 +140,11 @@ export LLM_ROOFLINE_MODELS_DIR=/path/to/gguf
 9. **Commit the predictions before testing:**
    `python scripts/predict.py fit --overhead <form chosen on the pilot>`, then commit
    `data/processed/predictions_committed.json` and the completed PREREGISTRATION.md.
-10. **Test sweeps:** `python scripts/run_bench.py --phase test --capture-load-log`
-    (default power management).
+10. **Test sweeps** (two sessions on different days, default power management):
+    `python scripts/run_bench.py --phase test --session day1 --capture-load-log`, then
+    `--session day2`. The pre-registered evaluation uses the per-configuration mean
+    of the two sessions (`predict.py evaluate --sessions mean`, the default); the
+    between-session difference is reported.
     **Diagnostics:** `python scripts/run_bench.py --phase diagnostic` (six runs, see
     below).
     **Intervention:** set "Prefer maximum performance" (`env/NVIDIA_SETTINGS.md`),

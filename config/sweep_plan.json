@@ -1,6 +1,6 @@
 {
   "plan_version": 2,
-  "created": "2026-11-09T18:41:50+01:00",
+  "created": "2026-11-09T20:03:22+01:00",
   "generator": "scripts/make_plan.py",
   "notes": [
     "run_bench.py shuffles the selected runs with a logged seed",
@@ -146,7 +146,7 @@
     "calibration": 0.26,
     "maxperf": 0.63,
     "build_check": 0.08,
-    "test": 1.68,
+    "test": 3.35,
     "diagnostic": 0.28
   },
   "runs": [
@@ -347,441 +347,881 @@
       "ngl": 0
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 0
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl1/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl1/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 1
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl2/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl2/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 2
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl4/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl4/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 4
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl8/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl8/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 8
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl12/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl12/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 12
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl14/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl14/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 14
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl15/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl15/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 15
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl16/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl16/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 16
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl20/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl20/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 20
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl24/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl24/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 24
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl25/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl25/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 25
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl26/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl26/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 26
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl27/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl27/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 27
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl28/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl28/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 28
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q8_0/cuda/ngl29/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q8_0/cuda/ngl29/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 29
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl0/t6",
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 0
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl1/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 1
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl2/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 2
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl4/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 4
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl8/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 8
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl12/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 12
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl14/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 14
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl15/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 15
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl16/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 16
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl20/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 20
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl24/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 24
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl25/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 25
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl26/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 26
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl27/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 27
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl28/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 28
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q8_0/cuda/ngl29/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 29
+    },
+    {
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl0/t6",
+      "phase": "test",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 0
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl1/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl1/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 1
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl2/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl2/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 2
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl4/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl4/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 4
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl8/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl8/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 8
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl12/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl12/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 12
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl16/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl16/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 16
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl20/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl20/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 20
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl24/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl24/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 24
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl25/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl25/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 25
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl28/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl28/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 28
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl32/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl32/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 32
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl36/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl36/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 36
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl40/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl40/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 40
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl41/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl41/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 41
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl42/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl42/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 42
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl43/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl43/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 43
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl44/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl44/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 44
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl45/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl45/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 45
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl46/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl46/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 46
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl47/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl47/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 47
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl48/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl48/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 48
     },
     {
-      "key": "test/main/qwen2.5-14b-instruct-q4_k_m/cuda/ngl49/t6",
+      "key": "test/day1/qwen2.5-14b-instruct-q4_k_m/cuda/ngl49/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-14b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 49
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl0/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 0
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl1/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 1
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl2/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 2
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl4/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 4
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl8/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 8
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl12/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 12
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl16/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 16
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl20/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 20
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl24/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 24
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl25/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 25
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl28/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 28
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl32/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 32
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl36/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 36
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl40/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 40
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl41/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 41
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl42/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 42
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl43/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 43
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl44/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 44
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl45/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 45
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl46/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 46
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl47/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 47
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl48/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 48
+    },
+    {
+      "key": "test/day2/qwen2.5-14b-instruct-q4_k_m/cuda/ngl49/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-14b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 49
+    },
+    {
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
+      "phase": "test",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 0
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl1/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl1/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 1
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl2/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl2/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 2
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl4/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl4/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 4
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl8/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl8/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 8
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl12/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl12/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 12
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl14/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl14/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 14
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl15/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl15/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 15
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl16/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl16/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 16
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl20/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl20/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 20
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl24/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl24/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 24
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl25/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl25/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 25
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl26/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl26/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 26
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl27/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl27/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 27
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl28/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl28/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 28
     },
     {
-      "key": "test/main/qwen2.5-7b-instruct-q4_k_m/cuda/ngl29/t6",
+      "key": "test/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl29/t6",
       "phase": "test",
-      "session": "main",
+      "session": "day1",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 29
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 0
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl1/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 1
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl2/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 2
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl4/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 4
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl8/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 8
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl12/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 12
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl14/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 14
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl15/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 15
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl16/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 16
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl20/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 20
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl24/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 24
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl25/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 25
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl26/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 26
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl27/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 27
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl28/t6",
+      "phase": "test",
+      "session": "day2",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 28
+    },
+    {
+      "key": "test/day2/qwen2.5-7b-instruct-q4_k_m/cuda/ngl29/t6",
+      "phase": "test",
+      "session": "day2",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
       "ngl": 29

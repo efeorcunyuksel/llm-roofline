@@ -30,7 +30,11 @@ Fits minimise squared relative error by default (--loss absolute for seconds).
 Subcommands
   fit       calibration runs + bytes tables + micro-benchmarks
             -> data/processed/predictions_<model>.csv, predictions_committed.json
-  evaluate  committed predictions + test runs -> residual table and error metrics
+  evaluate  committed predictions + test runs -> residual table and error metrics.
+            The measured value of a configuration is the mean over sessions (day1, day2)
+            of the per-session median token time (--sessions mean, pre-registered), or
+            one session only (--sessions day1|day2); the between-session difference is
+            reported per configuration and per model
             (OOM runs are a physical limit: reported, never counted as prediction error),
             H2 half point, H3 break regions (a)-(d), and the P-state check of mechanism (i):
               dt_i = B_gpu * (1/BW_gpu(f_mem) - 1/BW_gpu,peak) + oh_gpu * (f_sm,peak/f_sm - 1)
@@ -404,6 +408,15 @@ def full_offload_sm_mhz(rows: list[dict], bytes_dir: Path) -> float | None:
     return float(np.median(vals)) if vals else None
 
 
+def session_summary(lines: list[dict]) -> dict:
+    """Between-session reproducibility: (day2 - day1) / day1 per configuration."""
+    d = [l["session_diff_pct"] for l in lines if l.get("session_diff_pct") is not None]
+    if not d:
+        return {"n": 0}
+    return {"n": len(d), "mean_pct": float(np.mean(d)), "median_abs_pct": float(np.median(np.abs(d))),
+            "max_abs_pct": float(np.max(np.abs(d)))}
+
+
 def h3_summary(lines: list[dict], prim: str, thr: float) -> dict:
     """Where are the large residuals? Counts per break region and the regular band."""
     errs = [(l["break_point"], l[f"err_pct_{prim}"]) for l in lines if l.get(f"err_pct_{prim}") is not None]
@@ -450,8 +463,18 @@ def cmd_evaluate(a) -> int:
                     or (r.get("monitor") or {}).get("clock_sm_median_mhz")) for r in ok]
             sms = [x for x in sms if x]
             cvs = [c for c in (run_cv(r) for r in ok) if c is not None]
+            by_session: dict[str, list[float]] = {}
+            for r in ok:
+                by_session.setdefault(r.get("session") or "none", []).append(t_of(r))
+            t_sess = {s: float(np.median(v)) for s, v in sorted(by_session.items())}
+            if a.sessions == "mean":
+                t_meas = float(np.mean(list(t_sess.values()))) if t_sess else None
+            else:
+                t_meas = t_sess.get(a.sessions)
+            d1, d2 = t_sess.get("day1"), t_sess.get("day2")
             meas[ngl] = {"n_ok": len(ok), "statuses": sorted({r["status"] for r in runs}),
-                         "t_meas": float(np.median([t_of(r) for r in ok])) if ok else None,
+                         "t_meas": t_meas, "t_sessions": t_sess,
+                         "session_diff_pct": 100 * (d2 - d1) / d1 if d1 and d2 else None,
                          "free_mib": float(np.median(frees)) if frees else None,
                          "mem_mhz": float(np.median(mems)) if mems else None,
                          "sm_mhz": float(np.median(sms)) if sms else None,
@@ -491,6 +514,8 @@ def cmd_evaluate(a) -> int:
                     "statuses": "|".join(m["statuses"]), "n_ok": m["n_ok"],
                     "cv_max": m["cv_max"],
                     "unstable": bool(m["cv_max"] is not None and m["cv_max"] > a.cv_max),
+                    "t_day1": m["t_sessions"].get("day1"), "t_day2": m["t_sessions"].get("day2"),
+                    "session_diff_pct": m["session_diff_pct"],
                     "t_meas": m["t_meas"]}
             preds = {k: p.get(f"t_{k}") for k in METHODS}
             preds["LIN_meas"] = (1 / (1 / e0 + (1 / e1 - 1 / e0) * p["f_units"])
@@ -529,6 +554,7 @@ def cmd_evaluate(a) -> int:
                            "d_low_gpu_duty", "regular")},
             "h3": h3_summary(lines, prim, a.h3_threshold),
             "h2_half_point": h2,
+            "between_sessions": session_summary(lines),
         }
     summary["overall_split_only"] = {k: metrics([l for l in residuals if l["split"]], k)
                                      for k in methods}
@@ -541,7 +567,8 @@ def cmd_evaluate(a) -> int:
     out = {"kind": "evaluation", "created": common.now_iso(), "repo_commit": common.git_commit(),
            "predictions_file": Path(a.predictions).as_posix(),
            "predictions_sha256": common.sha256_file(a.predictions), "primary": pred["primary"],
-           "settings": {"near_limit_mib": a.near_limit_mib, "borderline_mib": a.borderline_mib,
+           "settings": {"sessions": a.sessions, "near_limit_mib": a.near_limit_mib,
+                        "borderline_mib": a.borderline_mib,
                         "duty_max": DUTY_MAX, "sm_peak_mhz": sm_peak, "peak_mem_mhz": PEAK_MEM_MHZ,
                         "cv_max": a.cv_max},
            "metrics": summary, "vram_label_vs_outcome": conf}
@@ -598,6 +625,9 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--results", nargs="+", default=[str(common.DATA_RAW / "*" / "results.jsonl")])
     e.add_argument("--phase", default="test", choices=["test", "maxperf", "pilot"],
                    help="which runs to score (default: test)")
+    e.add_argument("--sessions", default="mean", choices=["mean", "day1", "day2"],
+                   help="measured value: mean of the per-session medians (pre-registered), "
+                        "or one session only")
     e.add_argument("--bytes-dir", type=Path, default=common.DATA_PROCESSED)
     e.add_argument("--sm-peak-mhz", type=float, default=None,
                    help="P0 SM clock for mechanism (i) (default: median of the full-offload runs, "
