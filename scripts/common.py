@@ -322,10 +322,12 @@ def model_key(path_or_name: str | Path) -> str:
 
 # --------------------------------------------------------------------------- fingerprint
 def machine_fingerprint(llama_builds: Sequence[str] = ("cpu", "cuda")) -> dict:
-    """Everything needed to identify the machine and software stack of a run."""
+    """Everything needed to identify the hardware and software stack of a run.
+
+    Personal identifiers (host name, serial numbers, GPU UUID) are deliberately not
+    recorded, because the data are published."""
     fp: dict[str, Any] = {
         "timestamp": now_iso(),
-        "hostname": platform.node(),
         "os": platform.platform(),
         "python": platform.python_version(),
         "cpu": cpu_name(),

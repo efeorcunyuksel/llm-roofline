@@ -1,0 +1,2 @@
+load_backend: loaded RPC backend from C:\Users\ankal\tools\llama.cpp\cpu\ggml-rpc.dll
+load_backend: loaded CPU backend from C:\Users\ankal\tools\llama.cpp\cpu\ggml-cpu-alderlake.dll

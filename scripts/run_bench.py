@@ -19,11 +19,20 @@ For each run of the plan (config/sweep_plan.json, made by make_plan.py):
 Runs are shuffled with a logged seed; --cooldown seconds separate runs.
 
 Diagnostic runs (phase "diagnostic") may carry two plan fields:
-  "background": "gpu_burner"      run scripts/gpu_burner.py (GPU at ~100 %) during the bench
+  "background": "gpu_load"        run scripts/diag_gpu_load.py (GPU at ~100 %) during the bench
   "requires_locked_clocks": true  GPU clocks must be locked beforehand with
                                   `nvidia-smi -lgc <mhz>,<mhz>` (administrator); the run is
                                   skipped (status "skipped_clocks_not_locked") if the idle SM
                                   clock is below "lock_min_mhz"
+Phase "maxperf" runs under the driver setting "Power management mode = Prefer
+maximum performance" (env/NVIDIA_SETTINGS.md). The condition is verified from data:
+the batch counts as maxperf if every ngl 1 run had a median memory clock of at
+least 8000 MHz during generation (written to <batch dir>/condition_check.json).
+
+Generation window: the monitor CSVs are also summarised over the token-generation
+part of each run only (monitor_gen, cpu_monitor_gen): the last sum(samples_ns)
+seconds before llama-bench exited, minus 0.5 s at the start of the window, which
+excludes model loading and the warm-up run.
 
 Output layout:  data/raw/<batch_id>/batch.json          plan, seed, order, machine fingerprint
                 data/raw/<batch_id>/results.jsonl       one line per run
@@ -39,6 +48,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import os
 import random
@@ -54,7 +64,8 @@ import gguf_bytes  # noqa: E402
 import monitor_cpu  # noqa: E402
 from monitor_nvidia import NvidiaMonitor, summarize_csv  # noqa: E402
 
-PHASES = ["calibration", "test", "intervention", "build_check", "diagnostic", "pilot"]
+PHASES = ["calibration", "test", "maxperf", "build_check", "diagnostic", "pilot", "intervention"]
+MAXPERF_MEM_MHZ = 8000.0   # memory clock at ngl 1 that identifies "Prefer maximum performance"
 OOM_RE = re.compile(
     r"out of memory|cudaMalloc failed|failed to allocate|unable to allocate|"
     r"alloc_buffer: allocating .* failed|CUDA error: out of memory|cudaErrorMemoryAllocation",
@@ -206,18 +217,19 @@ class CpuLogger:
                 self.proc.kill()
 
 
-class GpuBurner:
-    """scripts/gpu_burner.py in the background; waits until the GPU is busy."""
+class GpuLoad:
+    """scripts/diag_gpu_load.py in the background; waits until the GPU is busy."""
 
     def __init__(self, rdir: Path):
-        self.stop = rdir / "gpu_burner.stop"
-        self.log = rdir / "gpu_burner.log"
+        self.stop = rdir / "gpu_load.stop"
+        self.log = rdir / "gpu_load.log"
         self.proc = None
 
     def __enter__(self):
-        cmd = [sys.executable, str(Path(__file__).with_name("gpu_burner.py")), "--stop", str(self.stop)]
+        cmd = [sys.executable, str(Path(__file__).with_name("diag_gpu_load.py")),
+               "--seconds", "3600", "--stop", str(self.stop), "--out", str(self.stop.with_name("gpu_load.json"))]
         if PIN_BURNER is not None:
-            cmd += ["--pin", str(PIN_BURNER)]
+            cmd += ["--cpu", str(PIN_BURNER)]
         self._fh = self.log.open("w", encoding="utf-8")
         self.proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=self._fh, stderr=self._fh)
         ready = self.stop.with_name(self.stop.name + ".ready")
@@ -428,10 +440,11 @@ def main(argv: list[str] | None = None) -> int:
 
         cmd = build_bench_cmd(run, mf, not a.no_verbose)
         (rdir / "cmd.txt").write_text(" ".join(cmd) + "\n", encoding="utf-8")
-        burner = GpuBurner(rdir) if run.get("background") == "gpu_burner" else None
+        burner = GpuLoad(rdir) if run.get("background") == "gpu_load" else None
         if burner:
             burner.__enter__()
-            rec["gpu_burner"] = {"started": burner.started, "pin": PIN_BURNER}
+            rec["gpu_load"] = {"started": burner.started, "pin": PIN_BURNER,
+                               "script": "scripts/diag_gpu_load.py"}
         try:
             pre = common.nvidia_smi_query(["memory.used", "memory.total", "temperature.gpu",
                                            "clocks.gr", "clocks.sm", "clocks.mem", "pstate"])
@@ -439,6 +452,7 @@ def main(argv: list[str] | None = None) -> int:
             with NvidiaMonitor(rdir / "nvidia.csv", 200, pin_cpu=PIN_GPU_MON), \
                     CpuLogger(rdir / "cpu.csv"):
                 rc, wall = run_process(cmd, rdir / "bench.json", rdir / "bench_stderr.log", a.timeout)
+                t_exit = dt.datetime.now()
         finally:
             if burner:
                 burner.__exit__(None, None, None)
@@ -470,6 +484,19 @@ def main(argv: list[str] | None = None) -> int:
             rec["fallback_check"] = fallback_check(expected, log, baseline, mon.get("vram_used_peak_mib"))
             rec["suspect_sysmem_fallback"] = rec["fallback_check"]["suspect"]
         if status == "ok":
+            gen_s = sum((bench_rows[0].get("samples_ns") or [])) / 1e9
+            if gen_s > 1.0:
+                t_from = t_exit - dt.timedelta(seconds=gen_s - 0.5)
+                rec["gen_window"] = {"from": t_from.isoformat(timespec="milliseconds"),
+                                     "to": t_exit.isoformat(timespec="milliseconds")}
+                rec["monitor_gen"] = summarize_csv(rdir / "nvidia.csv", t_from, t_exit)
+                rec["cpu_monitor_gen"] = monitor_cpu.summarize_csv(rdir / "cpu.csv", mask_cpus,
+                                                                   t_from, t_exit)
+                mem = rec["monitor_gen"].get("clock_mem_median_mhz")
+                if run["exe"] == "cuda" and int(run["ngl"]) >= 1 and mem is not None:
+                    rec["gpu_power_condition"] = "maxperf_like" if mem >= MAXPERF_MEM_MHZ else "default_like"
+            if run.get("power_mode"):
+                rec["power_mode_expected"] = run["power_mode"]
             b = bench_rows[0]
             n_gen = b.get("n_gen", run["n_gen"])
             samples = b.get("samples_ns") or [b["avg_ns"]]
@@ -490,8 +517,23 @@ def main(argv: list[str] | None = None) -> int:
               f"{wall:.0f} s){flag}")
         if i + 1 < len(todo):
             time.sleep(a.cooldown)
+    if a.phase == "maxperf" and results_path.exists():
+        check = maxperf_check(common.read_jsonl([results_path]))
+        common.write_json(batch_dir / "condition_check.json", check)
+        print(f"maxperf condition verified: {check['verified']} ({check['detail']})")
     print(f"results: {results_path}")
     return 0
+
+
+def maxperf_check(recs: list[dict]) -> dict:
+    """The batch is "maxperf" if every ok ngl 1 run had a generation-window median
+    memory clock >= MAXPERF_MEM_MHZ (the default mode gave 405 MHz in the pilot)."""
+    ngl1 = [r for r in recs if r.get("status") == "ok" and int(r["plan"]["ngl"]) == 1]
+    clocks = [(r["key"], (r.get("monitor_gen") or {}).get("clock_mem_median_mhz")) for r in ngl1]
+    ok = bool(clocks) and all(c is not None and c >= MAXPERF_MEM_MHZ for _, c in clocks)
+    return {"verified": ok, "threshold_mhz": MAXPERF_MEM_MHZ, "ngl1_mem_clock_mhz": dict(clocks),
+            "detail": f"{len(clocks)} ngl 1 runs" if clocks else "no ok ngl 1 run in this batch",
+            "checked": common.now_iso()}
 
 
 if __name__ == "__main__":

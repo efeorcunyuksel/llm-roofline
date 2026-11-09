@@ -7,7 +7,13 @@ budget. It runs fp16 matrix multiplications in a loop, pins itself to one E-core
 blocking CUDA events so that the host thread sleeps instead of spinning.
 It writes a JSON log with the achieved matmul rate per second.
 
+run_bench.py starts it for diagnostic runs with plan field "background": "gpu_load".
+In that mode it is given --stop <file> (it ends as soon as that file exists;
+--seconds is then only a safety limit), writes <file>.ready once the GPU is busy,
+and is pinned to an E-core that the loggers do not use.
+
 Usage: python scripts/diag_gpu_load.py --seconds 200 [--size 4096] [--cpu 19] --out <json>
+       python scripts/diag_gpu_load.py --seconds 3600 --stop <file> --cpu 17 --out <json>
 """
 
 from __future__ import annotations
@@ -32,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--batch", type=int, default=20, help="matmuls queued per blocking wait")
     ap.add_argument("--cpu", type=int, default=19, help="logical CPU to pin this process to")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--stop", type=Path, default=None,
+                    help="stop as soon as this file exists; <stop>.ready is written once busy")
     a = ap.parse_args(argv)
 
     psutil.Process().cpu_affinity([a.cpu])
@@ -45,12 +53,15 @@ def main(argv: list[str] | None = None) -> int:
     t_start = time.perf_counter()
     t_mark, n_mark = t_start, 0
     n = 0
-    while time.perf_counter() - t_start < a.seconds:
+    ready = a.stop.with_name(a.stop.name + ".ready") if a.stop else None
+    while time.perf_counter() - t_start < a.seconds and not (a.stop and a.stop.exists()):
         for _ in range(a.batch):
             torch.matmul(x, y, out=z)
         ev.record()
         ev.synchronize()
         n += a.batch
+        if ready is not None and n == a.batch:
+            ready.write_text(f"{time.time()}\n", encoding="utf-8")
         now = time.perf_counter()
         if now - t_mark >= 1.0:
             per_s.append({"t_s": round(now - t_start, 3),

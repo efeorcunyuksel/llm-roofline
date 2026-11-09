@@ -127,13 +127,23 @@ def run_logger(out: Path, interval_ms: int, duration: float | None) -> None:
             f.flush()
 
 
-def summarize_csv(path: Path | str, cpus: list[int] | None = None) -> dict:
-    """Mean load (total and over `cpus`), mean effective clock over `cpus`, max zone temp."""
+def summarize_csv(path: Path | str, cpus: list[int] | None = None,
+                  t_from: dt.datetime | None = None, t_to: dt.datetime | None = None) -> dict:
+    """Mean load (total and over `cpus`), mean effective clock over `cpus`, max zone temp,
+    optionally only between t_from and t_to (naive local time)."""
     path = Path(path)
     if not path.exists():
         return {"samples": 0}
     with path.open(encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
+    if t_from or t_to:
+        def inside(r):
+            try:
+                t = dt.datetime.fromisoformat(r["timestamp"])
+            except (KeyError, ValueError):
+                return False
+            return (not t_from or t >= t_from) and (not t_to or t <= t_to)
+        rows = [r for r in rows if inside(r)]
     if not rows:
         return {"samples": 0}
 

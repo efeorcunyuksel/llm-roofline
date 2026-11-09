@@ -1,6 +1,6 @@
 {
   "plan_version": 2,
-  "created": "2026-11-09T18:33:46+01:00",
+  "created": "2026-11-09T18:41:50+01:00",
   "generator": "scripts/make_plan.py",
   "notes": [
     "run_bench.py shuffles the selected runs with a logged seed",
@@ -8,6 +8,7 @@
     "test sweep ngl = n_layer + 1 is full offload; ngl = 1 offloads only the output layer",
     "flash attention pinned off (-fa off) and op offload disabled (-nopo 1) for every run",
     "CUDA build for every run except phase build_check (CPU build, repacked weights)",
+    "maxperf: set 'Power management mode = Prefer maximum performance' for llama-bench.exe before the batch and the driver default after it (env/NVIDIA_SETTINGS.md); every other phase runs under the driver default",
     "diagnostic: clocks_locked runs need `nvidia-smi -lgc 2600,3105` (administrator) before the batch and `nvidia-smi -rgc` after; control runs need unlocked clocks, so run the two variants as separate batches (--models / key filter) or reset in between"
   ],
   "defaults": {
@@ -143,7 +144,7 @@
   },
   "estimated_hours": {
     "calibration": 0.26,
-    "intervention": 0.09,
+    "maxperf": 0.63,
     "build_check": 0.08,
     "test": 1.68,
     "diagnostic": 0.28
@@ -182,14 +183,13 @@
       "ngl": 99
     },
     {
-      "key": "intervention/day1/qwen2.5-0.5b-instruct-q4_k_m/cuda/ngl0/t3",
-      "phase": "intervention",
-      "session": "day1",
+      "key": "maxperf/maxperf/qwen2.5-0.5b-instruct-q4_k_m/cuda/ngl99/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
       "model": "qwen2.5-0.5b-instruct-q4_k_m",
       "exe": "cuda",
-      "ngl": 0,
-      "threads": 3,
-      "cpu_mask": "0x15"
+      "ngl": 99,
+      "power_mode": "maxperf"
     },
     {
       "key": "build_check/day1/qwen2.5-0.5b-instruct-q4_k_m/cpu/ngl0/t6",
@@ -232,14 +232,13 @@
       "ngl": 99
     },
     {
-      "key": "intervention/day1/qwen2.5-1.5b-instruct-q4_k_m/cuda/ngl0/t3",
-      "phase": "intervention",
-      "session": "day1",
+      "key": "maxperf/maxperf/qwen2.5-1.5b-instruct-q4_k_m/cuda/ngl99/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
       "model": "qwen2.5-1.5b-instruct-q4_k_m",
       "exe": "cuda",
-      "ngl": 0,
-      "threads": 3,
-      "cpu_mask": "0x15"
+      "ngl": 99,
+      "power_mode": "maxperf"
     },
     {
       "key": "build_check/day1/qwen2.5-1.5b-instruct-q4_k_m/cpu/ngl0/t6",
@@ -282,14 +281,13 @@
       "ngl": 99
     },
     {
-      "key": "intervention/day1/qwen2.5-3b-instruct-q4_k_m/cuda/ngl0/t3",
-      "phase": "intervention",
-      "session": "day1",
+      "key": "maxperf/maxperf/qwen2.5-3b-instruct-q4_k_m/cuda/ngl99/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
       "model": "qwen2.5-3b-instruct-q4_k_m",
       "exe": "cuda",
-      "ngl": 0,
-      "threads": 3,
-      "cpu_mask": "0x15"
+      "ngl": 99,
+      "power_mode": "maxperf"
     },
     {
       "key": "build_check/day1/qwen2.5-3b-instruct-q4_k_m/cpu/ngl0/t6",
@@ -332,14 +330,13 @@
       "ngl": 99
     },
     {
-      "key": "intervention/day1/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t3",
-      "phase": "intervention",
-      "session": "day1",
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl99/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
       "model": "qwen2.5-7b-instruct-q4_k_m",
       "exe": "cuda",
-      "ngl": 0,
-      "threads": 3,
-      "cpu_mask": "0x15"
+      "ngl": 99,
+      "power_mode": "maxperf"
     },
     {
       "key": "build_check/day1/qwen2.5-7b-instruct-q4_k_m/cpu/ngl0/t6",
@@ -790,13 +787,175 @@
       "ngl": 29
     },
     {
-      "key": "diagnostic/diag/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6/gpu_burner",
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 0,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q8_0/cuda/ngl1/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 1,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q8_0/cuda/ngl2/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 2,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q8_0/cuda/ngl4/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 4,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q8_0/cuda/ngl8/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 8,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q8_0/cuda/ngl15/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 15,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q8_0/cuda/ngl21/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 21,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q8_0/cuda/ngl25/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 25,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q8_0/cuda/ngl29/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 29,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 0,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl1/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 1,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl2/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 2,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl4/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 4,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl8/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 8,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl15/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 15,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl21/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 21,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl25/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 25,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl29/t6",
+      "phase": "maxperf",
+      "session": "maxperf",
+      "model": "qwen2.5-7b-instruct-q4_k_m",
+      "exe": "cuda",
+      "ngl": 29,
+      "power_mode": "maxperf"
+    },
+    {
+      "key": "diagnostic/diag/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6/gpu_load",
       "phase": "diagnostic",
       "session": "diag",
       "model": "qwen2.5-7b-instruct-q8_0",
       "exe": "cuda",
       "ngl": 0,
-      "background": "gpu_burner"
+      "background": "gpu_load"
     },
     {
       "key": "diagnostic/diag/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6/control",

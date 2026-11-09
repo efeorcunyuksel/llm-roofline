@@ -154,8 +154,8 @@ also `song2024powerinfer`).
 | Flag | b12224 semantics | Used |
 |---|---|---|
 | `-ngl, --n-gpu-layers` | default **-1**; see section 1 | always explicit (`0`, a sweep value, or `99`) |
-| `-t, --threads` | default 14 | `6` (3 in the intervention runs) |
-| `-C, --cpu-mask <hex>` | affinity mask, bit i = logical CPU i; **only a hint unless `--cpu-strict 1`** | `0x555` (CPUs 0,2,4,6,8,10, one per P-core), intervention `0x15` |
+| `-t, --threads` | default 14 | `6` |
+| `-C, --cpu-mask <hex>` | affinity mask, bit i = logical CPU i; **only a hint unless `--cpu-strict 1`** | `0x555` (CPUs 0,2,4,6,8,10, one per P-core) |
 | `--cpu-strict <0\|1>` | default 0 | `1` |
 | `-fa, --flash-attn <on\|off\|auto>` | default auto (`flash_attn: -1` in JSON) | `off`, the same attention kernel class on both devices |
 | `-fitt, --fit-target` | automatic fitting to device memory; default off | never used, so llama.cpp never changes `-ngl` |

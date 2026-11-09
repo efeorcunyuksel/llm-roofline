@@ -1,0 +1,38 @@
+
+
+BankLabel            : BANK 0
+DeviceLocator        : Controller0-ChannelA-DIMM0
+Manufacturer         : Crucial Technology
+PartNumber           : CT16G4SFRA32A.C16FT 
+Capacity             : 17179869184
+Speed                : 3200
+ConfiguredClockSpeed : 3200
+ConfiguredVoltage    : 1200
+DataWidth            : 64
+SMBIOSMemoryType     : 26
+
+BankLabel            : BANK 0
+DeviceLocator        : Controller1-ChannelA-DIMM0
+Manufacturer         : Crucial Technology
+PartNumber           : CT16G4SFRA32A.C16FT 
+Capacity             : 17179869184
+Speed                : 3200
+ConfiguredClockSpeed : 3200
+ConfiguredVoltage    : 1200
+DataWidth            : 64
+SMBIOSMemoryType     : 26
+
+
+
+Total GB: 31.75
+
+
+Name                      : 13th Gen Intel(R) Core(TM) i7-13700H
+NumberOfCores             : 14
+NumberOfLogicalProcessors : 20
+MaxClockSpeed             : 2400
+L2CacheSize               : 11776
+L3CacheSize               : 24576
+
+
+

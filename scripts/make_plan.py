@@ -3,15 +3,18 @@
 Main plan phases
   calibration   the four Q4_K_M models, fully resident: -ngl 0 and -ngl 99, in two
                 sessions (day1, day2)
-  intervention  the same four models at -ngl 0 with 3 P-cores instead of 6
-                (checks that CPU-only time follows the measured bandwidth change)
+  maxperf       intervention under the driver setting "Power management mode = Prefer
+                maximum performance": 7B Q8_0 and 7B Q4_K_M at ngl {0, 1, 2, 4, 8, 15,
+                21, 25, 29} plus the four GPU-only calibration points (to re-fit the GPU
+                overhead under that setting). Replaces the 3-P-core intervention, which
+                the pilot showed cannot discriminate (3 P-cores: 38.5 GB/s, 6: 39.0 GB/s).
   test          -ngl sweep for the three test models
   build_check   optional side result: the CPU-only build at -ngl 0 for the four
                 Q4_K_M models. That build repacks Q4_K weights (CPU_REPACK buffer),
                 the CUDA build at -ngl 0 does not.
   diagnostic    six runs that test pre-named residual mechanisms, each with a paired
                 control in the same batch (7B Q8_0):
-                D1  ngl 0 with scripts/gpu_burner.py loading the GPU, and without
+                D1  ngl 0 with scripts/diag_gpu_load.py loading the GPU, and without
                     (mechanism ii: shared CPU/GPU power budget)
                 D2  ngl 1 and ngl 14 with GPU clocks locked (`nvidia-smi -lgc`, manual
                     administrator step) and unlocked (mechanism i: GPU clock ramp at
@@ -56,7 +59,8 @@ TEST_MODELS = ["qwen2.5-7b-instruct-q8_0", "qwen2.5-14b-instruct-q4_k_m",
                "qwen2.5-7b-instruct-q4_k_m"]
 DEFAULTS = {"n_prompt": 0, "n_gen": 128, "reps": 5, "threads": 6, "cpu_mask": "0x555",
             "cpu_strict": 1, "flash_attn": "off", "no_op_offload": 1, "extra_args": []}
-MASK_3P = "0x15"   # logical CPUs 0,2,4: a subset of the 6-P-core set 0x555
+MAXPERF_MODELS = ["qwen2.5-7b-instruct-q8_0", "qwen2.5-7b-instruct-q4_k_m"]
+MAXPERF_NGL = [0, 1, 2, 4, 8, 15, 21, 25, 29]
 
 # Rough constants for the wall-time estimate only (not used by any analysis).
 EST = {"bw_cpu_gbs": 33.0, "bw_gpu_gbs": 230.0, "overhead_s": 1.5e-3, "load_gbs": 1.5,
@@ -158,7 +162,7 @@ def make_plan(sessions=("day1", "day2")) -> dict:
         for s in sessions:
             _add(runs, "calibration", s, m, "cuda", 0)
             _add(runs, "calibration", s, m, "cuda", 99)
-        _add(runs, "intervention", sessions[0], m, "cuda", 0, threads=3, cpu_mask=MASK_3P)
+        _add(runs, "maxperf", "maxperf", m, "cuda", 99, power_mode="maxperf")
         _add(runs, "build_check", sessions[0], m, "cpu", 0)
     for m in TEST_MODELS:
         info = models.get(m) or model_info(m)
@@ -167,8 +171,11 @@ def make_plan(sessions=("day1", "day2")) -> dict:
         info["h2_half_point_ngl"] = half_point(info["n_layer"])
         for ngl in info["sweep"]:
             _add(runs, "test", "main", m, "cuda", ngl)
+    for m in MAXPERF_MODELS:
+        for ngl in MAXPERF_NGL:
+            _add(runs, "maxperf", "maxperf", m, "cuda", ngl, power_mode="maxperf")
     # diagnostic runs, each with its control in the same batch
-    _add(runs, "diagnostic", "diag", DIAG_MODEL, "cuda", 0, variant="gpu_burner", background="gpu_burner")
+    _add(runs, "diagnostic", "diag", DIAG_MODEL, "cuda", 0, variant="gpu_load", background="gpu_load")
     _add(runs, "diagnostic", "diag", DIAG_MODEL, "cuda", 0, variant="control")
     for ngl in (1, 14):
         _add(runs, "diagnostic", "diag", DIAG_MODEL, "cuda", ngl, variant="clocks_locked",
@@ -184,6 +191,9 @@ def make_plan(sessions=("day1", "day2")) -> dict:
             "test sweep ngl = n_layer + 1 is full offload; ngl = 1 offloads only the output layer",
             "flash attention pinned off (-fa off) and op offload disabled (-nopo 1) for every run",
             "CUDA build for every run except phase build_check (CPU build, repacked weights)",
+            "maxperf: set 'Power management mode = Prefer maximum performance' for llama-bench.exe "
+            "before the batch and the driver default after it (env/NVIDIA_SETTINGS.md); every other "
+            "phase runs under the driver default",
             "diagnostic: clocks_locked runs need `nvidia-smi -lgc 2600,3105` (administrator) "
             "before the batch and `nvidia-smi -rgc` after; control runs need unlocked clocks, "
             "so run the two variants as separate batches (--models / key filter) or reset in between",
