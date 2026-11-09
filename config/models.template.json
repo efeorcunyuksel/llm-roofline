@@ -1,0 +1,23 @@
+{
+  "_comment": "Models of the study. The setup manifest models.json at the repository root (path, exact bytes, sha256) takes precedence for every entry it lists. n_layer is the GGUF block_count; make_plan.py replaces it with the value read from the GGUF (data/processed/bytes_<model>.json) when that exists. approx_bytes are the published file sizes, for orientation only.",
+  "models": [
+    {"name": "qwen2.5-0.5b-instruct-q4_k_m", "filename": "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+     "repo": "bartowski/Qwen2.5-0.5B-Instruct-GGUF", "approx_bytes": 397808192,
+     "n_layer": 24, "tied_embeddings": true, "role": "calibration"},
+    {"name": "qwen2.5-1.5b-instruct-q4_k_m", "filename": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+     "repo": "bartowski/Qwen2.5-1.5B-Instruct-GGUF", "approx_bytes": 986048768,
+     "n_layer": 28, "tied_embeddings": true, "role": "calibration"},
+    {"name": "qwen2.5-3b-instruct-q4_k_m", "filename": "Qwen2.5-3B-Instruct-Q4_K_M.gguf",
+     "repo": "bartowski/Qwen2.5-3B-Instruct-GGUF", "approx_bytes": 1930000000,
+     "n_layer": 36, "tied_embeddings": true, "role": "calibration"},
+    {"name": "qwen2.5-7b-instruct-q4_k_m", "filename": "Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+     "repo": "bartowski/Qwen2.5-7B-Instruct-GGUF", "approx_bytes": 4680000000,
+     "n_layer": 28, "tied_embeddings": false, "role": "calibration+test"},
+    {"name": "qwen2.5-7b-instruct-q8_0", "filename": "Qwen2.5-7B-Instruct-Q8_0.gguf",
+     "repo": "bartowski/Qwen2.5-7B-Instruct-GGUF", "approx_bytes": 8100000000,
+     "n_layer": 28, "tied_embeddings": false, "role": "test"},
+    {"name": "qwen2.5-14b-instruct-q4_k_m", "filename": "Qwen2.5-14B-Instruct-Q4_K_M.gguf",
+     "repo": "bartowski/Qwen2.5-14B-Instruct-GGUF", "approx_bytes": 8990000000,
+     "n_layer": 48, "tied_embeddings": false, "role": "test"}
+  ]
+}
