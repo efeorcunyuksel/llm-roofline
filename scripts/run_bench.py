@@ -70,9 +70,12 @@ def build_load_log_cmd(run: dict, model_file: Path) -> list[str]:
     """One short llama-completion load (1 token) whose verbose log shows buffer sizes."""
     exe = common.llama_exe(run["exe"], "llama-completion")
     n_ctx = gguf_bytes.padded_ctx(run.get("n_prompt", 0) + run["n_gen"], 256)
-    return [str(exe), "-m", model_file.as_posix(), "-ngl", str(run["ngl"]),
-            "-t", str(run["threads"]), "-c", str(n_ctx), "-n", "1", "-p", "x",
-            "-no-cnv", "--no-warmup", "--fit", "off", "-v"]
+    cmd = [str(exe), "-m", model_file.as_posix(), "-ngl", str(run["ngl"]),
+           "-t", str(run["threads"]), "-c", str(n_ctx), "-n", "1", "-p", "x",
+           "-no-cnv", "--no-warmup", "--fit", "off", "-v"]
+    if run.get("flash_attn") is not None:
+        cmd += ["-fa", str(run["flash_attn"])]
+    return cmd
 
 
 def classify(rc: int, stderr: str, bench_rows: list | None) -> str:
@@ -118,7 +121,7 @@ def run_process(cmd: list[str], stdout_path: Path, stderr_path: Path, timeout: f
 
 
 def expected_label(model_key: str, ngl: int) -> dict:
-    """VRAM estimate and fits label from data/processed/bytes_<model>.json, if present."""
+    """VRAM estimate and pre-run fits label from data/processed/bytes_<model>.json, if present."""
     p = common.DATA_PROCESSED / f"bytes_{model_key}.json"
     if not p.exists():
         return {}
@@ -126,7 +129,14 @@ def expected_label(model_key: str, ngl: int) -> dict:
     n_total = b["hparams"]["n_layer"] + 1
     row = b["table"][min(max(ngl, 0), n_total)]
     return {"expected_vram_label": row["vram_label"], "expected_vram_est_mib": row["vram_est_mib"],
-            "B_gpu": row["B_gpu"], "B_cpu": row["B_cpu"], "n_layer": b["hparams"]["n_layer"]}
+            "B_gpu": row["B_gpu"], "B_cpu": row["B_cpu"], "n_layer": b["hparams"]["n_layer"],
+            "_borderline_mib": b["assumptions"].get("borderline_mib", 256.0)}
+
+
+def label_at_load(est_mib: float, free_mib: float, borderline_mib: float) -> str:
+    """fits / borderline / exceeds against the free VRAM llama.cpp reported for this run."""
+    margin = free_mib - est_mib
+    return "borderline" if abs(margin) <= borderline_mib else ("fits" if margin > 0 else "exceeds")
 
 
 def load_plan(path: Path) -> dict:
@@ -155,7 +165,7 @@ def resolve_model(run: dict) -> Path:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plan", type=Path, default=common.CONFIG_DIR / "sweep_plan.json")
-    ap.add_argument("--phase", required=True, choices=["calibration", "test", "intervention"],
+    ap.add_argument("--phase", required=True, choices=["calibration", "test", "intervention", "pilot"],
                     help="which part of the plan to run")
     ap.add_argument("--session", default=None, help="only runs of this session tag (e.g. day1)")
     ap.add_argument("--models", default=None, help="comma-separated model names to keep")
@@ -168,8 +178,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--capture-load-log", action="store_true",
                     help="also run llama-completion once per config to record its load log")
     ap.add_argument("--no-verbose", action="store_true", help="omit -v from llama-bench")
-    ap.add_argument("--warn-vram-used-mib", type=float, default=1500.0,
-                    help="warn if VRAM in use before a run exceeds this (other programs)")
+    ap.add_argument("--max-used-vram-mib", type=float, default=1500.0,
+                    help="VRAM in use before a run (other programs) above this aborts the batch; "
+                         "for pilot batches it only warns (default %(default)s)")
     ap.add_argument("--out-dir", type=Path, default=common.DATA_RAW)
     ap.add_argument("--resume", type=Path, default=None,
                     help="existing batch dir: skip runs already finished there, same order")
@@ -260,8 +271,13 @@ def main(argv: list[str] | None = None) -> int:
         pre = common.nvidia_smi_query(["memory.used", "memory.total", "temperature.gpu",
                                        "clocks.gr", "clocks.mem", "pstate"])
         if pre and isinstance(pre.get("memory.used"), (int, float)) and \
-                pre["memory.used"] > a.warn_vram_used_mib:
-            print(f"  warning: {pre['memory.used']} MiB VRAM already in use before this run")
+                pre["memory.used"] > a.max_used_vram_mib:
+            msg = (f"{pre['memory.used']} MiB VRAM already in use before {run['key']} "
+                   f"(limit {a.max_used_vram_mib:.0f} MiB): close other GPU programs")
+            if recorded_phase != "pilot":
+                print(f"ABORT: {msg}; resume with --resume {batch_dir}", file=sys.stderr)
+                return 3
+            print(f"  warning: {msg}")
         rec.update(timestamp=common.now_iso(), cmd=cmd, gpu_before=pre)
         with NvidiaMonitor(rdir / "nvidia.csv", 1000):
             rc, wall = run_process(cmd, rdir / "bench.json", rdir / "bench_stderr.log", a.timeout)
@@ -278,7 +294,12 @@ def main(argv: list[str] | None = None) -> int:
                    log={k: log.get(k) for k in ("offloaded", "offloadable", "free_mib",
                                                  "model_buffers_mib", "model_gpu_mib", "model_cpu_mib",
                                                  "kv_gpu_mib", "kv_cpu_mib", "compute_buffers_mib",
-                                                 "graph_splits", "graph_splits_pp", "n_ctx", "n_loads")})
+                                                 "graph_splits", "graph_splits_pp", "n_ctx", "n_loads")},
+                   vram_free_at_load_mib=log.get("free_mib"))
+        if log.get("free_mib") and "expected_vram_est_mib" in rec:
+            rec["vram_label_at_load"] = label_at_load(rec["expected_vram_est_mib"], log["free_mib"],
+                                                      rec.get("_borderline_mib", 256.0))
+        rec.pop("_borderline_mib", None)
         if status == "ok":
             b = bench_rows[0]
             n_gen = b.get("n_gen", run["n_gen"])

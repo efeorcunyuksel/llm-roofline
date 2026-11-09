@@ -16,9 +16,11 @@ slow drifts in clocks affect all sizes equally.
 
 Model M2 adds d per token when the model is split (0 < ngl < n_layer + 1):
   d = crossings * (round_trip / 2)
-round_trip contains two one-way crossings, so with the default crossings = 2
-(activations CPU -> GPU at the split, then back to the host) d equals one
-round trip. `crossings` is stored in the output and can be changed in predict.py.
+round_trip contains two one-way hand-offs. A fully offloaded model already pays
+one H2D copy (embedding row) and one D2H copy (logits) per token, which are part
+of the calibrated overhead; a split adds at most one more hand-off inside the
+graph, so the default is crossings = 1. predict.py recomputes d from the stored
+round-trip statistics (--extra-crossings), so this value is informative only.
 
 The latency distribution on Windows (WDDM) is multi-modal (modes near 22, 33,
 42 and 85 us were seen), so the MEAN is the default statistic for d: the model
@@ -75,8 +77,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sizes", default=DEFAULT_SIZES, help="hidden sizes (elements of fp16)")
     ap.add_argument("--reps", type=int, default=1000)
     ap.add_argument("--warmup", type=int, default=100)
-    ap.add_argument("--crossings", type=int, default=2,
-                    help="one-way boundary crossings per token in a split model (default 2)")
+    ap.add_argument("--crossings", type=float, default=1.0,
+                    help="extra one-way hand-offs per token in a split model (default 1)")
     ap.add_argument("--rounds", type=int, default=10, help="interleaved rounds over all sizes")
     ap.add_argument("--prewarm-s", type=float, default=2.0, help="busy GPU time before measuring")
     ap.add_argument("--device", default="cuda:0")

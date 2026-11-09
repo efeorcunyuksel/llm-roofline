@@ -16,17 +16,31 @@ memory (VRAM) and leaves the rest in system RAM. Let `B_gpu(n)` and `B_cpu(n)` b
 the bytes of weights read per token from each memory:
 
 ```
-M1:  t(n) = B_gpu(n) / BW_gpu + B_cpu(n) / BW_cpu + c
-M2:  t(n) = M1 + d * [0 < n < n_layer + 1]
+M1:  t(n) = B_gpu(n) / BW_gpu + B_cpu(n) / BW_cpu + overhead(n)
+M2:  t(n) = M1 + d * [model is split between the devices]
+M3:  t(n) = max(B_gpu(n) / BW_gpu, B_cpu(n) / BW_cpu) + overhead(n)    (overlap alternative)
 ```
 
-`BW_gpu` and `BW_cpu` are read bandwidths, `c` is a fixed per-token overhead and
-`d` is the extra cost of passing activations between CPU and GPU when the model is
-split. The model is calibrated **only** on configurations that are fully on one
-device. It is then tested on `-ngl` sweeps that it has not seen. The comparison is
-a naive baseline in which tokens/s grows linearly with the fraction of layers on
-the GPU. Hypotheses and thresholds are fixed in advance in
-[PREREGISTRATION.md](PREREGISTRATION.md).
+`BW_gpu` and `BW_cpu` are read bandwidths, measured independently with
+micro-benchmarks and **fixed** in the primary version of the model.
+`overhead(n)` is the per-token cost that is not memory traffic (kernel launches,
+thread synchronisation). Three forms are implemented: one constant, one
+constant per device, or a cost per layer on each device. The form is chosen on
+pilot data and then fixed (`predict.py --overhead`). `d` is the extra cost of
+handing activations between CPU and GPU when the model is split. It is measured
+by a separate micro-benchmark and never fitted.
+
+M3 assumes that CPU and GPU work overlap, as in offloading systems that pipeline
+work across devices. It is a discriminating alternative: llama.cpp at batch size 1
+is expected to run the two parts one after the other, as M1 assumes.
+
+The model is calibrated **only** on configurations that are fully on one device.
+It is then tested on `-ngl` sweeps that it has not seen. The comparison is a
+naive baseline in which tokens/s grows linearly with the fraction of layers on
+the GPU. Hypotheses, thresholds and the analysis plan are fixed in advance in
+[PREREGISTRATION.md](PREREGISTRATION.md). Facts about llama.cpp that the method
+depends on (layer placement, flags, buffer sizes) are documented with log
+evidence in [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md).
 
 ### Byte model (`scripts/gguf_bytes.py`)
 
@@ -99,25 +113,29 @@ export LLM_ROOFLINE_MODELS_DIR=/path/to/gguf
 4. **Byte tables** (no GPU needed):
    `python scripts/gguf_bytes.py $LLM_ROOFLINE_MODELS_DIR/*.gguf`
    This writes `data/processed/bytes_<model>.json/.csv`.
-5. **Run plan:** `python scripts/make_plan.py` writes `config/sweep_plan.json`.
-   It reads `n_layer` and the predicted VRAM limit from the byte tables, so run it
-   after step 4.
-6. **Micro-benchmarks** (each takes seconds to a minute; plug in AC power and close
-   other GPU programs):
+5. **Run plans:** `python scripts/make_plan.py` writes `config/sweep_plan.json`
+   and `config/pilot_plan.json`, with estimated run times. It reads `n_layer` and
+   the predicted VRAM limit from the byte tables, so run it after step 4.
+6. **Pilot** (about 1 hour; plug in AC power and close other GPU programs):
+   `python scripts/run_pilot.py`
+   This runs the micro-benchmark repeats and a short llama-bench set, all stored
+   under `data/raw/pilot_<timestamp>/`. The pilot data are used only to choose the
+   overhead form (`predict.py fit --phase pilot`, which prints AIC and
+   leave-one-model-out errors for every form) and to fix the TBD thresholds in
+   PREREGISTRATION.md. They are never used for calibration or evaluation.
+7. **Micro-benchmarks for the study:**
    ```
    python scripts/bw_gpu.py
    python scripts/bw_cpu_numba.py --cpus 0,2,4,6,8,10      # one thread per P-core
    python scripts/bw_cpu_numba.py --cpus 0,2,4             # 3 P-cores (intervention)
    python scripts/split_overhead.py
    ```
-7. **Pilot:** `python scripts/run_bench.py --phase calibration --pilot --capture-load-log`
-   The pilot is used only to fix the TBD thresholds in PREREGISTRATION.md.
 8. **Calibration** (two sessions on different days):
    `python scripts/run_bench.py --phase calibration --session day1`, then `--session day2`.
    Optionally `--phase intervention` (CPU-only runs with 3 P-cores).
 9. **Commit the predictions before testing:**
-   `python scripts/predict.py fit`, then commit `data/processed/predictions_committed.json`
-   and the completed PREREGISTRATION.md.
+   `python scripts/predict.py fit --overhead <form chosen on the pilot>`, then commit
+   `data/processed/predictions_committed.json` and the completed PREREGISTRATION.md.
 10. **Test sweeps:** `python scripts/run_bench.py --phase test --capture-load-log`
 11. **Evaluate and plot:** `python scripts/predict.py evaluate`, then
     `python scripts/plots.py --residuals data/processed/residuals_<stamp>.csv`
@@ -129,7 +147,7 @@ order.
 ### What one benchmark run is
 
 ```
-llama-bench -m <model> -ngl <n> -t 6 -C 0x555 --cpu-strict 1 -p 0 -n 128 -r 5 -o json -v
+llama-bench -m <model> -ngl <n> -t 6 -C 0x555 --cpu-strict 1 -p 0 -n 128 -r 5 -o json -fa off -v
 ```
 
 The run uses 6 threads pinned to one logical CPU per P-core (`0x555` = CPUs
@@ -140,6 +158,28 @@ offloaded layers, free VRAM at start and the number of graph splits. While the
 run executes, `nvidia-smi` logs VRAM use, clocks, power and temperature once per
 second. Runs are shuffled with a logged seed, and the script waits 20 s between
 runs.
+
+Flags that are pinned and the reasons:
+
+- `-fa off`: flash attention is off for every run, so both devices use the same
+  class of attention kernel. At 256 KV cells, attention traffic is negligible
+  next to the weights.
+- `--cpu-strict 1`: without it, llama-bench treats `-C` only as a hint.
+- `-ngl` is always passed explicitly. The llama-bench default is -1, and the
+  automatic fitting option `-fitt` stays off, so llama.cpp never changes the
+  layer count by itself.
+- The load mode (`-lm auto`, i.e. memory-mapped where possible), lazy mode and
+  CPU weight repacking (`--repack 1`) stay at their defaults. llama-bench records
+  them in its JSON output. Repacking changes the layout of the weights in RAM, not
+  their size.
+- The llama-bench warm-up run is kept.
+
+Before every run of a calibration or test batch, the VRAM already in use is
+checked. Above 1500 MiB (`--max-used-vram-mib`), the batch stops so that other
+programs are closed first; `--resume` continues it. For a pilot batch this is
+only a warning. The free VRAM that llama.cpp reports at load is stored for every
+run (`vram_free_at_load_mib`), and the fits/exceeds label is recomputed with it
+(`vram_label_at_load`).
 
 ### How out-of-memory is classified
 
@@ -156,7 +196,9 @@ that succeeds although it was labelled `exceeds` and filled the VRAM is flagged
 
 ```
 config/models.template.json     model list (models.json at the root overrides paths/hashes)
-config/sweep_plan.json          every planned run (generated by make_plan.py)
+config/sweep_plan.json          every planned run of the study (generated by make_plan.py)
+config/pilot_plan.json          the pilot (micro-benchmark repeats + llama-bench runs)
+docs/DESIGN_NOTES.md            llama.cpp facts the method depends on, with log evidence
 env/                            environment records (hardware, driver, llama.cpp build)
 data/raw/<batch_id>/            one folder per run_bench.py call
     batch.json                  seed, run order, plan hash, machine fingerprint
@@ -164,6 +206,7 @@ data/raw/<batch_id>/            one folder per run_bench.py call
     <run_id>/                   cmd.txt, bench.json, bench_stderr.log, nvidia.csv, load_log.txt
 data/raw/bw_*.json, split_overhead_*.json   micro-benchmark results (all raw samples)
 data/raw/selftest/              first script self-tests (not study data)
+data/raw/pilot_<timestamp>/     pilot: micro/ (micro-benchmark repeats) and the pilot batch
 data/processed/bytes_<model>.*  per-ngl byte tables
 data/processed/predictions_*    committed predictions
 data/processed/evaluation_*, residuals_*   test-phase evaluation

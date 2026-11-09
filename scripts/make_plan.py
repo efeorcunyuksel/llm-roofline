@@ -1,13 +1,13 @@
-"""Generate config/sweep_plan.json (the list of llama-bench runs).
+"""Generate the run plans: config/sweep_plan.json (main study) and config/pilot_plan.json.
 
-Phases
+Main plan phases
   calibration   the four Q4_K_M models, fully resident: CPU build -ngl 0 and CUDA
                 build -ngl 99, in two sessions (day1, day2)
   intervention  the same four models on the CPU build with 3 P-cores instead of 6
                 (checks that CPU-only time follows the measured bandwidth change)
   test          -ngl sweep on the CUDA build for the three test models
 
--ngl values of the sweep (llama.cpp b12224 offloads the output layer first, so
+-ngl values of the test sweep (llama.cpp b12224 offloads the output layer first, so
 ngl = 1 moves only the output matrix, and full offload is ngl = n_layer + 1):
   0, 1, 2                                   output-layer step at the start
   4, 8, ... up to n_layer - 4               coarse steps
@@ -17,9 +17,13 @@ ngl = 1 moves only the output matrix, and full offload is ngl = n_layer + 1):
 n_layer comes from data/processed/bytes_<model>.json when gguf_bytes.py has been
 run on the file; otherwise from config/models.template.json (marked in the plan).
 
-The order of runs is NOT decided here; run_bench.py shuffles at run time.
+Pilot plan (phase "pilot", excluded from all analyses): micro-benchmark repeats
+(executed by run_pilot.py) and a short llama-bench set.
 
-Usage: python scripts/make_plan.py [--out config/sweep_plan.json]
+All runs use -fa off (see README). The run order is NOT decided here;
+run_bench.py shuffles at run time.
+
+Usage: python scripts/make_plan.py [--pilot-out config/pilot_plan.json]
 """
 
 from __future__ import annotations
@@ -36,21 +40,43 @@ CALIBRATION_MODELS = ["qwen2.5-0.5b-instruct-q4_k_m", "qwen2.5-1.5b-instruct-q4_
 TEST_MODELS = ["qwen2.5-7b-instruct-q8_0", "qwen2.5-14b-instruct-q4_k_m",
                "qwen2.5-7b-instruct-q4_k_m"]
 DEFAULTS = {"n_prompt": 0, "n_gen": 128, "reps": 5, "threads": 6, "cpu_mask": "0x555",
-            "cpu_strict": 1, "flash_attn": None, "extra_args": []}
+            "cpu_strict": 1, "flash_attn": "off", "extra_args": []}
 MASK_3P = "0x15"   # logical CPUs 0,2,4: a subset of the 6-P-core set 0x555
+
+# Rough constants for the wall-time estimate only (not used by any analysis).
+EST = {"bw_cpu_gbs": 33.0, "bw_gpu_gbs": 230.0, "overhead_s": 1.5e-3, "load_gbs": 1.5,
+       "fixed_s": 4.0, "cooldown_s": 20.0, "load_log_s": 5.0}
+
+PILOT_MICRO = [
+    {"name": "bw_gpu", "repeats": 10, "args": ["scripts/bw_gpu.py"], "est_s": 20},
+    {"name": "bw_cpu_6p", "repeats": 10,
+     "args": ["scripts/bw_cpu_numba.py", "--cpus", "0,2,4,6,8,10"], "est_s": 40},
+    {"name": "bw_cpu_3p", "repeats": 10,
+     "args": ["scripts/bw_cpu_numba.py", "--cpus", "0,2,4"], "est_s": 45},
+    {"name": "split_overhead", "repeats": 1,
+     "args": ["scripts/split_overhead.py", "--sizes", "3584,5120"], "est_s": 25},
+]
+PILOT_SWEEPS = {"qwen2.5-7b-instruct-q8_0": [0, 1, 7, 14, 21, 25, 27, 28, 29],
+                "qwen2.5-7b-instruct-q4_k_m": [0, 14, 29],
+                "qwen2.5-14b-instruct-q4_k_m": [99, 0]}
 
 
 def model_info(name: str) -> dict:
     entry = next((m for m in common.load_models() if m["name"] == name), {"name": name})
     bpath = common.DATA_PROCESSED / f"bytes_{name}.json"
-    info = {"name": name, "n_layer": entry.get("n_layer"), "n_layer_source": "template (TODO: verify)",
-            "fit_boundary": None}
+    info = {"name": name, "n_layer": entry.get("n_layer"),
+            "n_layer_source": "template (TODO: verify)", "fit_boundary": None,
+            "bytes": entry.get("bytes") or entry.get("approx_bytes")}
     if bpath.exists():
         b = common.read_json(bpath)
         info["n_layer"] = b["hparams"]["n_layer"]
         info["n_layer_source"] = f"GGUF ({bpath.name})"
+        info["bytes"] = b["tensor_bytes"]
         fitting = [r["ngl"] for r in b["table"] if r["vram_label"] != "exceeds"]
         info["fit_boundary"] = max(fitting) if fitting else 0
+        info["first_not_fitting"] = next((r["ngl"] for r in b["table"]
+                                          if r["vram_label"] == "exceeds"), None)
+        info["vram_budget_mib"] = b["assumptions"]["vram_budget_mib"]
     if info["n_layer"] is None:
         raise SystemExit(f"{name}: n_layer unknown")
     return info
@@ -66,40 +92,96 @@ def sweep_values(n_layer: int, fit_boundary: int | None, coarse: int = 4) -> lis
     return sorted(v for v in vals if 0 <= v <= n_total)
 
 
+def estimate_run_s(run: dict, info: dict, load_log: bool = True) -> float:
+    """Rough wall time of one run: load + 5 x n_gen tokens + cooldown (+ load-log capture)."""
+    size = float(info.get("bytes") or 1e9)
+    n_total = info["n_layer"] + 1
+    load_s = size / (EST["load_gbs"] * 1e9) + EST["fixed_s"]
+    bpath = common.DATA_PROCESSED / f"bytes_{info['name']}.json"
+    if bpath.exists():
+        row = common.read_json(bpath)["table"][min(int(run["ngl"]), n_total)]
+        if row["vram_label"] == "exceeds":
+            return load_s + EST["cooldown_s"] + (load_s if load_log else 0)  # expected OOM
+        bg, bc = row["B_gpu"], row["B_cpu"]
+    else:
+        frac = min(int(run["ngl"]), n_total) / n_total if run["exe"] == "cuda" else 0.0
+        bg, bc = size * frac, size * (1 - frac)
+    bw_cpu = EST["bw_cpu_gbs"] * (run.get("threads", 6) / 6) ** 0.3
+    t_tok = bg / (EST["bw_gpu_gbs"] * 1e9) + bc / (bw_cpu * 1e9) + EST["overhead_s"]
+    gen_s = (run.get("reps", 5) + 0.1) * run.get("n_gen", 128) * t_tok
+    return load_s + gen_s + EST["cooldown_s"] + ((load_s + EST["load_log_s"]) if load_log else 0)
+
+
+def _add(runs, phase, session, model, exe, ngl, **kw):
+    threads = kw.get("threads", DEFAULTS["threads"])
+    key = f"{phase}/{session}/{model}/{exe}/ngl{ngl}/t{threads}"
+    runs.append({"key": key, "phase": phase, "session": session, "model": model,
+                 "exe": exe, "ngl": ngl, **kw})
+
+
+def summarize_time(runs: list[dict], models: dict) -> dict:
+    out: dict[str, float] = {}
+    for r in runs:
+        out[r["phase"]] = out.get(r["phase"], 0.0) + estimate_run_s({**DEFAULTS, **r}, models[r["model"]])
+    return {k: round(v / 3600, 2) for k, v in out.items()}
+
+
 def make_plan(sessions=("day1", "day2")) -> dict:
-    runs = []
-
-    def add(phase, session, model, exe, ngl, **kw):
-        threads = kw.get("threads", DEFAULTS["threads"])
-        key = f"{phase}/{session}/{model}/{exe}/ngl{ngl}/t{threads}"
-        runs.append({"key": key, "phase": phase, "session": session, "model": model,
-                     "exe": exe, "ngl": ngl, **kw})
-
+    runs: list[dict] = []
     models = {}
     for m in CALIBRATION_MODELS:
         models[m] = model_info(m)
         for s in sessions:
-            add("calibration", s, m, "cpu", 0)
-            add("calibration", s, m, "cuda", 99)
-        add("intervention", sessions[0], m, "cpu", 0, threads=3, cpu_mask=MASK_3P)
+            _add(runs, "calibration", s, m, "cpu", 0)
+            _add(runs, "calibration", s, m, "cuda", 99)
+        _add(runs, "intervention", sessions[0], m, "cpu", 0, threads=3, cpu_mask=MASK_3P)
     for m in TEST_MODELS:
         info = models.get(m) or model_info(m)
         models[m] = info
         info["sweep"] = sweep_values(info["n_layer"], info["fit_boundary"])
         for ngl in info["sweep"]:
-            add("test", "main", m, "cuda", ngl)
+            _add(runs, "test", "main", m, "cuda", ngl)
     return {
-        "plan_version": 1,
+        "plan_version": 2,
         "created": common.now_iso(),
         "generator": "scripts/make_plan.py",
         "notes": [
             "run_bench.py shuffles the selected runs with a logged seed",
             "ngl 99 = full offload (llama.cpp caps it at n_layer + 1)",
             "test sweep ngl = n_layer + 1 is full offload; ngl = 1 offloads only the output layer",
-            "flash_attn null = llama-bench default (auto); value recorded in the bench JSON",
+            "flash attention pinned off (-fa off) for every run",
         ],
         "defaults": DEFAULTS,
         "models": models,
+        "estimated_hours": summarize_time(runs, models),
+        "runs": runs,
+    }
+
+
+def make_pilot_plan() -> dict:
+    runs: list[dict] = []
+    models = {}
+    for m in CALIBRATION_MODELS:
+        models[m] = model_info(m)
+        _add(runs, "pilot", "pilot", m, "cpu", 0)
+        _add(runs, "pilot", "pilot", m, "cuda", 99)
+    for m, ngls in PILOT_SWEEPS.items():
+        models[m] = models.get(m) or model_info(m)
+        for ngl in ngls:
+            _add(runs, "pilot", "pilot", m, "cuda", ngl)
+    bench_h = summarize_time(runs, models)["pilot"]
+    micro_h = sum(x["repeats"] * x["est_s"] for x in PILOT_MICRO) / 3600
+    return {
+        "plan_version": 2,
+        "created": common.now_iso(),
+        "generator": "scripts/make_plan.py",
+        "notes": ["phase 'pilot' is excluded from calibration and evaluation",
+                  "run end-to-end with: python scripts/run_pilot.py"],
+        "defaults": DEFAULTS,
+        "microbench": PILOT_MICRO,
+        "models": models,
+        "estimated_hours": {"microbench": round(micro_h, 2), "llama_bench": bench_h,
+                            "total": round(micro_h + bench_h, 2)},
         "runs": runs,
     }
 
@@ -107,18 +189,21 @@ def make_plan(sessions=("day1", "day2")) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=common.CONFIG_DIR / "sweep_plan.json")
+    ap.add_argument("--pilot-out", type=Path, default=common.CONFIG_DIR / "pilot_plan.json")
     ap.add_argument("--sessions", default="day1,day2", help="calibration session tags")
     a = ap.parse_args(argv)
-    plan = make_plan(tuple(a.sessions.split(",")))
-    common.write_json(a.out, plan)
-    by_phase: dict[str, int] = {}
-    for r in plan["runs"]:
-        by_phase[r["phase"]] = by_phase.get(r["phase"], 0) + 1
-    print(f"wrote {a.out}: {by_phase}")
-    for m, info in plan["models"].items():
+    for path, plan in ((a.out, make_plan(tuple(a.sessions.split(",")))),
+                       (a.pilot_out, make_pilot_plan())):
+        common.write_json(path, plan)
+        by_phase: dict[str, int] = {}
+        for r in plan["runs"]:
+            by_phase[r["phase"]] = by_phase.get(r["phase"], 0) + 1
+        print(f"wrote {path}: runs {by_phase}, estimated hours {plan['estimated_hours']}")
+    for m, info in make_plan()["models"].items():
         if "sweep" in info:
-            print(f"  {m}: n_layer {info['n_layer']} ({info['n_layer_source']}), fit boundary "
-                  f"{info['fit_boundary']}, ngl {info['sweep']}")
+            print(f"  {m}: n_layer {info['n_layer']} ({info['n_layer_source']}), largest fitting ngl "
+                  f"{info['fit_boundary']}, first not fitting {info.get('first_not_fitting')}, "
+                  f"ngl {info['sweep']}")
     return 0
 
 

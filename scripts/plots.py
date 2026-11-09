@@ -17,11 +17,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
-# Categorical slots 1-3 (blue, orange, aqua); line style is a second cue besides colour.
+# Categorical slots 1-4 (blue, orange, aqua, yellow); line style is a second cue besides colour.
 STYLE = {
-    "M1": {"color": "#2a78d6", "ls": "-", "label": "M1 (two bandwidths)"},
+    "M1": {"color": "#2a78d6", "ls": "-", "label": "M1 (two bandwidths, sequential)"},
     "M2": {"color": "#eb6834", "ls": "--", "label": "M2 (M1 + split penalty d)"},
-    "LIN_pred": {"color": "#1baf7a", "ls": ":", "label": "linear baseline"},
+    "LIN_pred": {"color": "#1baf7a", "ls": ":", "label": "linear-speedup baseline"},
+    "M3": {"color": "#eda100", "ls": "-.", "label": "M3 (overlap, max of devices)"},
 }
 INK, MUTED, GRID = "#1f1f1e", "#6b6a64", "#e4e3dd"
 
@@ -51,7 +52,7 @@ def plot_model(mk: str, rows: list[dict], res: list[dict], pset: str, out_dir: P
     if exceeds:
         ax.axvspan(min(exceeds) - 0.5, max(exceeds) + 0.5, color=GRID, zorder=0,
                    label="predicted not to fit in VRAM")
-    for key in ("M1", "M2"):
+    for key in ("M1", "M2", "M3"):
         ax.plot(ngl, [r[f"ts_{key}_{pset}"] for r in rows], color=STYLE[key]["color"],
                 ls=STYLE[key]["ls"], lw=2, label=STYLE[key]["label"])
     ax.plot(ngl, [r["ts_LIN_pred"] for r in rows], color=STYLE["LIN_pred"]["color"],
@@ -72,7 +73,7 @@ def plot_model(mk: str, rows: list[dict], res: list[dict], pset: str, out_dir: P
         ax2 = axes[1][0]
         ax2.axhline(0, color=MUTED, lw=1)
         for key, col in (("M1", f"err_pct_M1_{pset}"), ("M2", f"err_pct_M2_{pset}"),
-                         ("LIN_pred", "err_pct_LIN_pred")):
+                         ("M3", f"err_pct_M3_{pset}"), ("LIN_pred", "err_pct_LIN_pred")):
             pts = [(int(r["ngl"]), float(r[col])) for r in res if r.get(col) not in ("", None)]
             if pts:
                 ax2.plot(*zip(*pts), marker="o", ms=4, color=STYLE[key]["color"],
@@ -104,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=common.FIGURES_DIR)
     a = ap.parse_args(argv)
     pred = common.read_json(a.predictions)
-    pset = a.set or pred["settings"]["primary"]
+    pset = a.set or pred["primary"]["parameter_set"]
     res = read_residuals(a.residuals)
     for mk, rows in pred["predictions"].items():
         print(plot_model(mk, rows, res.get(mk, []), pset, a.out))

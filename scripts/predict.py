@@ -1,34 +1,43 @@
 """Fit the two-bandwidth model on fully resident runs, predict the -ngl sweeps, evaluate.
 
-Model M1   t(ngl) = B_gpu(ngl) / BW_gpu + B_cpu(ngl) / BW_cpu + c
-Model M2   t(ngl) = M1 + d * [0 < ngl < n_layer + 1]
+Model M1   t(ngl) = B_gpu/BW_gpu + B_cpu/BW_cpu + overhead(ngl)
+Model M2   t(ngl) = M1 + d * [0 < ngl < N]          (N = n_layer + 1 offloadable units)
+Model M3   t(ngl) = max(B_gpu/BW_gpu, B_cpu/BW_cpu) + overhead(ngl)
+           (overlap alternative in the style of FlexGen: CPU and GPU work would run
+           concurrently; same parameters as M1, which coincide on fully resident runs)
 Baseline   tokens/s interpolates linearly between the CPU-only and the GPU-only
-           endpoint in the fraction f = min(ngl, N)/N of offloaded units (N = n_layer + 1)
+           endpoint in the fraction f = min(ngl, N)/N of offloaded units
 
-B_gpu/B_cpu come from gguf_bytes.py, d from split_overhead.py (never fitted).
+B_gpu/B_cpu come from gguf_bytes.py. d comes from split_overhead.py and is never
+fitted: d = extra_crossings * mean(round trip)/2, with extra_crossings = 1 (a
+fully offloaded model already pays one H2D copy for the embedding row and one D2H
+copy for the logits per token; a split adds at most one more hand-off).
 
-Two parameter sets are always produced:
-  free   BW_gpu, BW_cpu and c fitted to the calibration runs (effective bandwidths)
-  fixed  BW_gpu, BW_cpu fixed to the micro-benchmark values (bw_gpu.py, bw_cpu_numba.py),
-         only c fitted
-Fits minimise squared RELATIVE error by default (all models count equally;
-`--loss absolute` for ordinary least squares on seconds).
+Overhead forms (--overhead), with n_c / n_g = units (blocks + output unit) on CPU / GPU:
+  shared       + c
+  per_device   + c_cpu*[n_c > 0] + c_gpu*[n_g > 0]
+  per_layer    + n_c*c_cpu_unit + n_g*c_gpu_unit
+The form is chosen on pilot data (AIC and leave-one-model-out error, both printed
+by `fit`) and then fixed in PREREGISTRATION.md.
 
-c modes:  single      one c for every configuration (pre-registered form)
-          per_device  c_cpu for CPU-only, c_gpu for GPU-only; a split configuration gets
-                      c_cpu + (c_gpu - c_cpu) * f  (sensitivity analysis only)
+Parameter sets (both always produced):
+  fixed  (PRIMARY) BW_gpu, BW_cpu fixed to the micro-benchmark values, only the
+         overhead parameters fitted. This is the genuinely predictive version.
+  free   (diagnostic) bandwidths fitted too; fitted/measured bandwidth is reported
+         as "effective bandwidth efficiency".
+Fits minimise squared relative error by default (--loss absolute for seconds).
 
 Subcommands
-  fit       calibration results + bytes tables + micro-benchmarks
-            -> data/processed/predictions_<model>.csv and predictions_committed.json
-  evaluate  committed predictions + test results -> residual table and error metrics
+  fit       calibration runs + bytes tables + micro-benchmarks
+            -> data/processed/predictions_<model>.csv, predictions_committed.json
+  evaluate  committed predictions + test runs -> residual table and error metrics
             (OOM runs are a physical limit: reported, never counted as prediction error)
 
 Usage:
-  python scripts/predict.py fit --results "data/raw/*/results.jsonl" \\
-      --bw-gpu "data/raw/bw_gpu_*.json" --bw-cpu "data/raw/bw_cpu_6cpu_*.json" \\
-      --split "data/raw/split_overhead_*.json"
-  python scripts/predict.py evaluate --results "data/raw/*_test*/results.jsonl"
+  python scripts/predict.py fit [--overhead per_layer] [--phase calibration]
+  python scripts/predict.py fit --phase pilot --results "data/raw/*pilot*/results.jsonl" \\
+      --bw-gpu "data/raw/pilot_*/micro/bw_gpu_*.json" ... --out data/processed/pilot
+  python scripts/predict.py evaluate
 """
 
 from __future__ import annotations
@@ -36,6 +45,7 @@ from __future__ import annotations
 import argparse
 import csv
 import glob
+import math
 import sys
 from pathlib import Path
 
@@ -46,7 +56,11 @@ import common  # noqa: E402
 
 TEST_MODELS = ["qwen2.5-7b-instruct-q8_0", "qwen2.5-14b-instruct-q4_k_m",
                "qwen2.5-7b-instruct-q4_k_m"]
-METHODS = ["M1_free", "M2_free", "M1_fixed", "M2_fixed", "LIN_pred"]
+FORMS = ("shared", "per_device", "per_layer")
+OVERHEAD_PARAMS = {"shared": ["c_s"], "per_device": ["c_cpu_s", "c_gpu_s"],
+                   "per_layer": ["c_cpu_unit_s", "c_gpu_unit_s"]}
+SETS = ("fixed", "free")
+METHODS = ["M1_fixed", "M2_fixed", "M3_fixed", "M1_free", "M2_free", "M3_free", "LIN_pred"]
 
 
 # --------------------------------------------------------------------------- inputs
@@ -65,24 +79,26 @@ def load_bytes(model_key: str, bytes_dir: Path) -> dict:
     return common.read_json(p)
 
 
-def B_for(btab: dict, ngl: int, include_kv: bool) -> tuple[float, float, dict]:
+def features(btab: dict, ngl: int, include_kv: bool) -> dict:
+    """Byte and unit counts of one configuration."""
     n_total = btab["hparams"]["n_layer"] + 1
     row = btab["table"][min(max(int(ngl), 0), n_total)]
     bg, bc = float(row["B_gpu"]), float(row["B_cpu"])
     if include_kv:
         bg += row["kv_read_gpu"]
         bc += row["kv_read_cpu"]
-    return bg, bc, row
+    n_g = int(row["offloaded_units"])
+    return {"B_gpu": bg, "B_cpu": bc, "n_g": n_g, "n_c": n_total - n_g, "N": n_total, "row": row}
 
 
 def bw_value(paths: list[Path], key: str = "read_gbs") -> tuple[float | None, list]:
-    vals = [(p.as_posix(), common.read_json(p)[key]) for p in paths]
+    vals = [(p.as_posix(), common.read_json(p).get(key)) for p in paths]
     vals = [(p, v) for p, v in vals if v]
     return (float(np.median([v for _, v in vals])) if vals else None), vals
 
 
-def d_for_hidden(split_paths: list[Path], hidden: int, stat: str, crossings: int | None) -> float | None:
-    """d in seconds for this hidden size: median over files, linear interpolation in size."""
+def d_for_hidden(split_paths: list[Path], hidden: int, stat: str, crossings: float) -> float | None:
+    """d in seconds: crossings * stat(round trip)/2, interpolated in hidden size, median over files."""
     if not split_paths:
         return None
     ds = []
@@ -91,156 +107,191 @@ def d_for_hidden(split_paths: list[Path], hidden: int, stat: str, crossings: int
         sizes = sorted((int(h), e) for h, e in js["sizes"].items())
         hs = np.array([h for h, _ in sizes], dtype=float)
         rt = np.array([e["round_trip"]["summary_us"][stat] for _, e in sizes])
-        k = crossings if crossings is not None else js.get("crossings", 2)
-        ds.append(k * float(np.interp(hidden, hs, rt)) / 2 * 1e-6)
+        ds.append(crossings * float(np.interp(hidden, hs, rt)) / 2 * 1e-6)
     return float(np.median(ds))
-
-
-def results_rows(paths: list[Path], phase: str) -> list[dict]:
-    rows = [r for r in common.read_jsonl(paths) if r.get("phase") == phase]
-    return rows
 
 
 def t_of(r: dict) -> float:
     return float(r["t_token_s_mean"])
 
 
-# --------------------------------------------------------------------------- fitting
-def is_full(ngl: int, n_layer: int) -> bool:
-    return int(ngl) >= n_layer + 1
+# --------------------------------------------------------------------------- model
+def overhead_cols(form: str, n_c: int, n_g: int) -> list[float]:
+    if form == "shared":
+        return [1.0]
+    if form == "per_device":
+        return [float(n_c > 0), float(n_g > 0)]
+    if form == "per_layer":
+        return [float(n_c), float(n_g)]
+    raise ValueError(form)
 
 
-def design(rows: list[dict], bytes_dir: Path, include_kv: bool, c_mode: str):
-    X, y, meta = [], [], []
-    for r in rows:
-        b = load_bytes(r["model_key"], bytes_dir)
-        nl = b["hparams"]["n_layer"]
-        ngl = int(r["plan"]["ngl"])
-        if not (ngl == 0 or is_full(ngl, nl)):
-            continue  # only fully resident configurations calibrate the model
-        bg, bc, _ = B_for(b, ngl, include_kv)
-        if c_mode == "single":
-            X.append([bg, bc, 1.0])
-        else:
-            X.append([bg, bc, 1.0 if ngl == 0 else 0.0, 0.0 if ngl == 0 else 1.0])
-        y.append(t_of(r))
-        meta.append({"model": r["model_key"], "exe": r["plan"]["exe"], "ngl": ngl,
-                     "session": r.get("session"), "t": t_of(r)})
-    return np.array(X), np.array(y), meta
+def overhead(p: dict, form: str, f: dict) -> float:
+    return sum(p[name] * x for name, x in
+               zip(OVERHEAD_PARAMS[form], overhead_cols(form, f["n_c"], f["n_g"])))
 
 
-def weights(y: np.ndarray, loss: str) -> np.ndarray:
-    return 1.0 / y if loss == "relative" else np.ones_like(y)
+def t_model(p: dict, form: str, f: dict) -> float:
+    """M1: memory times of the two devices add (sequential execution)."""
+    return f["B_gpu"] * p["inv_bw_gpu"] + f["B_cpu"] * p["inv_bw_cpu"] + overhead(p, form, f)
 
 
-def fit_free(X, y, loss):
-    w = weights(y, loss)
-    coef, *_ = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)
-    return coef
+def t_overlap(p: dict, form: str, f: dict) -> float:
+    """M3: memory times overlap (concurrent CPU and GPU work), overhead as in M1."""
+    return max(f["B_gpu"] * p["inv_bw_gpu"], f["B_cpu"] * p["inv_bw_cpu"]) + overhead(p, form, f)
 
 
-def fit_fixed(X, y, inv_bw_gpu, inv_bw_cpu, loss):
-    """Fit only the intercept column(s) with the bandwidth terms fixed."""
-    w = weights(y, loss)
-    resid = y - X[:, 0] * inv_bw_gpu - X[:, 1] * inv_bw_cpu
-    C = X[:, 2:]
-    cc, *_ = np.linalg.lstsq(C * w[:, None], resid * w, rcond=None)
-    return np.concatenate([[inv_bw_gpu, inv_bw_cpu], cc])
-
-
-def params_dict(coef, c_mode) -> dict:
-    a, b = coef[0], coef[1]
-    d = {"inv_bw_gpu_s_per_byte": a, "inv_bw_cpu_s_per_byte": b,
+def fit(points: list[dict], form: str, pset: str, loss: str,
+        inv_bw: tuple[float, float] | None) -> dict:
+    """Least squares on the calibration points. pset 'fixed' needs inv_bw."""
+    y = np.array([pt["t"] for pt in points])
+    w = 1.0 / y if loss == "relative" else np.ones_like(y)
+    B = np.array([[pt["B_gpu"], pt["B_cpu"]] for pt in points])
+    O = np.array([overhead_cols(form, pt["n_c"], pt["n_g"]) for pt in points])
+    if pset == "free":
+        X = np.hstack([B, O])
+        coef, *_ = np.linalg.lstsq(X * w[:, None], y * w, rcond=None)
+        a, b, oc = coef[0], coef[1], coef[2:]
+        k = X.shape[1]
+    else:
+        a, b = inv_bw
+        oc, *_ = np.linalg.lstsq(O * w[:, None], (y - B @ np.array([a, b])) * w, rcond=None)
+        k = O.shape[1]
+    p = {"inv_bw_gpu": float(a), "inv_bw_cpu": float(b), "n_fitted": int(k),
          "bw_gpu_gbs": (1 / a / 1e9) if a > 0 else None,
          "bw_cpu_gbs": (1 / b / 1e9) if b > 0 else None}
-    if c_mode == "single":
-        d["c_s"] = coef[2]
-    else:
-        d["c_cpu_s"], d["c_gpu_s"] = coef[2], coef[3]
-    return d
+    p.update({name: float(v) for name, v in zip(OVERHEAD_PARAMS[form], oc)})
+    return p
 
 
-def c_at(p: dict, c_mode: str, f_units: float) -> float:
-    if c_mode == "single":
-        return p["c_s"]
-    return p["c_cpu_s"] + (p["c_gpu_s"] - p["c_cpu_s"]) * f_units
+def rel_errors(p: dict, form: str, points: list[dict]) -> list[float]:
+    return [(t_model(p, form, pt) - pt["t"]) / pt["t"] for pt in points]
 
 
-def t_m1(p: dict, c_mode: str, bg: float, bc: float, f_units: float) -> float:
-    return bg * p["inv_bw_gpu_s_per_byte"] + bc * p["inv_bw_cpu_s_per_byte"] + c_at(p, c_mode, f_units)
+def aic(rel: list[float], k: int) -> float | None:
+    """AIC of a least-squares fit on relative residuals: n ln(RSS/n) + 2k."""
+    n = len(rel)
+    rss = float(np.sum(np.square(rel)))
+    if n <= k or rss <= 0:
+        return None
+    return n * math.log(rss / n) + 2 * k
 
 
-def fit_report(X, y, meta, coef, c_mode) -> list[dict]:
-    pred = X @ coef
-    return [{**m, "t_pred": float(tp), "err_pct": 100 * (tp - m["t"]) / m["t"]}
-            for m, tp in zip(meta, pred)]
+def lomo(points: list[dict], form: str, pset: str, loss: str, inv_bw) -> dict:
+    """Leave-one-model-out: fit without model m, predict m's points."""
+    errs, per_model = [], {}
+    n_par = 2 * (pset == "free") + len(OVERHEAD_PARAMS[form])
+    for m in sorted({pt["model"] for pt in points}):
+        train = [pt for pt in points if pt["model"] != m]
+        test = [pt for pt in points if pt["model"] == m]
+        if len(train) < n_par:
+            continue
+        e = rel_errors(fit(train, form, pset, loss, inv_bw), form, test)
+        per_model[m] = 100 * float(np.mean(np.abs(e)))
+        errs += e
+    return {"mape_pct": 100 * float(np.mean(np.abs(errs))) if errs else None,
+            "max_abs_pct": 100 * float(np.max(np.abs(errs))) if errs else None,
+            "per_model_mape_pct": per_model}
+
+
+def calibration_points(rows: list[dict], bytes_dir: Path, include_kv: bool) -> list[dict]:
+    pts = []
+    for r in rows:
+        b = load_bytes(r["model_key"], bytes_dir)
+        f = features(b, int(r["plan"]["ngl"]), include_kv)
+        if f["n_g"] not in (0, f["N"]):
+            continue  # only fully resident configurations calibrate the model
+        pts.append({"model": r["model_key"], "exe": r["plan"]["exe"], "ngl": int(r["plan"]["ngl"]),
+                    "session": r.get("session"), "t": t_of(r),
+                    **{k: f[k] for k in ("B_gpu", "B_cpu", "n_g", "n_c", "N")}})
+    return pts
+
+
+def _fmt(x, nd=2):
+    return f"{x:.{nd}f}" if isinstance(x, (int, float)) else "n/a"
 
 
 # --------------------------------------------------------------------------- fit command
 def cmd_fit(a) -> int:
     res_paths = expand(a.results)
-    rows = [r for r in results_rows(res_paths, "calibration") if r.get("status") == "ok"]
-    if not rows:
-        print("no ok calibration runs found", file=sys.stderr)
+    rows = [r for r in common.read_jsonl(res_paths)
+            if r.get("phase") == a.phase and r.get("status") == "ok"]
+    pts = calibration_points(rows, a.bytes_dir, a.include_kv)
+    if len(pts) < 4:
+        print(f"only {len(pts)} fully resident '{a.phase}' runs found", file=sys.stderr)
         return 1
-    X, y, meta = design(rows, a.bytes_dir, a.include_kv, a.c_mode)
-    if len(y) < X.shape[1]:
-        print(f"only {len(y)} fully resident calibration runs; need >= {X.shape[1]}", file=sys.stderr)
-        return 1
-
     bwg, bwg_src = bw_value(expand(a.bw_gpu))
     bwc, bwc_src = bw_value(expand(a.bw_cpu))
+    inv_bw = (1 / (bwg * 1e9), 1 / (bwc * 1e9)) if bwg and bwc else None
+    psets = [s for s in SETS if s == "free" or inv_bw]
+    if inv_bw is None:
+        print("warning: micro-benchmark bandwidths missing; only the 'free' set is fitted",
+              file=sys.stderr)
+    primary = "fixed" if inv_bw else "free"
+
+    # overhead-form comparison (used to choose the form on pilot data)
+    comparison = {}
+    for form in FORMS:
+        for ps in psets:
+            p = fit(pts, form, ps, a.loss, inv_bw)
+            rel = rel_errors(p, form, pts)
+            comparison[f"{form}/{ps}"] = {
+                "params": p, "calibration_mape_pct": 100 * float(np.mean(np.abs(rel))),
+                "aic": aic(rel, p["n_fitted"]), "lomo": lomo(pts, form, ps, a.loss, inv_bw)}
+    print(f"{len(pts)} calibration points ({a.phase}); measured BW: GPU {_fmt(bwg, 1)} GB/s, "
+          f"CPU {_fmt(bwc, 1)} GB/s")
+    print(f"  {'form/set':20s} {'calib MAPE %':>12s} {'AIC':>8s} {'LOMO MAPE %':>12s} {'LOMO max %':>11s}")
+    for key, c in comparison.items():
+        print(f"  {key:20s} {_fmt(c['calibration_mape_pct']):>12s} {_fmt(c['aic']):>8s} "
+              f"{_fmt(c['lomo']['mape_pct']):>12s} {_fmt(c['lomo']['max_abs_pct']):>11s}")
+
+    form = a.overhead
     sets = {}
-    coef_free = fit_free(X, y, a.loss)
-    sets["free"] = {"params": params_dict(coef_free, a.c_mode),
-                    "calibration_fit": fit_report(X, y, meta, coef_free, a.c_mode)}
-    if bwg and bwc:
-        coef_fix = fit_fixed(X, y, 1 / (bwg * 1e9), 1 / (bwc * 1e9), a.loss)
-        sets["fixed"] = {"params": params_dict(coef_fix, a.c_mode),
-                         "calibration_fit": fit_report(X, y, meta, coef_fix, a.c_mode)}
-    else:
-        print("warning: micro-benchmark bandwidths missing; 'fixed' set skipped", file=sys.stderr)
-    for name, s in sets.items():
-        errs = [abs(e["err_pct"]) for e in s["calibration_fit"]]
-        s["calibration_mape_pct"] = float(np.mean(errs))
-        p = s["params"]
-        print(f"[{name}] BW_gpu {p['bw_gpu_gbs']} GB/s, BW_cpu {p['bw_cpu_gbs']} GB/s, "
-              + (f"c {p['c_s'] * 1e3:.3f} ms" if a.c_mode == "single"
-                 else f"c_cpu {p['c_cpu_s'] * 1e3:.3f} ms, c_gpu {p['c_gpu_s'] * 1e3:.3f} ms")
-              + f", calibration MAPE {s['calibration_mape_pct']:.2f}%")
+    for ps in psets:
+        c = comparison[f"{form}/{ps}"]
+        p = c["params"]
+        sets[ps] = {"params": p, "calibration_mape_pct": c["calibration_mape_pct"],
+                    "aic": c["aic"], "lomo": c["lomo"],
+                    "calibration_fit": [{**pt, "t_pred": t_model(p, form, pt)} for pt in pts]}
+        if ps == "free" and bwg and bwc:
+            sets[ps]["effective_bw_efficiency"] = {
+                "gpu": (p["bw_gpu_gbs"] / bwg) if p["bw_gpu_gbs"] else None,
+                "cpu": (p["bw_cpu_gbs"] / bwc) if p["bw_cpu_gbs"] else None}
+        oh = ", ".join(f"{n} {p[n] * 1e3:.4f} ms" for n in OVERHEAD_PARAMS[form])
+        print(f"[{ps}{' PRIMARY' if ps == primary else ''}] overhead {form}: BW_gpu "
+              f"{_fmt(p['bw_gpu_gbs'], 1)} GB/s, BW_cpu {_fmt(p['bw_cpu_gbs'], 1)} GB/s, {oh}")
 
     split_paths = expand(a.split)
     models_out = {}
+    stem = "predictions" if a.name == "predictions_committed.json" else Path(a.name).stem
     for mk in a.test_models.split(","):
         b = load_bytes(mk, a.bytes_dir)
-        nl = b["hparams"]["n_layer"]
-        n_total = nl + 1
-        d = d_for_hidden(split_paths, b["hparams"]["n_embd"], a.d_stat, a.crossings)
+        n_total = b["hparams"]["n_layer"] + 1
+        d = d_for_hidden(split_paths, b["hparams"]["n_embd"], a.d_stat, a.extra_crossings)
         if d is None:
             print(f"warning: no split_overhead file; M2 = M1 for {mk}", file=sys.stderr)
         rows_out = []
         for ngl in range(n_total + 1):
-            bg, bc, row = B_for(b, ngl, a.include_kv)
-            f = min(ngl, n_total) / n_total
-            split = 0 < ngl < n_total
-            out = {"model": mk, "ngl": ngl, "n_layers_gpu": row["n_layers_gpu"],
-                   "output_on_gpu": row["output_on_gpu"], "f_units": f, "split": split,
-                   "B_gpu": bg, "B_cpu": bc, "vram_est_mib": row["vram_est_mib"],
-                   "vram_label": row["vram_label"], "d_s": d or 0.0}
-            for name, s in sets.items():
-                t1 = t_m1(s["params"], a.c_mode, bg, bc, f)
-                out[f"t_M1_{name}"] = t1
-                out[f"t_M2_{name}"] = t1 + (d or 0.0) * split
+            f = features(b, ngl, a.include_kv)
+            split = 0 < f["n_g"] < n_total
+            out = {"model": mk, "ngl": ngl, "n_layers_gpu": f["row"]["n_layers_gpu"],
+                   "output_on_gpu": f["row"]["output_on_gpu"], "n_units_gpu": f["n_g"],
+                   "n_units_cpu": f["n_c"], "f_units": f["n_g"] / n_total, "split": split,
+                   "B_gpu": f["B_gpu"], "B_cpu": f["B_cpu"],
+                   "vram_est_mib": f["row"]["vram_est_mib"], "vram_label": f["row"]["vram_label"],
+                   "d_s": d or 0.0}
+            for ps in psets:
+                t1 = t_model(sets[ps]["params"], form, f)
+                out[f"t_M1_{ps}"] = t1
+                out[f"t_M2_{ps}"] = t1 + (d or 0.0) * split
+                out[f"t_M3_{ps}"] = t_overlap(sets[ps]["params"], form, f)
             rows_out.append(out)
-        # linear baseline on predicted endpoints of the primary M1
-        prim = f"t_M1_{a.primary}" if a.primary in sets else "t_M1_free"
-        s0, s1 = 1 / rows_out[0][prim], 1 / rows_out[n_total][prim]
+        s0, s1 = 1 / rows_out[0][f"t_M1_{primary}"], 1 / rows_out[n_total][f"t_M1_{primary}"]
         for r in rows_out:
             r["t_LIN_pred"] = 1 / (s0 + (s1 - s0) * r["f_units"])
             for k in [k for k in r if k.startswith("t_")]:
                 r["ts_" + k[2:]] = 1 / r[k]
         models_out[mk] = rows_out
-        stem = "predictions" if a.name == "predictions_committed.json" else Path(a.name).stem
         csv_path = a.out / f"{stem}_{mk}.csv"
         csv_path.parent.mkdir(parents=True, exist_ok=True)
         with csv_path.open("w", newline="", encoding="utf-8") as fh:
@@ -250,17 +301,20 @@ def cmd_fit(a) -> int:
         print(f"  {mk}: d = {(d or 0) * 1e6:.1f} us, wrote {csv_path.name}")
 
     inputs = res_paths + expand(a.bw_gpu) + expand(a.bw_cpu) + split_paths + \
-        [a.bytes_dir / f"bytes_{m}.json" for m in a.test_models.split(",")] + \
-        sorted({a.bytes_dir / f"bytes_{m['model']}.json" for m in meta})
+        sorted({a.bytes_dir / f"bytes_{m}.json" for m in a.test_models.split(",")} |
+               {a.bytes_dir / f"bytes_{pt['model']}.json" for pt in pts})
     committed = {
         "kind": "predictions",
         "created": common.now_iso(),
         "repo_commit": common.git_commit(),
-        "settings": {"c_mode": a.c_mode, "loss": a.loss, "include_kv": a.include_kv,
-                     "primary": a.primary, "d_stat": a.d_stat, "crossings": a.crossings},
+        "calibration_phase": a.phase,
+        "primary": {"parameter_set": primary, "overhead": form, "model": f"M1_{primary}"},
+        "settings": {"overhead": form, "loss": a.loss, "include_kv": a.include_kv,
+                     "d_stat": a.d_stat, "extra_crossings": a.extra_crossings},
         "microbench": {"bw_gpu_gbs": bwg, "bw_gpu_sources": bwg_src,
                        "bw_cpu_gbs": bwc, "bw_cpu_sources": bwc_src},
         "parameter_sets": sets,
+        "overhead_form_comparison": comparison,
         "inputs_sha256": {p.as_posix(): common.sha256_file(p) for p in inputs if p.exists()},
         "predictions": models_out,
     }
@@ -271,15 +325,27 @@ def cmd_fit(a) -> int:
 
 
 # --------------------------------------------------------------------------- evaluate
+def vram_label(vram_est_mib: float, free_mib: float, borderline_mib: float) -> str:
+    margin = free_mib - vram_est_mib
+    return "borderline" if abs(margin) <= borderline_mib else ("fits" if margin > 0 else "exceeds")
+
+
+def run_cv(r: dict) -> float | None:
+    """Coefficient of variation of the per-repetition times of one llama-bench run."""
+    s = ((r.get("bench") or [{}])[0] or {}).get("samples_ns") or []
+    return float(np.std(s, ddof=1) / np.mean(s)) if len(s) > 1 else None
+
+
 def cmd_evaluate(a) -> int:
     pred = common.read_json(a.predictions)
-    rows = results_rows(expand(a.results), "test")
+    rows = [r for r in common.read_jsonl(expand(a.results)) if r.get("phase") == "test"]
     if not rows:
         print("no test runs found", file=sys.stderr)
         return 1
     by_cfg: dict[tuple, list[dict]] = {}
     for r in rows:
-        by_cfg.setdefault((r["model_key"], int(r["plan"]["ngl"])), []).append(r)
+        by_cfg.setdefault((r.get("model_key"), int(r["plan"]["ngl"])), []).append(r)
+    prim = pred["primary"]["model"]
 
     residuals, summary = [], {}
     for mk, prow in pred["predictions"].items():
@@ -287,16 +353,33 @@ def cmd_evaluate(a) -> int:
         meas = {}
         for ngl in range(n_total + 1):
             runs = by_cfg.get((mk, ngl), [])
-            ok = [t_of(r) for r in runs if r["status"] == "ok"]
-            meas[ngl] = {"n_runs": len(runs), "n_ok": len(ok),
-                         "statuses": sorted({r["status"] for r in runs}),
-                         "t_meas": float(np.median(ok)) if ok else None}
-        # linear baseline from measured endpoints, where both endpoints exist
+            ok = [r for r in runs if r["status"] == "ok"]
+            frees = [r["vram_free_at_load_mib"] for r in runs if r.get("vram_free_at_load_mib")]
+            cvs = [c for c in (run_cv(r) for r in ok) if c is not None]
+            meas[ngl] = {"n_ok": len(ok), "statuses": sorted({r["status"] for r in runs}),
+                         "t_meas": float(np.median([t_of(r) for r in ok])) if ok else None,
+                         "free_mib": float(np.median(frees)) if frees else None,
+                         "cv_max": max(cvs) if cvs else None}
         e0, e1 = meas[0]["t_meas"], meas[n_total]["t_meas"]
         for ngl, p in enumerate(prow):
             m = meas[ngl]
-            line = {"model": mk, "ngl": ngl, "split": p["split"], "vram_label": p["vram_label"],
-                    "statuses": "|".join(m["statuses"]), "n_ok": m["n_ok"], "t_meas": m["t_meas"]}
+            free = m["free_mib"]
+            if ngl == 1:
+                bp = "output_unit_only"
+            elif ngl == n_total:
+                bp = "final_step"
+            elif free and abs(free - p["vram_est_mib"]) <= a.near_limit_mib:
+                bp = "near_vram_limit"
+            else:
+                bp = "regular"
+            line = {"model": mk, "ngl": ngl, "n_layers_gpu": p["n_layers_gpu"], "split": p["split"],
+                    "vram_label": p["vram_label"], "vram_free_at_load_mib": free,
+                    "vram_label_at_load": (vram_label(p["vram_est_mib"], free, a.borderline_mib)
+                                           if free else None),
+                    "break_point": bp, "statuses": "|".join(m["statuses"]), "n_ok": m["n_ok"],
+                    "cv_max": m["cv_max"],
+                    "unstable": bool(m["cv_max"] is not None and m["cv_max"] > a.cv_max),
+                    "t_meas": m["t_meas"]}
             preds = {k: p.get(f"t_{k}") for k in METHODS}
             preds["LIN_meas"] = (1 / (1 / e0 + (1 / e1 - 1 / e0) * p["f_units"])
                                  if e0 and e1 else None)
@@ -307,29 +390,45 @@ def cmd_evaluate(a) -> int:
             line["oom"] = "oom" in m["statuses"]
             residuals.append(line)
 
+    methods = METHODS + ["LIN_meas"]
+
     def metrics(lines, k):
         errs = [abs(l[f"err_pct_{k}"]) for l in lines if l.get(f"err_pct_{k}") is not None]
         return {"n": len(errs), "mape_pct": float(np.mean(errs)) if errs else None,
                 "max_abs_pct": float(np.max(errs)) if errs else None}
 
-    methods = METHODS + ["LIN_meas"]
-    for mk in pred["predictions"]:
+    for mk, prow in pred["predictions"].items():
         lines = [l for l in residuals if l["model"] == mk]
+        n_layer = len(prow) - 2
+        measured = [l for l in lines if l["t_meas"]]
+        half = min(measured, key=lambda l: abs(l["n_layers_gpu"] - n_layer / 2), default=None)
+        h2 = None
+        if half:  # H2: configuration closest to half of the blocks on the GPU
+            ts_meas, ts_lin = 1 / half["t_meas"], 1 / half["t_LIN_pred"]
+            h2 = {"ngl": half["ngl"], "n_layers_gpu": half["n_layers_gpu"],
+                  "below_linear_pct": 100 * (ts_lin - ts_meas) / ts_lin,
+                  "primary_err_pct": half[f"err_pct_{prim}"]}
         summary[mk] = {
             "all": {k: metrics(lines, k) for k in methods},
             "split_only": {k: metrics([l for l in lines if l["split"]], k) for k in methods},
+            "primary_by_break_point": {
+                bp: metrics([l for l in lines if l["break_point"] == bp], prim)
+                for bp in ("output_unit_only", "near_vram_limit", "final_step", "regular")},
+            "h2_half_point": h2,
         }
     summary["overall_split_only"] = {k: metrics([l for l in residuals if l["split"]], k)
                                      for k in methods}
-    # fits label versus what happened (physical limit check)
     conf: dict[str, dict[str, int]] = {}
     for l in residuals:
         outcome = "oom" if l["oom"] else ("ok" if l["n_ok"] else "not_run")
-        conf.setdefault(l["vram_label"], {}).setdefault(outcome, 0)
-        conf[l["vram_label"]][outcome] += 1
+        lab = l["vram_label_at_load"] or l["vram_label"]
+        conf.setdefault(lab, {}).setdefault(outcome, 0)
+        conf[lab][outcome] += 1
     out = {"kind": "evaluation", "created": common.now_iso(), "repo_commit": common.git_commit(),
            "predictions_file": Path(a.predictions).as_posix(),
-           "predictions_sha256": common.sha256_file(a.predictions),
+           "predictions_sha256": common.sha256_file(a.predictions), "primary": pred["primary"],
+           "settings": {"near_limit_mib": a.near_limit_mib, "borderline_mib": a.borderline_mib,
+                        "cv_max": a.cv_max},
            "metrics": summary, "vram_label_vs_outcome": conf}
     stamp = common.stamp()
     common.write_json(a.out / f"evaluation_{stamp}.json", out)
@@ -338,9 +437,9 @@ def cmd_evaluate(a) -> int:
         w.writeheader()
         w.writerows(residuals)
     for mk, s in summary.items():
-        if mk.startswith("overall"):
-            continue
-        print(mk, {k: (round(v["mape_pct"], 2) if v["mape_pct"] is not None else None)
+        if not mk.startswith("overall"):
+            print(mk, "split-config MAPE %:",
+                  {k: (round(v["mape_pct"], 2) if v["mape_pct"] is not None else None)
                    for k, v in s["split_only"].items()})
     print("fits label vs outcome:", conf)
     print(f"wrote evaluation_{stamp}.json and residuals_{stamp}.csv in {a.out}")
@@ -352,27 +451,34 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     f = sub.add_parser("fit", help="calibrate and write predictions")
+    f.add_argument("--phase", default="calibration", choices=["calibration", "pilot"],
+                   help="which runs calibrate the model (pilot: only for choosing the form)")
     f.add_argument("--results", nargs="+", default=[str(common.DATA_RAW / "*" / "results.jsonl")])
     f.add_argument("--bytes-dir", type=Path, default=common.DATA_PROCESSED)
     f.add_argument("--bw-gpu", nargs="*", default=[str(common.DATA_RAW / "bw_gpu_*.json")])
     f.add_argument("--bw-cpu", nargs="*", default=[str(common.DATA_RAW / "bw_cpu_6cpu_*.json")])
     f.add_argument("--split", nargs="*", default=[str(common.DATA_RAW / "split_overhead_*.json")])
     f.add_argument("--test-models", default=",".join(TEST_MODELS))
-    f.add_argument("--c-mode", choices=["single", "per_device"], default="single")
+    f.add_argument("--overhead", choices=FORMS, default="per_layer",
+                   help="overhead form (provisional default; fixed after the pilot)")
     f.add_argument("--loss", choices=["relative", "absolute"], default="relative")
     f.add_argument("--include-kv", action="store_true", help="add KV-cache reads to B_gpu/B_cpu")
-    f.add_argument("--primary", choices=["free", "fixed"], default="free",
-                   help="parameter set whose endpoints feed the linear baseline")
     f.add_argument("--d-stat", choices=["mean", "median"], default="mean")
-    f.add_argument("--crossings", type=int, default=None,
-                   help="override the crossing count stored by split_overhead.py")
+    f.add_argument("--extra-crossings", type=float, default=1.0,
+                   help="extra one-way CPU<->GPU hand-offs per token in a split model (default 1)")
     f.add_argument("--out", type=Path, default=common.DATA_PROCESSED)
     f.add_argument("--name", default="predictions_committed.json")
     f.set_defaults(fn=cmd_fit)
 
     e = sub.add_parser("evaluate", help="compare committed predictions with test runs")
-    e.add_argument("--predictions", type=Path, default=common.DATA_PROCESSED / "predictions_committed.json")
+    e.add_argument("--predictions", type=Path,
+                   default=common.DATA_PROCESSED / "predictions_committed.json")
     e.add_argument("--results", nargs="+", default=[str(common.DATA_RAW / "*" / "results.jsonl")])
+    e.add_argument("--near-limit-mib", type=float, default=256.0,
+                   help="H3 break point (b): |free VRAM - estimate| below this (TBD after pilot)")
+    e.add_argument("--borderline-mib", type=float, default=256.0)
+    e.add_argument("--cv-max", type=float, default=0.05,
+                   help="CV over repetitions above this flags a run unstable (TBD after pilot)")
     e.add_argument("--out", type=Path, default=common.DATA_PROCESSED)
     e.set_defaults(fn=cmd_evaluate)
 

@@ -1,12 +1,12 @@
 {
-  "plan_version": 1,
-  "created": "2026-11-09T16:11:05+01:00",
+  "plan_version": 2,
+  "created": "2026-11-09T16:18:42+01:00",
   "generator": "scripts/make_plan.py",
   "notes": [
     "run_bench.py shuffles the selected runs with a logged seed",
     "ngl 99 = full offload (llama.cpp caps it at n_layer + 1)",
     "test sweep ngl = n_layer + 1 is full offload; ngl = 1 offloads only the output layer",
-    "flash_attn null = llama-bench default (auto); value recorded in the bench JSON"
+    "flash attention pinned off (-fa off) for every run"
   ],
   "defaults": {
     "n_prompt": 0,
@@ -15,7 +15,7 @@
     "threads": 6,
     "cpu_mask": "0x555",
     "cpu_strict": 1,
-    "flash_attn": null,
+    "flash_attn": "off",
     "extra_args": []
   },
   "models": {
@@ -23,25 +23,35 @@
       "name": "qwen2.5-0.5b-instruct-q4_k_m",
       "n_layer": 24,
       "n_layer_source": "GGUF (bytes_qwen2.5-0.5b-instruct-q4_k_m.json)",
-      "fit_boundary": 25
+      "fit_boundary": 25,
+      "bytes": 391859712,
+      "first_not_fitting": null,
+      "vram_budget_mib": 7100.0
     },
     "qwen2.5-1.5b-instruct-q4_k_m": {
       "name": "qwen2.5-1.5b-instruct-q4_k_m",
       "n_layer": 28,
       "n_layer_source": "GGUF (bytes_qwen2.5-1.5b-instruct-q4_k_m.json)",
-      "fit_boundary": 29
+      "fit_boundary": 29,
+      "bytes": 980097536,
+      "first_not_fitting": null,
+      "vram_budget_mib": 7100.0
     },
     "qwen2.5-3b-instruct-q4_k_m": {
       "name": "qwen2.5-3b-instruct-q4_k_m",
       "n_layer": 36,
       "n_layer_source": "GGUF (bytes_qwen2.5-3b-instruct-q4_k_m.json)",
-      "fit_boundary": 37
+      "fit_boundary": 37,
+      "bytes": 1923946496,
+      "first_not_fitting": null,
+      "vram_budget_mib": 7100.0
     },
     "qwen2.5-7b-instruct-q4_k_m": {
       "name": "qwen2.5-7b-instruct-q4_k_m",
       "n_layer": 28,
       "n_layer_source": "template (TODO: verify)",
       "fit_boundary": null,
+      "bytes": 4683074240,
       "sweep": [
         0,
         1,
@@ -64,6 +74,7 @@
       "n_layer": 28,
       "n_layer_source": "template (TODO: verify)",
       "fit_boundary": null,
+      "bytes": 8100000000,
       "sweep": [
         0,
         1,
@@ -86,6 +97,7 @@
       "n_layer": 48,
       "n_layer_source": "template (TODO: verify)",
       "fit_boundary": null,
+      "bytes": 8990000000,
       "sweep": [
         0,
         1,
@@ -108,6 +120,11 @@
         49
       ]
     }
+  },
+  "estimated_hours": {
+    "calibration": 0.26,
+    "intervention": 0.09,
+    "test": 1.6
   },
   "runs": [
     {
