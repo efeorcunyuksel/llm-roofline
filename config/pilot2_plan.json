@@ -1,0 +1,77 @@
+{
+  "plan_version": 2,
+  "created": "2026-11-09",
+  "generator": "hand-written for the pilot follow-up (docs/PILOT_REPORT.md section 14)",
+  "notes": [
+    "phase 'pilot': excluded from calibration and evaluation",
+    "session 'quiet': 7B Q8_0 ngl 0, 1, 14, 15 on an idle machine",
+    "session 'diag_gpubusy': 7B Q8_0 ngl 0 while scripts/diag_gpu_load.py keeps the GPU busy (test of a shared power budget)"
+  ],
+  "defaults": {
+    "n_prompt": 0,
+    "n_gen": 128,
+    "reps": 5,
+    "threads": 6,
+    "cpu_mask": "0x555",
+    "cpu_strict": 1,
+    "flash_attn": "off",
+    "no_op_offload": 1,
+    "extra_args": []
+  },
+  "models": {
+    "qwen2.5-7b-instruct-q8_0": {
+      "name": "qwen2.5-7b-instruct-q8_0",
+      "n_layer": 28,
+      "n_layer_source": "GGUF (bytes_qwen2.5-7b-instruct-q8_0.json)",
+      "fit_boundary": 28,
+      "bytes": 8092571648,
+      "first_not_fitting": 29,
+      "vram_budget_mib": 7100.0
+    }
+  },
+  "estimated_hours": {
+    "llama_bench": 0.2
+  },
+  "runs": [
+    {
+      "key": "pilot/quiet/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6",
+      "phase": "pilot",
+      "session": "quiet",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 0
+    },
+    {
+      "key": "pilot/quiet/qwen2.5-7b-instruct-q8_0/cuda/ngl1/t6",
+      "phase": "pilot",
+      "session": "quiet",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 1
+    },
+    {
+      "key": "pilot/quiet/qwen2.5-7b-instruct-q8_0/cuda/ngl14/t6",
+      "phase": "pilot",
+      "session": "quiet",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 14
+    },
+    {
+      "key": "pilot/quiet/qwen2.5-7b-instruct-q8_0/cuda/ngl15/t6",
+      "phase": "pilot",
+      "session": "quiet",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 15
+    },
+    {
+      "key": "pilot/diag_gpubusy/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6",
+      "phase": "pilot",
+      "session": "diag_gpubusy",
+      "model": "qwen2.5-7b-instruct-q8_0",
+      "exe": "cuda",
+      "ngl": 0
+    }
+  ]
+}

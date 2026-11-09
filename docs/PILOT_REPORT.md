@@ -400,3 +400,162 @@ opposite direction.
    noise source.
 5. Optional script changes (not made): unique run ids, a WDDM-aware
    `suspect_sysmem_fallback`, CPU load logging.
+
+## 14. Follow-up analysis: GPU power state and shared power budget (existing pilot data, no new runs)
+
+Two candidate mechanisms for the ngl 1 and ngl 14 deviations (section 7) were
+checked against the 1 s nvidia-smi logs and the per-repetition samples:
+
+- **(A) GPU power-state ramp:** at low GPU duty cycle the driver keeps the GPU
+  in a low P-state, so the GPU part of each token runs at reduced clocks.
+- **(B) Shared power budget:** with both devices active, the CPU gets less
+  power than in the CPU-only calibration runs (laptop Dynamic Boost / package
+  PL1, PL2 turbo window).
+
+Method: only nvidia.csv samples inside the token-generation window are used.
+The window is the last Σ`samples_ns` seconds before the process exited
+(run timestamp + `wall_s`), minus 0.5 s; this excludes model loading and the
+warm-up. Per-repetition windows are cut the same way from the end. The 17:40
+run of 7B Q4_K_M ngl 0 is missing because its nvidia.csv was overwritten
+(section 11). Derived file: `data/processed/pilot/gpu_states_split.json`.
+
+### 14.1 GPU state during generation (measured)
+
+`clocks.gr` is the graphics/SM clock; values are median [IQR] over the 1 s
+samples of the generation window.
+
+| Model | ngl | Samples | SM clock MHz | Memory clock MHz | Power W | util.gpu % | P-states (samples) |
+|---|---|---|---|---|---|---|---|
+| 7B Q8_0 | 0 | 122 | 210 [210–210] | 405 [405–405] | 1.7 [1.7–1.8] | 0 [0–0] | P8 115, P0 6, P5 1 |
+| 7B Q8_0 | 1 | 153 | **210** [210–210] | **405** [405–405] | 3.2 [3.1–3.3] | 21 [0–55] | **P8 146**, P0 6, P5 1 |
+| 7B Q8_0 | 7 | 102 | **300** [300–300] | **6001** [6001–6001] | 10.1 [10.0–10.1] | 16 [2–22] | **P4 97**, P3 3, P0 2 |
+| 7B Q8_0 | 14 | 87 | **315** [300–330] | **6001** [6001–6001] | 12.5 [12.4–12.6] | 34 [16–39] | **P4 82**, P0 5 |
+| 7B Q8_0 | 21 | 48 | 1155 [1110–1279] | 8501 [8501–8501] | 21.3 [20.3–21.8] | 30 [24–39] | P0 41, P4 6, P3 1 |
+| 7B Q8_0 | 25 | 33 | 2640 [2640–2640] | 8501 | 50.9 [50.1–51.2] | 51 [50–52] | P0 33 |
+| 7B Q8_0 | 27 | 26 | 2625 [2625–2640] | 8501 | 63.4 [62.1–64.0] | 72 [64–74] | P0 26 |
+| 7B Q8_0 | 28 | 23 | 2640 [2640–2640] | 8501 | 71.3 [70.6–72.3] | 81 [80–82] | P0 23 |
+| 7B Q8_0 | 29 | 20 | 2640 [2640–2640] | 8501 | 78.7 [78.0–79.1] | 99 [99–99] | P0 20 |
+| 7B Q4_K_M | 0 (18:00 run) | 73 | 210 [210–210] | 405 | 1.8 [1.8–1.8] | 0 | P8 65, P0 7, P5 1 |
+| 7B Q4_K_M | 14 | 51 | **450** [428–480] | **6001** [6001–6001] | 13.6 [13.4–13.7] | 29 [26–34] | **P4 45**, P3 5, P0 1 |
+| 7B Q4_K_M | 29 | 12 | 2640 [2640–2640] | 8501 | 95.5 [95.0–96.1] | 98 [98–99] | P0 12 |
+
+### 14.2 Does (A) fit?
+
+Yes; on these data it fits quantitatively.
+
+1. **The state follows the duty cycle.** At ngl 1 the GPU stays in P8 (idle
+   state: 210 MHz SM, 405 MHz memory) for 95 % of the generation samples. At
+   ngl 7–14 it stays in P4 (300–450 MHz SM, 6001 MHz memory). At ngl 21 it is
+   in P0 but at about 1150 MHz. From ngl 25 on it runs at full clocks (P0,
+   2640 MHz, 8501 MHz).
+2. **The memory clock alone explains most of the ngl 1 residual.** At 405 MHz
+   the memory clock is 4.8 % of 8501 MHz. Reading the 0.579 GB output matrix
+   then takes 46.7 ms instead of 2.2 ms (+44.5 ms), against a measured residual
+   of +58.1 ms. At ngl 7/14 (6001 MHz) the scaling adds +3.3 / +6.1 ms against
+   residuals of +10.5 / +25.7 ms. The rest is consistent with the 8–9× lower SM
+   clock, which a memory-bandwidth model does not cover.
+3. **GPU busy time accounts for the residuals.** `utilization.gpu` × measured
+   token time estimates the GPU-busy time per token. The excess over M1's GPU
+   term (bytes / 260.1 GB/s + 50.8 µs per unit) matches the residual:
+
+| Config | Token time ms | util % | GPU busy ms | M1 GPU term ms | Excess busy ms | M1 residual ms |
+|---|---|---|---|---|---|---|
+| 7B Q8_0 ngl 1 | 240.2 | 21 | 50.4 | 2.3 | **+48.2** | **+58.1** |
+| 7B Q8_0 ngl 7 | 160.0 | 16 | 26.4 | 8.3 | +18.1 | +10.5 |
+| 7B Q8_0 ngl 14 | 137.3 | 34 | 46.7 | 15.3 | **+31.4** | **+25.7** |
+| 7B Q8_0 ngl 21 | 75.1 | 30 | 22.9 | 22.3 | +0.6 | +1.4 |
+| 7B Q8_0 ngl 25 | 51.9 | 51 | 26.5 | 26.3 | +0.1 | −0.2 |
+| 7B Q8_0 ngl 27 | 41.3 | 72 | 29.5 | 28.4 | +1.2 | +0.1 |
+| 7B Q8_0 ngl 28 | 35.8 | 81 | 29.0 | 29.4 | −0.4 | −0.0 |
+| 7B Q4_K_M ngl 14 | 80.5 | 29 | 23.4 | 9.5 | **+13.9** | **+16.4** |
+
+   Interpretation: the excess time is spent on the GPU side, so the CPU part
+   of the split runs at its calibrated speed within a few ms. Caveat: 1 s
+   samples of utilisation and clocks are coarse for a 2–50 ms GPU phase inside
+   a 35–240 ms token. The agreement is at the 5–10 ms level, not exact.
+4. **Implication for the model (interpretation).** M1's fixed `BW_gpu` and
+   per-unit GPU cost were measured and calibrated at P0. They do not hold when
+   the GPU's share of the token time is small: below about 30 % GPU duty
+   (ngl ≤ 14 for 7B Q8_0) the driver selects P8/P4. This is a fifth
+   candidate mechanism, not among the four pre-named in
+   `PREREGISTRATION.md` section 4: **GPU dynamic voltage and frequency scaling
+   (P-state selection) at low GPU duty cycle.** Whether to name it before
+   2026-11-12 is the owner's decision.
+
+### 14.3 Is total power plausibly constrained? (B)
+
+- **GPU power at mid-sweep is far from any limit:** 3.2 W (ngl 1), 10–14 W
+  (ngl 7–14), 21 W (ngl 21), against 71–96 W at ngl 28 and at full offload and
+  a 115 W board limit. No `sw_power_cap` or thermal clock-event bit was set in
+  any run (only `0x1` idle and `0x400`). Under (B), the configurations with the
+  largest residuals (ngl 1: 3.2 W; ngl 14: 12.5 W) would be those with the
+  smallest GPU power draw, which is the opposite of what a shared budget
+  predicts. CPU package power was not logged, so (B) cannot be excluded
+  directly.
+- **First-repetition pattern.** Repetition 1 vs mean of repetitions 2–5, with
+  the CPU share of M1 token time and the median SM clock in repetition 1 vs 2–5:
+
+| Run | CPU share | Rep 1 vs 2–5 | SM clock rep 1 / reps 2–5 (MHz) |
+|---|---|---|---|
+| 7B Q8_0 ngl 1 | 0.99 | +4.0 % | 210 / 210 |
+| 7B Q8_0 ngl 7 | 0.94 | −0.1 % | 300 / 300 |
+| 7B Q8_0 ngl 14 | 0.86 | **+8.1 %** | **540 / 315** |
+| 7B Q8_0 ngl 21 | 0.70 | +3.7 % | **2370 / 1125** |
+| 7B Q8_0 ngl 25 | 0.49 | +0.3 % | 2640 / 2640 |
+| 7B Q8_0 ngl 27 | 0.31 | +0.9 % | 2640 / 2625 |
+| 7B Q8_0 ngl 28 | 0.18 | −0.0 % | 2640 / 2640 |
+| 7B Q4_K_M ngl 14 | 0.85 | **+22.6 %** | **2370 / 450** |
+| CPU-only runs (11, both builds) | 1.00 | median **−1.0 %** (range −3.6…+1.6; one disturbed run −39 %) | — |
+| GPU-only runs (7) | ≈ 0 | median −0.0 % | — |
+
+  Among split runs, rep 1 is faster in 6 of 8 (median +2.3 %), and the
+  correlation with CPU share is weak (r = 0.42, n = 8). The three clear cases
+  (+22.6, +8.1, +3.7 %) are the three runs in which the GPU clock was higher
+  during rep 1 than afterwards; where the clock was constant (ngl 7, 25–28),
+  rep 1 is not faster (−0.1 to +0.9 %). The CPU-only runs, which draw the most
+  CPU power for the longest time (75–150 s), show no decay (median −1.0 %).
+  Interpretation: the first-repetition effect follows the GPU clock ramp-down
+  after the warm-up, as (A) predicts; a PL2 → PL1 window (B) would also show in
+  the CPU-only runs, and it does not. The +4.0 % at ngl 1 (constant 210 MHz) is
+  not explained by either.
+
+**Verdict on existing data:** (A) is supported: state, magnitude and
+repetition pattern all match. (B) is not supported, but it is not excluded,
+because CPU power and frequency were not logged.
+
+### 14.4 Prepared follow-up runs (not run)
+
+Plan `config/pilot2_plan.json` (phase "pilot", unique keys): session `quiet` =
+7B Q8_0 ngl 0, 1, 14, 15 (ngl 15 has 14 blocks on the GPU, the pre-registered
+H2 point). Session `diag_gpubusy` = 7B Q8_0 ngl 0 while
+`scripts/diag_gpu_load.py` keeps the GPU busy: fp16 4096² matmuls, process
+pinned to logical CPU 19 (an E-core outside mask 0x555), host thread blocking
+on CUDA events instead of spinning. Estimated about 13 min including load logs
+and cooldowns. Commands (Git Bash, from the repository root, CPU load gate
+< 10 % first):
+
+```
+OUT=data/raw/pilot2_$(date +%Y%m%d-%H%M%S); mkdir -p $OUT
+nvidia-smi --query-gpu=memory.used,temperature.gpu,pstate --format=csv,noheader
+# 1) quiet sweep, 4 runs, ~9 min
+python scripts/run_bench.py --plan config/pilot2_plan.json --phase pilot --session quiet \
+    --capture-load-log --cooldown 20 --out-dir $OUT > $OUT/quiet.log 2>&1
+# 2) diagnostic for (B): GPU busy during the CPU-only run, ~3.5 min
+python scripts/diag_gpu_load.py --seconds 200 --out $OUT/diag_gpu_load.json > $OUT/diag_gpu_load.log 2>&1 &
+sleep 10
+python scripts/run_bench.py --plan config/pilot2_plan.json --phase pilot --session diag_gpubusy \
+    --capture-load-log --cooldown 0 --out-dir $OUT > $OUT/diag.log 2>&1
+wait
+```
+
+Reading the result: (B) is supported if the `diag_gpubusy` ngl 0 run is slower
+than the `quiet` ngl 0 run by more than 3 % (≈ 2× the ngl 0 CV of 1.3 %), with
+the GPU at P0 and > 60 W in its nvidia.csv. (A) is reproduced if the quiet
+ngl 1/14/15 runs again show P8/P4 states and the same residuals. A direct test
+of (A) needs a driver setting, so it is an owner action, not part of these
+commands: "Power management mode = Prefer maximum performance" for
+`llama-bench.exe` (NVIDIA Control Panel, program settings), then ngl 1 and 14
+once more. If (A) holds, ngl 1 should rise from 4.16 towards about 5.4 t/s and
+ngl 14 from 7.28 towards about 8.9 t/s (M1 predictions 5.49 and 8.96 t/s).
+Whether the main study runs with that setting (it changes the system under
+test) is a design decision for the owner.
