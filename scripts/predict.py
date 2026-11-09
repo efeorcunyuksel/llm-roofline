@@ -31,7 +31,14 @@ Subcommands
   fit       calibration runs + bytes tables + micro-benchmarks
             -> data/processed/predictions_<model>.csv, predictions_committed.json
   evaluate  committed predictions + test runs -> residual table and error metrics
-            (OOM runs are a physical limit: reported, never counted as prediction error)
+            (OOM runs are a physical limit: reported, never counted as prediction error),
+            H2 half point, H3 break regions (a)-(d), and the P-state check of mechanism (i):
+            dt_i = B_gpu * (1/BW_gpu(f) - 1/BW_gpu,peak), BW_gpu(f) = BW_gpu,peak * f / 8501 MHz,
+            f = median memory clock during generation
+
+maxperf intervention: `fit --gpu-calib-phase maxperf` takes the GPU-only points from the
+maxperf batch (c_gpu re-fitted under "Prefer maximum performance") and the CPU-only
+points from the calibration; `evaluate --phase maxperf` scores the maxperf sweep.
 
 Usage:
   python scripts/predict.py fit [--overhead per_layer] [--phase calibration]
@@ -62,6 +69,8 @@ FORMS = ("shared", "per_device", "per_layer")
 OVERHEAD_PARAMS = {"shared": ["c_s"], "per_device": ["c_cpu_s", "c_gpu_s"],
                    "per_layer": ["c_cpu_unit_s", "c_gpu_unit_s"]}
 SETS = ("fixed", "free")
+PEAK_MEM_MHZ = 8501.0          # GDDR6 memory clock at which BW_gpu was measured (P0)
+REGION_SHARE = (0.1, 0.9)      # break region (d): GPU share of memory time in this range
 METHODS = ["M1_fixed", "M2_fixed", "M3_fixed", "M1_free", "M2_free", "M3_free", "LIN_pred"]
 
 
@@ -209,7 +218,7 @@ def calibration_points(rows: list[dict], bytes_dir: Path, include_kv: bool) -> l
         if f["n_g"] not in (0, f["N"]):
             continue  # only fully resident configurations calibrate the model
         pts.append({"model": r["model_key"], "exe": r["plan"]["exe"], "ngl": int(r["plan"]["ngl"]),
-                    "session": r.get("session"), "t": t_of(r),
+                    "session": r.get("session"), "phase": r.get("phase"), "t": t_of(r),
                     **{k: f[k] for k in ("B_gpu", "B_cpu", "n_g", "n_c", "N")}})
     return pts
 
@@ -221,13 +230,16 @@ def _fmt(x, nd=2):
 # --------------------------------------------------------------------------- fit command
 def cmd_fit(a) -> int:
     res_paths = expand(a.results)
+    gpu_phase = a.gpu_calib_phase or a.phase
     rows = [r for r in common.read_jsonl(res_paths)
-            if r.get("phase") == a.phase and r.get("status") == "ok"]
+            if r.get("phase") in (a.phase, gpu_phase) and r.get("status") == "ok"]
     if a.calib_only:
         # e.g. a pilot batch also holds sweep points, the 14B, and the CPU-build check
         rows = [r for r in rows if is_calibration_shaped(r, a.calib_models.split(","))]
     rows = [r for r in rows if not r.get("suspect_sysmem_fallback")]
     pts = calibration_points(rows, a.bytes_dir, a.include_kv)
+    # CPU-only points from --phase, GPU-only points from --gpu-calib-phase (default: same)
+    pts = [p for p in pts if p["phase"] == (a.phase if p["n_g"] == 0 else gpu_phase)]
     if len(pts) < 4:
         print(f"only {len(pts)} fully resident '{a.phase}' runs found", file=sys.stderr)
         return 1
@@ -319,6 +331,7 @@ def cmd_fit(a) -> int:
         "created": common.now_iso(),
         "repo_commit": common.git_commit(),
         "calibration_phase": a.phase,
+        "gpu_calibration_phase": gpu_phase,
         "primary": {"parameter_set": primary, "overhead": form, "model": f"M1_{primary}"},
         "settings": {"overhead": form, "loss": a.loss, "include_kv": a.include_kv,
                      "d_stat": a.d_stat, "extra_crossings": a.extra_crossings},
@@ -347,12 +360,27 @@ def run_cv(r: dict) -> float | None:
     return float(np.std(s, ddof=1) / np.mean(s)) if len(s) > 1 else None
 
 
+def h3_summary(lines: list[dict], prim: str, thr: float) -> dict:
+    """Where are the large residuals? Counts per break region and the regular band."""
+    errs = [(l["break_point"], l[f"err_pct_{prim}"]) for l in lines if l.get(f"err_pct_{prim}") is not None]
+    large = [bp for bp, e in errs if abs(e) > thr]
+    regular = [e for bp, e in errs if bp == "regular"]
+    return {"threshold_pct": thr, "n_large": len(large),
+            "n_large_in_regions": sum(bp != "regular" for bp in large),
+            "large_by_region": {bp: large.count(bp) for bp in sorted(set(large))},
+            "regular_n": len(regular),
+            "regular_within_band": all(abs(e) <= thr for e in regular) if regular else None,
+            "regular_max_abs_pct": max((abs(e) for e in regular), default=None)}
+
+
 def cmd_evaluate(a) -> int:
     pred = common.read_json(a.predictions)
-    rows = [r for r in common.read_jsonl(expand(a.results)) if r.get("phase") == "test"]
+    rows = [r for r in common.read_jsonl(expand(a.results)) if r.get("phase") == a.phase]
     if not rows:
-        print("no test runs found", file=sys.stderr)
+        print(f"no '{a.phase}' runs found", file=sys.stderr)
         return 1
+    bw_peak = (pred.get("microbench") or {}).get("bw_gpu_gbs")
+    bw_cpu = (pred.get("microbench") or {}).get("bw_cpu_gbs")
     by_cfg: dict[tuple, list[dict]] = {}
     for r in rows:
         by_cfg.setdefault((r.get("model_key"), int(r["plan"]["ngl"])), []).append(r)
@@ -364,30 +392,52 @@ def cmd_evaluate(a) -> int:
         meas = {}
         for ngl in range(n_total + 1):
             runs = by_cfg.get((mk, ngl), [])
+            if ngl == n_total:  # ngl 99 etc. is the same full-offload configuration
+                runs = runs + [r for (k, n), rs in by_cfg.items() if k == mk and n > n_total for r in rs]
             ok = [r for r in runs if r["status"] == "ok"]
             frees = [r["vram_free_at_load_mib"] for r in runs if r.get("vram_free_at_load_mib")]
+            mems = [((r.get("monitor_gen") or {}).get("clock_mem_median_mhz")
+                     or (r.get("monitor") or {}).get("clock_mem_median_mhz")) for r in ok]
+            mems = [m for m in mems if m]
             cvs = [c for c in (run_cv(r) for r in ok) if c is not None]
             meas[ngl] = {"n_ok": len(ok), "statuses": sorted({r["status"] for r in runs}),
                          "t_meas": float(np.median([t_of(r) for r in ok])) if ok else None,
                          "free_mib": float(np.median(frees)) if frees else None,
+                         "mem_mhz": float(np.median(mems)) if mems else None,
                          "cv_max": max(cvs) if cvs else None}
         e0, e1 = meas[0]["t_meas"], meas[n_total]["t_meas"]
         for ngl, p in enumerate(prow):
             m = meas[ngl]
             free = m["free_mib"]
+            share = None
+            if bw_peak and bw_cpu and (p["B_gpu"] + p["B_cpu"]) > 0:
+                tg, tc = p["B_gpu"] / (bw_peak * 1e9), p["B_cpu"] / (bw_cpu * 1e9)
+                share = tg / (tg + tc)
             if ngl == 1:
-                bp = "output_unit_only"
+                bp = "a_output_unit_only"
             elif ngl == n_total:
-                bp = "final_step"
+                bp = "c_final_step"
             elif free and abs(free - p["vram_est_mib"]) <= a.near_limit_mib:
-                bp = "near_vram_limit"
+                bp = "b_near_vram_limit"
+            elif share is not None and REGION_SHARE[0] <= share <= REGION_SHARE[1]:
+                bp = "d_both_active"
             else:
                 bp = "regular"
+            # mechanism (i): extra GPU time at the measured memory clock
+            dt_i = frac_i = None
+            if bw_peak and m["mem_mhz"] and 0 < p["B_gpu"] and m["t_meas"]:
+                bw_f = bw_peak * 1e9 * min(m["mem_mhz"], PEAK_MEM_MHZ) / PEAK_MEM_MHZ
+                dt_i = p["B_gpu"] * (1 / bw_f - 1 / (bw_peak * 1e9))
+                resid = m["t_meas"] - p[f"t_{prim}"]
+                frac_i = dt_i / resid if resid else None
             line = {"model": mk, "ngl": ngl, "n_layers_gpu": p["n_layers_gpu"], "split": p["split"],
                     "vram_label": p["vram_label"], "vram_free_at_load_mib": free,
                     "vram_label_at_load": (vram_label(p["vram_est_mib"], free, a.borderline_mib)
                                            if free else None),
-                    "break_point": bp, "statuses": "|".join(m["statuses"]), "n_ok": m["n_ok"],
+                    "break_point": bp, "gpu_time_share": share,
+                    "mem_clock_mhz": m["mem_mhz"], "pstate_dt_s": dt_i, "pstate_explained_frac": frac_i,
+                    "pstate_supported": bool(frac_i is not None and frac_i >= 0.5),
+                    "statuses": "|".join(m["statuses"]), "n_ok": m["n_ok"],
                     "cv_max": m["cv_max"],
                     "unstable": bool(m["cv_max"] is not None and m["cv_max"] > a.cv_max),
                     "t_meas": m["t_meas"]}
@@ -424,7 +474,9 @@ def cmd_evaluate(a) -> int:
             "split_only": {k: metrics([l for l in lines if l["split"]], k) for k in methods},
             "primary_by_break_point": {
                 bp: metrics([l for l in lines if l["break_point"] == bp], prim)
-                for bp in ("output_unit_only", "near_vram_limit", "final_step", "regular")},
+                for bp in ("a_output_unit_only", "b_near_vram_limit", "c_final_step",
+                           "d_both_active", "regular")},
+            "h3": h3_summary(lines, prim, a.h3_threshold),
             "h2_half_point": h2,
         }
     summary["overall_split_only"] = {k: metrics([l for l in residuals if l["split"]], k)
@@ -475,6 +527,8 @@ def main(argv: list[str] | None = None) -> int:
                         "ngl 0 or full offload (default on; --no-calib-only takes every "
                         "fully resident run of the phase)")
     f.add_argument("--calib-models", default=",".join(CALIBRATION_MODELS))
+    f.add_argument("--gpu-calib-phase", default=None,
+                   help="take the GPU-only calibration points from this phase (e.g. maxperf)")
     f.add_argument("--overhead", choices=FORMS, default="per_layer",
                    help="overhead form (provisional default; fixed after the pilot)")
     f.add_argument("--loss", choices=["relative", "absolute"], default="relative")
@@ -490,6 +544,10 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--predictions", type=Path,
                    default=common.DATA_PROCESSED / "predictions_committed.json")
     e.add_argument("--results", nargs="+", default=[str(common.DATA_RAW / "*" / "results.jsonl")])
+    e.add_argument("--phase", default="test", choices=["test", "maxperf", "pilot"],
+                   help="which runs to score (default: test)")
+    e.add_argument("--h3-threshold", type=float, default=10.0,
+                   help="H3: residual threshold and regular band in %% (pre-registered 10)")
     e.add_argument("--near-limit-mib", type=float, default=256.0,
                    help="H3 break point (b): |free VRAM - estimate| below this (TBD after pilot)")
     e.add_argument("--borderline-mib", type=float, default=256.0)

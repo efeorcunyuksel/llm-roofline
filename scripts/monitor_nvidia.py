@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import subprocess
 import sys
 import time
@@ -74,13 +75,30 @@ class NvidiaMonitor:
         self.stop()
 
 
-def summarize_csv(path: Path | str) -> dict:
-    """Peak / mean values of a monitor CSV. Missing or empty file -> {'samples': 0}."""
+def parse_ts(s: str) -> dt.datetime | None:
+    """nvidia-smi timestamp '2026/11/09 18:29:26.160' -> naive local datetime."""
+    try:
+        return dt.datetime.strptime(s.strip(), "%Y/%m/%d %H:%M:%S.%f")
+    except (ValueError, AttributeError):
+        return None
+
+
+def summarize_csv(path: Path | str, t_from: dt.datetime | None = None,
+                  t_to: dt.datetime | None = None) -> dict:
+    """Peak / median values of a monitor CSV, optionally only between t_from and t_to
+    (naive local time). Missing or empty file -> {'samples': 0}."""
     path = Path(path)
     if not path.exists():
         return {"samples": 0}
     with path.open(encoding="utf-8") as f:
         rows = [r for r in csv.DictReader(f, skipinitialspace=True)]
+    if t_from or t_to:
+        def inside(r):
+            t = parse_ts(r.get("timestamp", ""))
+            return t is not None and (not t_from or t >= t_from) and (not t_to or t <= t_to)
+        rows = [r for r in rows if inside(r)]
+    if not rows:
+        return {"samples": 0}
 
     def col(name):
         vals = []
@@ -112,6 +130,7 @@ def summarize_csv(path: Path | str) -> dict:
         "clock_sm_median_mhz": med(sm),
         "clock_gr_max_mhz": max(gr) if gr else None,
         "clock_mem_max_mhz": max(memclk) if memclk else None,
+        "clock_mem_median_mhz": med(memclk),
         "util_gpu_median_pct": med(util),
         "pstate_mode": statistics.mode(pstates) if pstates else None,
         "clock_event_reasons_seen": reasons,

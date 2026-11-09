@@ -116,3 +116,55 @@ def test_plan_uses_cuda_build_except_build_check():
     plan = make_plan.make_plan()
     for r in plan["runs"]:
         assert (r["exe"] == "cpu") == (r["phase"] == "build_check"), r["key"]
+
+
+def test_unique_keys_for_duplicate_plan_entries():
+    runs = [{"key": "a"}, {"key": "b"}, {"key": "a"}, {"key": "a"}]
+    assert [r["key"] for r in run_bench.uniquify_keys(runs)] == ["a", "b", "a#2", "a#3"]
+
+
+def test_fallback_check_criteria():
+    exp = {"expected_gpu_weights_kv_mib": 7000.0}
+    log = {"offloaded": 29, "compute_gpu_mib": 80.0, "free_mib": 7106,
+           "model_gpu_mib": 6900.0, "kv_gpu_mib": 14.0}
+    # fully resident: observed increase = weights + KV + compute + ~101 MiB process overhead
+    ok = run_bench.fallback_check(exp, log, 500.0, 500.0 + 7000 + 80 + 101)
+    assert not ok["suspect"] and abs(ok["gap_mib"]) < 1
+    # 1000 MiB never became resident (VRAM use saturated)
+    bad = run_bench.fallback_check(exp, log, 500.0, 500.0 + 6181)
+    assert bad["criterion_a"] and bad["suspect"]
+    # buffers larger than the free memory at load
+    over = run_bench.fallback_check(exp, {**log, "model_gpu_mib": 7100.0}, None, None)
+    assert over["criterion_b"] and over["suspect"]
+
+
+def test_maxperf_condition_check():
+    rec = lambda key, ngl, mem: {"key": key, "status": "ok", "plan": {"ngl": ngl},
+                                 "monitor_gen": {"clock_mem_median_mhz": mem}}
+    assert run_bench.maxperf_check([rec("a", 1, 8501), rec("b", 0, 405)])["verified"]
+    assert not run_bench.maxperf_check([rec("a", 1, 405)])["verified"]
+    assert not run_bench.maxperf_check([rec("b", 0, 8501)])["verified"]   # no ngl 1 run
+
+
+def test_plan_phases():
+    plan = make_plan.make_plan()
+    by = {}
+    for r in plan["runs"]:
+        by.setdefault(r["phase"], []).append(r)
+    assert len(by["maxperf"]) == 22 and all(r.get("power_mode") == "maxperf" for r in by["maxperf"])
+    assert "intervention" not in by
+    diag = by["diagnostic"]
+    assert len(diag) <= 6 and sum(r.get("background") == "gpu_load" for r in diag) == 1
+    assert len({r["key"] for r in plan["runs"]}) == len(plan["runs"])
+    for m in ("qwen2.5-7b-instruct-q8_0", "qwen2.5-7b-instruct-q4_k_m"):
+        ngls = {r["ngl"] for r in by["test"] if r["model"] == m}
+        assert {0, 1, 2, 14, 15, 29} <= ngls
+
+
+def test_h3_summary():
+    lines = [{"break_point": "a_output_unit_only", "err_pct_M1_fixed": -24.0},
+             {"break_point": "regular", "err_pct_M1_fixed": 4.0},
+             {"break_point": "regular", "err_pct_M1_fixed": -6.5},
+             {"break_point": "d_both_active", "err_pct_M1_fixed": None}]
+    h = predict.h3_summary(lines, "M1_fixed", 10.0)
+    assert h["n_large"] == 1 and h["n_large_in_regions"] == 1 and h["regular_within_band"]

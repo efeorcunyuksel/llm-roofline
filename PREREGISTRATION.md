@@ -7,7 +7,7 @@
 > configurations (14B Q4_K_M ngl 99, 7B Q8_0 ngl 28 and 29) have been re-run
 > once. That commit, together with `data/processed/predictions_committed.json`,
 > must be dated before the first confirmatory run (`calibration`, `test`,
-> `intervention`, `diagnostic`). Any later change is listed under "Deviations".
+> `maxperf`, `diagnostic`). Any later change is listed under "Deviations".
 >
 > **Added after the pilot, before any confirmatory run:** break region (d) and
 > mechanisms (i) and (ii) in section 4. They were added because the pilot showed
