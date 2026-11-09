@@ -1,0 +1,7 @@
+batch 20261109-180321_pilot: 4 runs, seed 1794243801, cooldown 20 s
+[1/4] build_check/day1/qwen2.5-1.5b-instruct-q4_k_m/cpu/ngl0/t6:    34.87 t/s  (peak VRAM 445.0 MiB, 19 s)
+[2/4] build_check/day1/qwen2.5-7b-instruct-q4_k_m/cpu/ngl0/t6:     7.99 t/s  (peak VRAM 445.0 MiB, 83 s)
+[3/4] build_check/day1/qwen2.5-0.5b-instruct-q4_k_m/cpu/ngl0/t6:    89.39 t/s  (peak VRAM 445.0 MiB, 7 s)
+[4/4] build_check/day1/qwen2.5-3b-instruct-q4_k_m/cpu/ngl0/t6:    18.17 t/s  (peak VRAM 445.0 MiB, 37 s)
+results: data\raw\pilot_20261109-172635\20261109-180321_pilot\results.jsonl
+exit 0 at 18:07:17

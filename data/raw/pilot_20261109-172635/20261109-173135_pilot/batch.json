@@ -1,0 +1,220 @@
+{
+  "batch_id": "20261109-173135_pilot",
+  "created": "2026-11-09T17:31:35+01:00",
+  "seed": 1794241895,
+  "phase": "pilot",
+  "recorded_phase": "pilot",
+  "session": null,
+  "plan_file": "C:/Users/ankal/Desktop/dev/llm-roofline/config/pilot_plan.json",
+  "plan_sha256": "e51cdab3a4565aecbda534eff778e5031e39d0e67770a0a5c3f329b8161e57ab",
+  "argv": [
+    "scripts/run_pilot.py"
+  ],
+  "order": [
+    "pilot/pilot/qwen2.5-1.5b-instruct-q4_k_m/cuda/ngl0/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl28/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl27/t6",
+    "pilot/pilot/qwen2.5-14b-instruct-q4_k_m/cuda/ngl0/t6",
+    "pilot/pilot/qwen2.5-14b-instruct-q4_k_m/cuda/ngl99/t6",
+    "pilot/pilot/qwen2.5-3b-instruct-q4_k_m/cuda/ngl99/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl25/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl7/t6",
+    "pilot/pilot/qwen2.5-0.5b-instruct-q4_k_m/cuda/ngl0/t6",
+    "pilot/pilot/qwen2.5-0.5b-instruct-q4_k_m/cuda/ngl99/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl21/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl29/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl14/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl14/t6",
+    "pilot/pilot/qwen2.5-3b-instruct-q4_k_m/cuda/ngl0/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl99/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl1/t6",
+    "pilot/pilot/qwen2.5-1.5b-instruct-q4_k_m/cuda/ngl99/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
+    "pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl29/t6"
+  ],
+  "fingerprint": {
+    "timestamp": "2026-11-09T17:31:35+01:00",
+    "hostname": "DULBIRAKAN",
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "logical_cpus": 20,
+    "repo_commit": "22c5ecb",
+    "ram_bytes": 34087755776,
+    "on_ac_power": true,
+    "battery_percent": 100,
+    "cpu_topology": [
+      {
+        "core": 0,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          0,
+          1
+        ],
+        "type": "P"
+      },
+      {
+        "core": 1,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          2,
+          3
+        ],
+        "type": "P"
+      },
+      {
+        "core": 2,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          4,
+          5
+        ],
+        "type": "P"
+      },
+      {
+        "core": 3,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          6,
+          7
+        ],
+        "type": "P"
+      },
+      {
+        "core": 4,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          8,
+          9
+        ],
+        "type": "P"
+      },
+      {
+        "core": 5,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          10,
+          11
+        ],
+        "type": "P"
+      },
+      {
+        "core": 6,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          12
+        ],
+        "type": "E"
+      },
+      {
+        "core": 7,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          13
+        ],
+        "type": "E"
+      },
+      {
+        "core": 8,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          14
+        ],
+        "type": "E"
+      },
+      {
+        "core": 9,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          15
+        ],
+        "type": "E"
+      },
+      {
+        "core": 10,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          16
+        ],
+        "type": "E"
+      },
+      {
+        "core": 11,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          17
+        ],
+        "type": "E"
+      },
+      {
+        "core": 12,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          18
+        ],
+        "type": "E"
+      },
+      {
+        "core": 13,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          19
+        ],
+        "type": "E"
+      }
+    ],
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "driver_version": "617.14",
+      "memory.total": 8188,
+      "memory.used": 454,
+      "clocks.gr": 315,
+      "clocks.sm": 315,
+      "clocks.mem": 810,
+      "clocks.max.sm": 3105,
+      "clocks.max.mem": 8001,
+      "power.draw": 5.84,
+      "power.limit": "[N/A]",
+      "temperature.gpu": 47,
+      "pstate": "P5",
+      "pcie.link.gen.current": 2,
+      "pcie.link.width.current": 8
+    },
+    "torch": "2.5.1+cu121",
+    "torch_cuda": "12.1",
+    "llama_cpp": {
+      "cpu": {
+        "exe": "C:\\Users\\ankal\\tools\\llama.cpp\\cpu\\llama-bench.exe",
+        "available": true,
+        "version": "0.9.0-dev",
+        "build_number": 12224,
+        "build_commit": "806b3c2be",
+        "compiler": "Clang 20.1.8 for Windows x86_64"
+      },
+      "cuda": {
+        "exe": "C:\\Users\\ankal\\tools\\llama.cpp\\cuda\\llama-bench.exe",
+        "available": true,
+        "version": "0.9.0-dev",
+        "build_number": 12224,
+        "build_commit": "806b3c2be",
+        "compiler": "Clang 20.1.8 for Windows x86_64"
+      }
+    }
+  }
+}

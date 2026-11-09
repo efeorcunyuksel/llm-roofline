@@ -1,0 +1,211 @@
+pilot -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635  (estimated {'microbench': 0.3, 'llama_bench': 0.56, 'total': 0.86})
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_gpu.py --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_00.json
+read_sum_f32   median   260.1 GB/s  IQR   0.4
+read_amax_f16  median   260.1 GB/s  IQR   1.6
+read_sum_i32   median    50.7 GB/s  IQR   0.1
+copy_d2d       median   239.8 GB/s  IQR   2.3
+read bandwidth 260.1 GB/s (read_sum_f32), copy 239.8 GB/s, spec 256 GB/s, clock-derived peak 272.032 GB/s -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_00.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_gpu.py --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_01.json
+read_sum_f32   median   260.2 GB/s  IQR   0.1
+read_amax_f16  median   260.0 GB/s  IQR   0.6
+read_sum_i32   median    50.7 GB/s  IQR   0.1
+copy_d2d       median   239.5 GB/s  IQR   2.3
+read bandwidth 260.2 GB/s (read_sum_f32), copy 239.5 GB/s, spec 256 GB/s, clock-derived peak 272.032 GB/s -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_01.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_gpu.py --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_02.json
+read_sum_f32   median   260.1 GB/s  IQR   1.7
+read_amax_f16  median   260.0 GB/s  IQR   1.2
+read_sum_i32   median    50.8 GB/s  IQR   0.1
+copy_d2d       median   239.4 GB/s  IQR   2.4
+read bandwidth 260.1 GB/s (read_sum_f32), copy 239.4 GB/s, spec 256 GB/s, clock-derived peak 272.032 GB/s -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_02.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_gpu.py --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_03.json
+read_sum_f32   median   260.1 GB/s  IQR   0.2
+read_amax_f16  median   260.1 GB/s  IQR   1.5
+read_sum_i32   median    50.8 GB/s  IQR   0.1
+copy_d2d       median   239.4 GB/s  IQR   2.2
+read bandwidth 260.1 GB/s (read_sum_f32), copy 239.4 GB/s, spec 256 GB/s, clock-derived peak 272.032 GB/s -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_03.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_gpu.py --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_04.json
+read_sum_f32   median   260.1 GB/s  IQR   0.8
+read_amax_f16  median   260.0 GB/s  IQR   1.5
+read_sum_i32   median    50.8 GB/s  IQR   0.1
+copy_d2d       median   239.5 GB/s  IQR   2.3
+read bandwidth 260.1 GB/s (read_sum_f32), copy 239.5 GB/s, spec 256 GB/s, clock-derived peak 272.032 GB/s -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_04.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_gpu.py --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_05.json
+read_sum_f32   median   260.1 GB/s  IQR   1.0
+read_amax_f16  median   260.0 GB/s  IQR   2.2
+read_sum_i32   median    50.8 GB/s  IQR   0.1
+copy_d2d       median   239.3 GB/s  IQR   2.3
+read bandwidth 260.1 GB/s (read_sum_f32), copy 239.3 GB/s, spec 256 GB/s, clock-derived peak 272.032 GB/s -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_05.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_gpu.py --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_06.json
+read_sum_f32   median   260.1 GB/s  IQR   2.2
+read_amax_f16  median   260.0 GB/s  IQR   2.0
+read_sum_i32   median    50.8 GB/s  IQR   0.1
+copy_d2d       median   239.5 GB/s  IQR   2.4
+read bandwidth 260.1 GB/s (read_sum_f32), copy 239.5 GB/s, spec 256 GB/s, clock-derived peak 272.032 GB/s -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_06.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_gpu.py --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_07.json
+read_sum_f32   median   260.1 GB/s  IQR   2.0
+read_amax_f16  median   260.0 GB/s  IQR   0.2
+read_sum_i32   median    50.8 GB/s  IQR   0.1
+copy_d2d       median   240.2 GB/s  IQR   2.6
+read bandwidth 260.1 GB/s (read_sum_f32), copy 240.2 GB/s, spec 256 GB/s, clock-derived peak 272.032 GB/s -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_07.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_gpu.py --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_08.json
+read_sum_f32   median   260.1 GB/s  IQR   0.3
+read_amax_f16  median   260.0 GB/s  IQR   1.6
+read_sum_i32   median    50.8 GB/s  IQR   0.1
+copy_d2d       median   239.7 GB/s  IQR   2.5
+read bandwidth 260.1 GB/s (read_sum_f32), copy 239.7 GB/s, spec 256 GB/s, clock-derived peak 272.032 GB/s -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_08.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_gpu.py --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_09.json
+read_sum_f32   median   260.1 GB/s  IQR   0.2
+read_amax_f16  median   260.0 GB/s  IQR   2.1
+read_sum_i32   median    50.8 GB/s  IQR   0.1
+copy_d2d       median   239.9 GB/s  IQR   2.4
+read bandwidth 260.1 GB/s (read_sum_f32), copy 239.9 GB/s, spec 256 GB/s, clock-derived peak 272.032 GB/s -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_gpu_09.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4,6,8,10 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_00.json
+read   median  41.53 GB/s  IQR  2.47
+copy   median  40.65 GB/s  IQR  0.87
+scale  median  38.28 GB/s  IQR  1.41
+triad  median  38.72 GB/s  IQR  2.62
+read bandwidth 41.53 GB/s with 6 threads on CPUs [0, 2, 4, 6, 8, 10] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_00.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4,6,8,10 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_01.json
+read   median  35.88 GB/s  IQR  4.35
+copy   median  33.76 GB/s  IQR  2.44
+scale  median  34.97 GB/s  IQR  4.71
+triad  median  34.92 GB/s  IQR  1.78
+read bandwidth 35.88 GB/s with 6 threads on CPUs [0, 2, 4, 6, 8, 10] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_01.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4,6,8,10 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_02.json
+read   median  35.78 GB/s  IQR  4.71
+copy   median  35.82 GB/s  IQR  2.57
+scale  median  37.55 GB/s  IQR  1.17
+triad  median  37.66 GB/s  IQR  1.27
+read bandwidth 35.78 GB/s with 6 threads on CPUs [0, 2, 4, 6, 8, 10] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_02.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4,6,8,10 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_03.json
+read   median  38.57 GB/s  IQR  1.36
+copy   median  34.53 GB/s  IQR  3.11
+scale  median  37.11 GB/s  IQR  2.34
+triad  median  38.26 GB/s  IQR  1.07
+read bandwidth 38.57 GB/s with 6 threads on CPUs [0, 2, 4, 6, 8, 10] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_03.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4,6,8,10 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_04.json
+read   median  39.23 GB/s  IQR  2.70
+copy   median  37.06 GB/s  IQR  1.02
+scale  median  38.45 GB/s  IQR  1.52
+triad  median  36.76 GB/s  IQR  2.02
+read bandwidth 39.23 GB/s with 6 threads on CPUs [0, 2, 4, 6, 8, 10] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_04.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4,6,8,10 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_05.json
+read   median  39.12 GB/s  IQR  1.57
+copy   median  37.51 GB/s  IQR  1.54
+scale  median  38.56 GB/s  IQR  0.87
+triad  median  38.67 GB/s  IQR  0.74
+read bandwidth 39.12 GB/s with 6 threads on CPUs [0, 2, 4, 6, 8, 10] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_05.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4,6,8,10 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_06.json
+read   median  38.83 GB/s  IQR  4.89
+copy   median  37.91 GB/s  IQR  1.01
+scale  median  38.00 GB/s  IQR  1.67
+triad  median  38.34 GB/s  IQR  1.59
+read bandwidth 38.83 GB/s with 6 threads on CPUs [0, 2, 4, 6, 8, 10] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_06.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4,6,8,10 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_07.json
+read   median  38.04 GB/s  IQR  0.99
+copy   median  38.89 GB/s  IQR  0.83
+scale  median  38.22 GB/s  IQR  2.32
+triad  median  38.53 GB/s  IQR  1.36
+read bandwidth 38.04 GB/s with 6 threads on CPUs [0, 2, 4, 6, 8, 10] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_07.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4,6,8,10 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_08.json
+read   median  40.50 GB/s  IQR  2.61
+copy   median  40.42 GB/s  IQR  1.02
+scale  median  39.11 GB/s  IQR  2.15
+triad  median  39.71 GB/s  IQR  1.80
+read bandwidth 40.50 GB/s with 6 threads on CPUs [0, 2, 4, 6, 8, 10] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_08.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4,6,8,10 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_09.json
+read   median  40.14 GB/s  IQR  4.84
+copy   median  40.26 GB/s  IQR  1.31
+scale  median  39.22 GB/s  IQR  1.16
+triad  median  40.16 GB/s  IQR  1.77
+read bandwidth 40.14 GB/s with 6 threads on CPUs [0, 2, 4, 6, 8, 10] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_6p_09.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_00.json
+read   median  37.59 GB/s  IQR  4.84
+copy   median  39.26 GB/s  IQR  0.75
+scale  median  30.96 GB/s  IQR  0.84
+triad  median  34.83 GB/s  IQR  0.59
+read bandwidth 37.59 GB/s with 3 threads on CPUs [0, 2, 4] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_00.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_01.json
+read   median  39.86 GB/s  IQR  3.80
+copy   median  40.01 GB/s  IQR  2.77
+scale  median  31.16 GB/s  IQR  0.23
+triad  median  33.44 GB/s  IQR  1.83
+read bandwidth 39.86 GB/s with 3 threads on CPUs [0, 2, 4] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_01.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_02.json
+read   median  39.33 GB/s  IQR  0.94
+copy   median  35.24 GB/s  IQR  3.08
+scale  median  30.99 GB/s  IQR  1.49
+triad  median  34.05 GB/s  IQR  1.08
+read bandwidth 39.33 GB/s with 3 threads on CPUs [0, 2, 4] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_02.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_03.json
+read   median  38.51 GB/s  IQR  4.55
+copy   median  37.57 GB/s  IQR  2.37
+scale  median  31.15 GB/s  IQR  0.35
+triad  median  34.71 GB/s  IQR  1.22
+read bandwidth 38.51 GB/s with 3 threads on CPUs [0, 2, 4] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_03.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_04.json
+read   median  36.19 GB/s  IQR  3.84
+copy   median  37.83 GB/s  IQR  1.10
+scale  median  31.12 GB/s  IQR  0.24
+triad  median  34.58 GB/s  IQR  0.97
+read bandwidth 36.19 GB/s with 3 threads on CPUs [0, 2, 4] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_04.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_05.json
+read   median  36.95 GB/s  IQR  5.73
+copy   median  39.17 GB/s  IQR  1.28
+scale  median  31.23 GB/s  IQR  0.25
+triad  median  35.00 GB/s  IQR  1.08
+read bandwidth 36.95 GB/s with 3 threads on CPUs [0, 2, 4] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_05.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_06.json
+read   median  40.58 GB/s  IQR  0.38
+copy   median  37.46 GB/s  IQR  1.77
+scale  median  31.59 GB/s  IQR  0.57
+triad  median  33.83 GB/s  IQR  1.22
+read bandwidth 40.58 GB/s with 3 threads on CPUs [0, 2, 4] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_06.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_07.json
+read   median  36.34 GB/s  IQR  3.92
+copy   median  39.78 GB/s  IQR  1.59
+scale  median  31.36 GB/s  IQR  0.40
+triad  median  34.95 GB/s  IQR  0.96
+read bandwidth 36.34 GB/s with 3 threads on CPUs [0, 2, 4] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_07.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_08.json
+read   median  38.51 GB/s  IQR  0.75
+copy   median  37.68 GB/s  IQR  1.02
+scale  median  30.59 GB/s  IQR  0.66
+triad  median  32.03 GB/s  IQR  2.06
+read bandwidth 38.51 GB/s with 3 threads on CPUs [0, 2, 4] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_08.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\bw_cpu_numba.py --cpus 0,2,4 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_09.json
+read   median  38.74 GB/s  IQR  2.44
+copy   median  37.02 GB/s  IQR  1.27
+scale  median  31.33 GB/s  IQR  1.32
+triad  median  34.27 GB/s  IQR  1.17
+read bandwidth 38.74 GB/s with 3 threads on CPUs [0, 2, 4] (spec 51.2 GB/s) -> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\bw_cpu_3p_09.json
+C:\Users\ankal\AppData\Local\Programs\Python\Python310\python.exe C:\Users\ankal\Desktop\dev\llm-roofline\scripts\split_overhead.py --sizes 3584,5120 --out C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\split_overhead_00.json
+sync_only            median    3.40 us
+h= 3584 (  7168 B)  round_trip   33.95 us (IQR 23.50)  h2d+sync    9.40 us  kernel+sync   10.30 us  -> d mean 20.90 us, median 16.98 us
+h= 5120 ( 10240 B)  round_trip   42.35 us (IQR 38.03)  h2d+sync    9.10 us  kernel+sync    9.90 us  -> d mean 24.40 us, median 21.17 us
+-> C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\micro\split_overhead_00.json
+batch 20261109-173135_pilot: 22 runs, seed 1794241895, cooldown 20 s
+[1/22] pilot/pilot/qwen2.5-1.5b-instruct-q4_k_m/cuda/ngl0/t6:    37.55 t/s  (peak VRAM 536.0 MiB, 18 s)
+[2/22] pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl28/t6:    27.97 t/s  (peak VRAM 7572.0 MiB, 27 s)
+[3/22] pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl27/t6:    24.24 t/s  (peak VRAM 7336.0 MiB, 30 s)
+[4/22] pilot/pilot/qwen2.5-14b-instruct-q4_k_m/cuda/ngl0/t6:     4.38 t/s  (peak VRAM 536.0 MiB, 149 s)
+[5/22] pilot/pilot/qwen2.5-14b-instruct-q4_k_m/cuda/ngl99/t6:     5.56 t/s  (peak VRAM 7766.0 MiB, 121 s)
+[6/22] pilot/pilot/qwen2.5-3b-instruct-q4_k_m/cuda/ngl99/t6:   109.30 t/s  (peak VRAM 2472.0 MiB, 7 s)
+[7/22] pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6:     7.52 t/s  (peak VRAM 528.0 MiB, 91 s)
+[8/22] pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl25/t6:    19.29 t/s  (peak VRAM 6854.0 MiB, 37 s)
+[9/22] pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl7/t6:     6.25 t/s  (peak VRAM 2590.0 MiB, 105 s)
+[10/22] pilot/pilot/qwen2.5-0.5b-instruct-q4_k_m/cuda/ngl0/t6:    88.65 t/s  (peak VRAM 528.0 MiB, 8 s)
+[11/22] pilot/pilot/qwen2.5-0.5b-instruct-q4_k_m/cuda/ngl99/t6:   363.25 t/s  (peak VRAM 1000.0 MiB, 2 s)
+[12/22] pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl21/t6:    13.31 t/s  (peak VRAM 5906.0 MiB, 52 s)
+[13/22] pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl29/t6:    30.94 t/s  (peak VRAM 7744.0 MiB, 25 s)
+[14/22] pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl14/t6:    12.51 t/s  (peak VRAM 2802.0 MiB, 54 s)
+[15/22] pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl14/t6:     7.29 t/s  (peak VRAM 4252.0 MiB, 91 s)
+[16/22] pilot/pilot/qwen2.5-3b-instruct-q4_k_m/cuda/ngl0/t6:    17.75 t/s  (peak VRAM 528.0 MiB, 37 s)
+[17/22] pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl99/t6:    54.52 t/s  (peak VRAM 4812.0 MiB, 14 s)
+[18/22] pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl1/t6:     4.17 t/s  (peak VRAM 1170.0 MiB, 156 s)
+[19/22] pilot/pilot/qwen2.5-1.5b-instruct-q4_k_m/cuda/ngl99/t6:   186.34 t/s  (peak VRAM 1568.0 MiB, 4 s)
+[20/22] pilot/pilot/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6:     5.22 t/s  (peak VRAM 528.0 MiB, 125 s)
+[21/22] pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6:     8.66 t/s  (peak VRAM 528.0 MiB, 76 s)
+[22/22] pilot/pilot/qwen2.5-7b-instruct-q4_k_m/cuda/ngl29/t6:    54.61 t/s  (peak VRAM 4812.0 MiB, 14 s)
+results: C:\Users\ankal\Desktop\dev\llm-roofline\data\raw\pilot_20261109-172635\20261109-173135_pilot\results.jsonl
+exit 0 at 18:02:11

@@ -1,0 +1,66 @@
+##### pilot_calibration_subset shared
+9 calibration points (pilot); measured BW: GPU 260.1 GB/s, CPU 39.0 GB/s
+  form/set             calib MAPE %      AIC  LOMO MAPE %  LOMO max %
+  shared/fixed                 5.01   -45.08         6.84       17.90
+  shared/free                  4.58   -45.83         6.95       14.12
+  per_device/fixed             5.16   -43.20         8.08       17.83
+  per_device/free              4.06   -46.18         7.66       13.93
+  per_layer/fixed              4.08   -44.82         5.57       17.65
+  per_layer/free               3.45   -47.02         5.05       10.88
+[fixed PRIMARY] overhead shared: BW_gpu 260.1 GB/s, BW_cpu 39.0 GB/s, c_s 1.3659 ms
+[free] overhead shared: BW_gpu 244.2 GB/s, BW_cpu 36.5 GB/s, c_s 1.1556 ms
+##### pilot_calibration_subset per_device
+9 calibration points (pilot); measured BW: GPU 260.1 GB/s, CPU 39.0 GB/s
+  form/set             calib MAPE %      AIC  LOMO MAPE %  LOMO max %
+  shared/fixed                 5.01   -45.08         6.84       17.90
+  shared/free                  4.58   -45.83         6.95       14.12
+  per_device/fixed             5.16   -43.20         8.08       17.83
+  per_device/free              4.06   -46.18         7.66       13.93
+  per_layer/fixed              4.08   -44.82         5.57       17.65
+  per_layer/free               3.45   -47.02         5.05       10.88
+[fixed PRIMARY] overhead per_device: BW_gpu 260.1 GB/s, BW_cpu 39.0 GB/s, c_cpu_s 1.6105 ms, c_gpu_s 1.3528 ms
+[free] overhead per_device: BW_gpu 247.2 GB/s, BW_cpu 35.1 GB/s, c_cpu_s -0.0094 ms, c_gpu_s 1.2177 ms
+##### pilot_calibration_subset per_layer
+9 calibration points (pilot); measured BW: GPU 260.1 GB/s, CPU 39.0 GB/s
+  form/set             calib MAPE %      AIC  LOMO MAPE %  LOMO max %
+  shared/fixed                 5.01   -45.08         6.84       17.90
+  shared/free                  4.58   -45.83         6.95       14.12
+  per_device/fixed             5.16   -43.20         8.08       17.83
+  per_device/free              4.06   -46.18         7.66       13.93
+  per_layer/fixed              4.08   -44.82         5.57       17.65
+  per_layer/free               3.45   -47.02         5.05       10.88
+[fixed PRIMARY] overhead per_layer: BW_gpu 260.1 GB/s, BW_cpu 39.0 GB/s, c_cpu_unit_s 0.0651 ms, c_gpu_unit_s 0.0508 ms
+[free] overhead per_layer: BW_gpu 258.9 GB/s, BW_cpu 35.1 GB/s, c_cpu_unit_s -0.0006 ms, c_gpu_unit_s 0.0503 ms
+##### pilot_calibration_subset_sens shared
+8 calibration points (pilot); measured BW: GPU 260.1 GB/s, CPU 39.0 GB/s
+  form/set             calib MAPE %      AIC  LOMO MAPE %  LOMO max %
+  shared/fixed                 3.40   -47.67         5.35       15.21
+  shared/free                  2.94   -47.96         6.15       12.52
+  per_device/fixed             3.44   -45.75         6.10       14.08
+  per_device/free              2.74   -47.14         5.97       13.58
+  per_layer/fixed              2.23   -50.54         3.44        9.07
+  per_layer/free               1.98   -49.94         3.59        8.22
+[fixed PRIMARY] overhead shared: BW_gpu 260.1 GB/s, BW_cpu 39.0 GB/s, c_s 1.3591 ms
+[free] overhead shared: BW_gpu 245.9 GB/s, BW_cpu 37.6 GB/s, c_s 1.1918 ms
+##### pilot_calibration_subset_sens per_device
+8 calibration points (pilot); measured BW: GPU 260.1 GB/s, CPU 39.0 GB/s
+  form/set             calib MAPE %      AIC  LOMO MAPE %  LOMO max %
+  shared/fixed                 3.40   -47.67         5.35       15.21
+  shared/free                  2.94   -47.96         6.15       12.52
+  per_device/fixed             3.44   -45.75         6.10       14.08
+  per_device/free              2.74   -47.14         5.97       13.58
+  per_layer/fixed              2.23   -50.54         3.44        9.07
+  per_layer/free               1.98   -49.94         3.59        8.22
+[fixed PRIMARY] overhead per_device: BW_gpu 260.1 GB/s, BW_cpu 39.0 GB/s, c_cpu_s 1.4776 ms, c_gpu_s 1.3528 ms
+[free] overhead per_device: BW_gpu 247.2 GB/s, BW_cpu 36.8 GB/s, c_cpu_s 0.6373 ms, c_gpu_s 1.2177 ms
+##### pilot_calibration_subset_sens per_layer
+8 calibration points (pilot); measured BW: GPU 260.1 GB/s, CPU 39.0 GB/s
+  form/set             calib MAPE %      AIC  LOMO MAPE %  LOMO max %
+  shared/fixed                 3.40   -47.67         5.35       15.21
+  shared/free                  2.94   -47.96         6.15       12.52
+  per_device/fixed             3.44   -45.75         6.10       14.08
+  per_device/free              2.74   -47.14         5.97       13.58
+  per_layer/fixed              2.23   -50.54         3.44        9.07
+  per_layer/free               1.98   -49.94         3.59        8.22
+[fixed PRIMARY] overhead per_layer: BW_gpu 260.1 GB/s, BW_cpu 39.0 GB/s, c_cpu_unit_s 0.0596 ms, c_gpu_unit_s 0.0508 ms
+[free] overhead per_layer: BW_gpu 258.9 GB/s, BW_cpu 37.1 GB/s, c_cpu_unit_s 0.0302 ms, c_gpu_unit_s 0.0503 ms

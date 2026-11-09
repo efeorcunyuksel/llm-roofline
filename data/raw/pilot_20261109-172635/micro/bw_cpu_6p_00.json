@@ -1,0 +1,320 @@
+{
+  "kind": "bw_cpu",
+  "timestamp": "2026-11-09T17:28:07+01:00",
+  "cpus": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "cpus_source": "command line",
+  "affinity_applied": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "threads": 6,
+  "numba_version": "0.68.0",
+  "numba_threading_layer": "omp",
+  "array_bytes": 1073741824,
+  "reps": 10,
+  "units": "GB/s (1e9 bytes per second), STREAM byte convention",
+  "spec_gbs": 51.2,
+  "read_gbs": 41.53360396178238,
+  "read_iqr_gbs": 2.4662022073374104,
+  "kernels": {
+    "read": {
+      "bytes_per_rep": 1073741824,
+      "summary_gbs": {
+        "n": 10,
+        "median": 41.53360396178238,
+        "q1": 40.69045099685337,
+        "q3": 43.15665320419078,
+        "iqr": 2.4662022073374104,
+        "mean": 41.649490114522415,
+        "std": 1.766972694379876,
+        "min": 38.10608473337053,
+        "max": 43.68231275541833
+      },
+      "samples_gbs": [
+        43.14520687900227,
+        40.54931567010258,
+        43.459012580265416,
+        43.16046864592029,
+        41.64517947054652,
+        43.68231275541833,
+        40.21143498047418,
+        41.42202845301824,
+        41.11385697710573,
+        38.10608473337053
+      ]
+    },
+    "copy": {
+      "bytes_per_rep": 2147483648,
+      "summary_gbs": {
+        "n": 10,
+        "median": 40.646846308127614,
+        "q1": 40.14574633899046,
+        "q3": 41.01762279601938,
+        "iqr": 0.8718764570289181,
+        "mean": 40.50412165693542,
+        "std": 0.76226548906554,
+        "min": 39.148366570071246,
+        "max": 41.40190420588102
+      },
+      "samples_gbs": [
+        41.10874132007772,
+        40.57942850117994,
+        41.33870369180934,
+        40.61880353164897,
+        40.67488908460626,
+        40.00118561826064,
+        39.424926821974694,
+        40.74426722384436,
+        41.40190420588102,
+        39.148366570071246
+      ]
+    },
+    "scale": {
+      "bytes_per_rep": 2147483648,
+      "summary_gbs": {
+        "n": 10,
+        "median": 38.284206503555424,
+        "q1": 37.391192304326495,
+        "q3": 38.80505815610795,
+        "iqr": 1.413865851781452,
+        "mean": 37.9738394684961,
+        "std": 1.456770435739736,
+        "min": 35.482401576641436,
+        "max": 40.139055947094896
+      },
+      "samples_gbs": [
+        38.496477465446645,
+        37.30200078520628,
+        37.65876686168713,
+        35.8589284423815,
+        38.90791838632838,
+        38.37985974803416,
+        40.139055947094896,
+        39.32443221306387,
+        35.482401576641436,
+        38.188553259076684
+      ]
+    },
+    "triad": {
+      "bytes_per_rep": 3221225472,
+      "summary_gbs": {
+        "n": 10,
+        "median": 38.719770943523784,
+        "q1": 37.77734199959969,
+        "q3": 40.3993247499655,
+        "iqr": 2.6219827503658095,
+        "mean": 38.435686053508384,
+        "std": 2.2548328372149467,
+        "min": 33.92877953885988,
+        "max": 40.51361619160292
+      },
+      "samples_gbs": [
+        40.47482618638521,
+        40.172820440706396,
+        40.51361619160292,
+        38.819439864158525,
+        40.47645374038922,
+        38.62010202288904,
+        38.29226173441312,
+        33.92877953885988,
+        35.4528587276843,
+        37.60570208799522
+      ]
+    }
+  },
+  "fingerprint": {
+    "timestamp": "2026-11-09T17:28:07+01:00",
+    "hostname": "DULBIRAKAN",
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "logical_cpus": 20,
+    "repo_commit": "22c5ecb",
+    "ram_bytes": 34087755776,
+    "on_ac_power": true,
+    "battery_percent": 100,
+    "cpu_topology": [
+      {
+        "core": 0,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          0,
+          1
+        ],
+        "type": "P"
+      },
+      {
+        "core": 1,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          2,
+          3
+        ],
+        "type": "P"
+      },
+      {
+        "core": 2,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          4,
+          5
+        ],
+        "type": "P"
+      },
+      {
+        "core": 3,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          6,
+          7
+        ],
+        "type": "P"
+      },
+      {
+        "core": 4,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          8,
+          9
+        ],
+        "type": "P"
+      },
+      {
+        "core": 5,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          10,
+          11
+        ],
+        "type": "P"
+      },
+      {
+        "core": 6,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          12
+        ],
+        "type": "E"
+      },
+      {
+        "core": 7,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          13
+        ],
+        "type": "E"
+      },
+      {
+        "core": 8,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          14
+        ],
+        "type": "E"
+      },
+      {
+        "core": 9,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          15
+        ],
+        "type": "E"
+      },
+      {
+        "core": 10,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          16
+        ],
+        "type": "E"
+      },
+      {
+        "core": 11,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          17
+        ],
+        "type": "E"
+      },
+      {
+        "core": 12,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          18
+        ],
+        "type": "E"
+      },
+      {
+        "core": 13,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          19
+        ],
+        "type": "E"
+      }
+    ],
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "driver_version": "617.14",
+      "memory.total": 8188,
+      "memory.used": 454,
+      "clocks.gr": 210,
+      "clocks.sm": 210,
+      "clocks.mem": 405,
+      "clocks.max.sm": 3105,
+      "clocks.max.mem": 8001,
+      "power.draw": 1.8,
+      "power.limit": "[N/A]",
+      "temperature.gpu": 48,
+      "pstate": "P8",
+      "pcie.link.gen.current": 1,
+      "pcie.link.width.current": 8
+    },
+    "torch": "2.5.1+cu121",
+    "torch_cuda": "12.1",
+    "llama_cpp": {
+      "cpu": {
+        "exe": "C:\\Users\\ankal\\tools\\llama.cpp\\cpu\\llama-bench.exe",
+        "available": true,
+        "version": "0.9.0-dev",
+        "build_number": 12224,
+        "build_commit": "806b3c2be",
+        "compiler": "Clang 20.1.8 for Windows x86_64"
+      },
+      "cuda": {
+        "exe": "C:\\Users\\ankal\\tools\\llama.cpp\\cuda\\llama-bench.exe",
+        "available": true,
+        "version": "0.9.0-dev",
+        "build_number": 12224,
+        "build_commit": "806b3c2be",
+        "compiler": "Clang 20.1.8 for Windows x86_64"
+      }
+    }
+  },
+  "read_frac_of_spec": 0.8112032023785621
+}

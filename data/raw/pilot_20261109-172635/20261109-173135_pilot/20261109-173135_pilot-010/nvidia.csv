@@ -1,0 +1,4 @@
+timestamp,memory.used,memory.total,clocks.gr,clocks.mem,power.draw,temperature.gpu,utilization.gpu,utilization.memory,pstate,clocks_event_reasons.active
+2026/11/09 17:46:22.479, 445, 8188, 2370, 8501, 15.71, 45, 0, 0, P0, 0x0000000000000001
+2026/11/09 17:46:23.489, 1000, 8188, 2640, 8501, 30.54, 50, 90, 66, P0, 0x0000000000000400
+2026/11/09 17:46:24.499, 1000, 8188, 2640, 8501, 65.45, 51, 93, 68, P0, 0x0000000000000400

@@ -1,0 +1,400 @@
+== 20261109-173135_pilot-000 qwen2.5-1.5b-instruct-q4_k_m cuda ngl0 load_log.txt
+  validate load_log.txt: offloaded 0/29 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed     934.69 MiB  reported     934.69 MiB  +0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       7.00 MiB  reported       7.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-000 qwen2.5-1.5b-instruct-q4_k_m cuda ngl0 bench_stderr.log
+  validate bench_stderr.log: offloaded 0/29 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed     934.69 MiB  reported     934.69 MiB  +0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       7.00 MiB  reported       7.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-001 qwen2.5-7b-instruct-q8_0 cuda ngl28 load_log.txt
+  validate load_log.txt: offloaded 28/29 (ngl-equivalent 28), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=152.00 MiB
+    PASS  model buffers on GPU     computed    6929.26 MiB  reported    6929.26 MiB  -0.000%
+    PASS  model buffers on host    computed     788.42 MiB  reported     788.42 MiB  -0.000%
+    PASS  KV cache on GPU          computed      13.50 MiB  reported      13.50 MiB  +0.000%
+    PASS  KV cache on host         computed       0.50 MiB  reported       0.50 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-001 qwen2.5-7b-instruct-q8_0 cuda ngl28 bench_stderr.log
+  validate bench_stderr.log: offloaded 28/29 (ngl-equivalent 28), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=76.00 MiB
+    PASS  model buffers on GPU     computed    6929.26 MiB  reported    6929.26 MiB  -0.000%
+    PASS  model buffers on host    computed     788.42 MiB  reported     788.42 MiB  -0.000%
+    PASS  KV cache on GPU          computed      13.50 MiB  reported      13.50 MiB  +0.000%
+    PASS  KV cache on host         computed       0.50 MiB  reported       0.50 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-002 qwen2.5-7b-instruct-q8_0 cuda ngl27 load_log.txt
+  validate load_log.txt: offloaded 27/29 (ngl-equivalent 27), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=152.00 MiB
+    PASS  model buffers on GPU     computed    6693.07 MiB  reported    6693.07 MiB  +0.000%
+    PASS  model buffers on host    computed    1024.61 MiB  reported    1024.61 MiB  -0.000%
+    PASS  KV cache on GPU          computed      13.00 MiB  reported      13.00 MiB  +0.000%
+    PASS  KV cache on host         computed       1.00 MiB  reported       1.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-002 qwen2.5-7b-instruct-q8_0 cuda ngl27 bench_stderr.log
+  validate bench_stderr.log: offloaded 27/29 (ngl-equivalent 27), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=76.00 MiB
+    PASS  model buffers on GPU     computed    6693.07 MiB  reported    6693.07 MiB  +0.000%
+    PASS  model buffers on host    computed    1024.61 MiB  reported    1024.61 MiB  -0.000%
+    PASS  KV cache on GPU          computed      13.00 MiB  reported      13.00 MiB  +0.000%
+    PASS  KV cache on host         computed       1.00 MiB  reported       1.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-003 qwen2.5-14b-instruct-q4_k_m cuda ngl0 load_log.txt
+  validate load_log.txt: offloaded 0/49 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    8566.04 MiB  reported    8566.04 MiB  -0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed      48.00 MiB  reported      48.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-003 qwen2.5-14b-instruct-q4_k_m cuda ngl0 bench_stderr.log
+  validate bench_stderr.log: offloaded 0/49 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    8566.04 MiB  reported    8566.04 MiB  -0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed      48.00 MiB  reported      48.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-004 qwen2.5-14b-instruct-q4_k_m cuda ngl99 load_log.txt
+  validate load_log.txt: offloaded 49/49 (ngl-equivalent 49), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=170.76 MiB
+    PASS  model buffers on GPU     computed    8148.38 MiB  reported    8148.38 MiB  +0.000%
+    PASS  model buffers on host    computed     417.66 MiB  reported     417.66 MiB  -0.001%
+    PASS  KV cache on GPU          computed      48.00 MiB  reported      48.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-004 qwen2.5-14b-instruct-q4_k_m cuda ngl99 bench_stderr.log
+  validate bench_stderr.log: offloaded 49/49 (ngl-equivalent 49), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=85.38 MiB
+    PASS  model buffers on GPU     computed    8148.38 MiB  reported    8148.38 MiB  +0.000%
+    PASS  model buffers on host    computed     417.66 MiB  reported     417.66 MiB  -0.001%
+    PASS  KV cache on GPU          computed      48.00 MiB  reported      48.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-005 qwen2.5-3b-instruct-q4_k_m cuda ngl99 load_log.txt
+  validate load_log.txt: offloaded 37/37 (ngl-equivalent 37), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=157.13 MiB
+    PASS  model buffers on GPU     computed    1834.82 MiB  reported    1834.83 MiB  -0.001%
+    PASS  model buffers on host    computed     243.43 MiB  reported     243.43 MiB  -0.001%
+    PASS  KV cache on GPU          computed       9.00 MiB  reported       9.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-005 qwen2.5-3b-instruct-q4_k_m cuda ngl99 bench_stderr.log
+  validate bench_stderr.log: offloaded 37/37 (ngl-equivalent 37), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=78.57 MiB
+    PASS  model buffers on GPU     computed    1834.82 MiB  reported    1834.83 MiB  -0.001%
+    PASS  model buffers on host    computed     243.43 MiB  reported     243.43 MiB  -0.001%
+    PASS  KV cache on GPU          computed       9.00 MiB  reported       9.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-006 qwen2.5-7b-instruct-q4_k_m cuda ngl0 load_log.txt
+  validate load_log.txt: offloaded 0/29 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    4460.45 MiB  reported    4460.45 MiB  -0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-006 qwen2.5-7b-instruct-q4_k_m cuda ngl0 bench_stderr.log
+  validate bench_stderr.log: offloaded 0/29 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    4460.45 MiB  reported    4460.45 MiB  -0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-007 qwen2.5-7b-instruct-q8_0 cuda ngl25 load_log.txt
+  validate load_log.txt: offloaded 25/29 (ngl-equivalent 25), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=152.00 MiB
+    PASS  model buffers on GPU     computed    6220.70 MiB  reported    6220.70 MiB  +0.000%
+    PASS  model buffers on host    computed    1496.98 MiB  reported    1496.98 MiB  -0.000%
+    PASS  KV cache on GPU          computed      12.00 MiB  reported      12.00 MiB  +0.000%
+    PASS  KV cache on host         computed       2.00 MiB  reported       2.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-007 qwen2.5-7b-instruct-q8_0 cuda ngl25 bench_stderr.log
+  validate bench_stderr.log: offloaded 25/29 (ngl-equivalent 25), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=76.00 MiB
+    PASS  model buffers on GPU     computed    6220.70 MiB  reported    6220.70 MiB  +0.000%
+    PASS  model buffers on host    computed    1496.98 MiB  reported    1496.98 MiB  -0.000%
+    PASS  KV cache on GPU          computed      12.00 MiB  reported      12.00 MiB  +0.000%
+    PASS  KV cache on host         computed       2.00 MiB  reported       2.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-008 qwen2.5-7b-instruct-q8_0 cuda ngl7 load_log.txt
+  validate load_log.txt: offloaded 7/29 (ngl-equivalent 7), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=152.00 MiB
+    PASS  model buffers on GPU     computed    1969.36 MiB  reported    1969.36 MiB  +0.000%
+    PASS  model buffers on host    computed    5748.32 MiB  reported    5748.32 MiB  -0.000%
+    PASS  KV cache on GPU          computed       3.00 MiB  reported       3.00 MiB  +0.000%
+    PASS  KV cache on host         computed      11.00 MiB  reported      11.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-008 qwen2.5-7b-instruct-q8_0 cuda ngl7 bench_stderr.log
+  validate bench_stderr.log: offloaded 7/29 (ngl-equivalent 7), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=76.00 MiB
+    PASS  model buffers on GPU     computed    1969.36 MiB  reported    1969.36 MiB  +0.000%
+    PASS  model buffers on host    computed    5748.32 MiB  reported    5748.32 MiB  -0.000%
+    PASS  KV cache on GPU          computed       3.00 MiB  reported       3.00 MiB  +0.000%
+    PASS  KV cache on host         computed      11.00 MiB  reported      11.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-009 qwen2.5-0.5b-instruct-q4_k_m cuda ngl0 load_log.txt
+  validate load_log.txt: offloaded 0/25 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed     373.71 MiB  reported     373.71 MiB  -0.001%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       3.00 MiB  reported       3.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-009 qwen2.5-0.5b-instruct-q4_k_m cuda ngl0 bench_stderr.log
+  validate bench_stderr.log: offloaded 0/25 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed     373.71 MiB  reported     373.71 MiB  -0.001%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       3.00 MiB  reported       3.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-010 qwen2.5-0.5b-instruct-q4_k_m cuda ngl99 load_log.txt
+  validate load_log.txt: offloaded 25/25 (ngl-equivalent 25), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=152.38 MiB
+    PASS  model buffers on GPU     computed     373.71 MiB  reported     373.73 MiB  -0.006%
+    PASS  model buffers on host    computed     137.94 MiB  reported     137.94 MiB  +0.002%
+    PASS  KV cache on GPU          computed       3.00 MiB  reported       3.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-010 qwen2.5-0.5b-instruct-q4_k_m cuda ngl99 bench_stderr.log
+  validate bench_stderr.log: offloaded 25/25 (ngl-equivalent 25), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=76.19 MiB
+    PASS  model buffers on GPU     computed     373.71 MiB  reported     373.73 MiB  -0.006%
+    PASS  model buffers on host    computed     137.94 MiB  reported     137.94 MiB  +0.002%
+    PASS  KV cache on GPU          computed       3.00 MiB  reported       3.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-011 qwen2.5-7b-instruct-q8_0 cuda ngl21 load_log.txt
+  validate load_log.txt: offloaded 21/29 (ngl-equivalent 21), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=152.00 MiB
+    PASS  model buffers on GPU     computed    5275.96 MiB  reported    5275.96 MiB  -0.000%
+    PASS  model buffers on host    computed    2441.72 MiB  reported    2441.72 MiB  -0.000%
+    PASS  KV cache on GPU          computed      10.00 MiB  reported      10.00 MiB  +0.000%
+    PASS  KV cache on host         computed       4.00 MiB  reported       4.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-011 qwen2.5-7b-instruct-q8_0 cuda ngl21 bench_stderr.log
+  validate bench_stderr.log: offloaded 21/29 (ngl-equivalent 21), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=76.00 MiB
+    PASS  model buffers on GPU     computed    5275.96 MiB  reported    5275.96 MiB  -0.000%
+    PASS  model buffers on host    computed    2441.72 MiB  reported    2441.72 MiB  -0.000%
+    PASS  KV cache on GPU          computed      10.00 MiB  reported      10.00 MiB  +0.000%
+    PASS  KV cache on host         computed       4.00 MiB  reported       4.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-012 qwen2.5-7b-instruct-q8_0 cuda ngl29 load_log.txt
+  validate load_log.txt: offloaded 29/29 (ngl-equivalent 29), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=163.76 MiB
+    PASS  model buffers on GPU     computed    7165.44 MiB  reported    7165.44 MiB  +0.000%
+    PASS  model buffers on host    computed     552.23 MiB  reported     552.23 MiB  +0.001%
+    PASS  KV cache on GPU          computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-012 qwen2.5-7b-instruct-q8_0 cuda ngl29 bench_stderr.log
+  validate bench_stderr.log: offloaded 29/29 (ngl-equivalent 29), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=81.88 MiB
+    PASS  model buffers on GPU     computed    7165.44 MiB  reported    7165.44 MiB  +0.000%
+    PASS  model buffers on host    computed     552.23 MiB  reported     552.23 MiB  +0.001%
+    PASS  KV cache on GPU          computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-013 qwen2.5-7b-instruct-q4_k_m cuda ngl14 load_log.txt
+  validate load_log.txt: offloaded 14/29 (ngl-equivalent 14), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=152.00 MiB
+    PASS  model buffers on GPU     computed    2172.17 MiB  reported    2172.17 MiB  -0.000%
+    PASS  model buffers on host    computed    2288.28 MiB  reported    2288.28 MiB  -0.000%
+    PASS  KV cache on GPU          computed       6.50 MiB  reported       6.50 MiB  +0.000%
+    PASS  KV cache on host         computed       7.50 MiB  reported       7.50 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-013 qwen2.5-7b-instruct-q4_k_m cuda ngl14 bench_stderr.log
+  validate bench_stderr.log: offloaded 14/29 (ngl-equivalent 14), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=76.00 MiB
+    PASS  model buffers on GPU     computed    2172.17 MiB  reported    2172.17 MiB  -0.000%
+    PASS  model buffers on host    computed    2288.28 MiB  reported    2288.28 MiB  -0.000%
+    PASS  KV cache on GPU          computed       6.50 MiB  reported       6.50 MiB  +0.000%
+    PASS  KV cache on host         computed       7.50 MiB  reported       7.50 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-014 qwen2.5-7b-instruct-q8_0 cuda ngl14 load_log.txt
+  validate load_log.txt: offloaded 14/29 (ngl-equivalent 14), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=152.00 MiB
+    PASS  model buffers on GPU     computed    3622.66 MiB  reported    3622.66 MiB  +0.000%
+    PASS  model buffers on host    computed    4095.02 MiB  reported    4095.02 MiB  -0.000%
+    PASS  KV cache on GPU          computed       6.50 MiB  reported       6.50 MiB  +0.000%
+    PASS  KV cache on host         computed       7.50 MiB  reported       7.50 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-014 qwen2.5-7b-instruct-q8_0 cuda ngl14 bench_stderr.log
+  validate bench_stderr.log: offloaded 14/29 (ngl-equivalent 14), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=76.00 MiB
+    PASS  model buffers on GPU     computed    3622.66 MiB  reported    3622.66 MiB  +0.000%
+    PASS  model buffers on host    computed    4095.02 MiB  reported    4095.02 MiB  -0.000%
+    PASS  KV cache on GPU          computed       6.50 MiB  reported       6.50 MiB  +0.000%
+    PASS  KV cache on host         computed       7.50 MiB  reported       7.50 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-015 qwen2.5-3b-instruct-q4_k_m cuda ngl0 load_log.txt
+  validate load_log.txt: offloaded 0/37 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    1834.82 MiB  reported    1834.82 MiB  -0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       9.00 MiB  reported       9.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-015 qwen2.5-3b-instruct-q4_k_m cuda ngl0 bench_stderr.log
+  validate bench_stderr.log: offloaded 0/37 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    1834.82 MiB  reported    1834.82 MiB  -0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       9.00 MiB  reported       9.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-016 qwen2.5-7b-instruct-q4_k_m cuda ngl99 load_log.txt
+  validate load_log.txt: offloaded 29/29 (ngl-equivalent 29), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=163.76 MiB
+    PASS  model buffers on GPU     computed    4168.09 MiB  reported    4168.09 MiB  -0.000%
+    PASS  model buffers on host    computed     292.36 MiB  reported     292.36 MiB  -0.000%
+    PASS  KV cache on GPU          computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-016 qwen2.5-7b-instruct-q4_k_m cuda ngl99 bench_stderr.log
+  validate bench_stderr.log: offloaded 29/29 (ngl-equivalent 29), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=81.88 MiB
+    PASS  model buffers on GPU     computed    4168.09 MiB  reported    4168.09 MiB  -0.000%
+    PASS  model buffers on host    computed     292.36 MiB  reported     292.36 MiB  -0.000%
+    PASS  KV cache on GPU          computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-017 qwen2.5-7b-instruct-q8_0 cuda ngl1 load_log.txt
+  validate load_log.txt: offloaded 1/29 (ngl-equivalent 1), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=152.00 MiB
+    PASS  model buffers on GPU     computed     552.25 MiB  reported     552.25 MiB  -0.000%
+    PASS  model buffers on host    computed    7165.43 MiB  reported    7165.43 MiB  -0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-017 qwen2.5-7b-instruct-q8_0 cuda ngl1 bench_stderr.log
+  validate bench_stderr.log: offloaded 1/29 (ngl-equivalent 1), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=76.00 MiB
+    PASS  model buffers on GPU     computed     552.25 MiB  reported     552.25 MiB  -0.000%
+    PASS  model buffers on host    computed    7165.43 MiB  reported    7165.43 MiB  -0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': False}
+
+== 20261109-173135_pilot-018 qwen2.5-1.5b-instruct-q4_k_m cuda ngl99 load_log.txt
+  validate load_log.txt: offloaded 29/29 (ngl-equivalent 29), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=155.13 MiB
+    PASS  model buffers on GPU     computed     934.69 MiB  reported     934.70 MiB  -0.001%
+    PASS  model buffers on host    computed     182.57 MiB  reported     182.57 MiB  +0.000%
+    PASS  KV cache on GPU          computed       7.00 MiB  reported       7.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-018 qwen2.5-1.5b-instruct-q4_k_m cuda ngl99 bench_stderr.log
+  validate bench_stderr.log: offloaded 29/29 (ngl-equivalent 29), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=77.57 MiB
+    PASS  model buffers on GPU     computed     934.69 MiB  reported     934.70 MiB  -0.001%
+    PASS  model buffers on host    computed     182.57 MiB  reported     182.57 MiB  +0.000%
+    PASS  KV cache on GPU          computed       7.00 MiB  reported       7.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-019 qwen2.5-7b-instruct-q8_0 cuda ngl0 load_log.txt
+  validate load_log.txt: offloaded 0/29 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    7717.68 MiB  reported    7717.68 MiB  -0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-019 qwen2.5-7b-instruct-q8_0 cuda ngl0 bench_stderr.log
+  validate bench_stderr.log: offloaded 0/29 (ngl-equivalent 0), n_ctx=256, free=7106 MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    7717.68 MiB  reported    7717.68 MiB  -0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-021 qwen2.5-7b-instruct-q4_k_m cuda ngl29 load_log.txt
+  validate load_log.txt: offloaded 29/29 (ngl-equivalent 29), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=163.76 MiB
+    PASS  model buffers on GPU     computed    4168.09 MiB  reported    4168.09 MiB  -0.000%
+    PASS  model buffers on host    computed     292.36 MiB  reported     292.36 MiB  -0.000%
+    PASS  KV cache on GPU          computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-173135_pilot-021 qwen2.5-7b-instruct-q4_k_m cuda ngl29 bench_stderr.log
+  validate bench_stderr.log: offloaded 29/29 (ngl-equivalent 29), n_ctx=256, free=7106 MiB, splits=2, CUDA compute buffer=81.88 MiB
+    PASS  model buffers on GPU     computed    4168.09 MiB  reported    4168.09 MiB  -0.000%
+    PASS  model buffers on host    computed     292.36 MiB  reported     292.36 MiB  -0.000%
+    PASS  KV cache on GPU          computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  KV cache on host         computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-180321_pilot-000 qwen2.5-1.5b-instruct-q4_k_m cpu ngl0 load_log.txt
+  validate load_log.txt: offloaded 0/29 (ngl-equivalent 0), n_ctx=256, free=None MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed     934.69 MiB  reported     934.85 MiB  -0.017%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       7.00 MiB  reported       7.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-180321_pilot-000 qwen2.5-1.5b-instruct-q4_k_m cpu ngl0 bench_stderr.log
+  validate bench_stderr.log: offloaded 0/29 (ngl-equivalent 0), n_ctx=256, free=None MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed     934.69 MiB  reported     934.85 MiB  -0.017%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       7.00 MiB  reported       7.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-180321_pilot-001 qwen2.5-7b-instruct-q4_k_m cpu ngl0 load_log.txt
+  validate load_log.txt: offloaded 0/29 (ngl-equivalent 0), n_ctx=256, free=None MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    4460.45 MiB  reported    4460.43 MiB  +0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-180321_pilot-001 qwen2.5-7b-instruct-q4_k_m cpu ngl0 bench_stderr.log
+  validate bench_stderr.log: offloaded 0/29 (ngl-equivalent 0), n_ctx=256, free=None MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    4460.45 MiB  reported    4460.43 MiB  +0.000%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed      14.00 MiB  reported      14.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-180321_pilot-002 qwen2.5-0.5b-instruct-q4_k_m cpu ngl0 load_log.txt
+  validate load_log.txt: offloaded 0/25 (ngl-equivalent 0), n_ctx=256, free=None MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed     373.71 MiB  reported     373.71 MiB  -0.001%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       3.00 MiB  reported       3.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-180321_pilot-002 qwen2.5-0.5b-instruct-q4_k_m cpu ngl0 bench_stderr.log
+  validate bench_stderr.log: offloaded 0/25 (ngl-equivalent 0), n_ctx=256, free=None MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed     373.71 MiB  reported     373.71 MiB  -0.001%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       3.00 MiB  reported       3.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-180321_pilot-003 qwen2.5-3b-instruct-q4_k_m cpu ngl0 load_log.txt
+  validate load_log.txt: offloaded 0/37 (ngl-equivalent 0), n_ctx=256, free=None MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    1834.82 MiB  reported    1834.97 MiB  -0.008%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       9.00 MiB  reported       9.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
+== 20261109-180321_pilot-003 qwen2.5-3b-instruct-q4_k_m cpu ngl0 bench_stderr.log
+  validate bench_stderr.log: offloaded 0/37 (ngl-equivalent 0), n_ctx=256, free=None MiB, splits=1, CUDA compute buffer=0.00 MiB
+    PASS  model buffers on GPU     computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  model buffers on host    computed    1834.82 MiB  reported    1834.97 MiB  -0.008%
+    PASS  KV cache on GPU          computed       0.00 MiB  reported       0.00 MiB  +0.000%
+    PASS  KV cache on host         computed       9.00 MiB  reported       9.00 MiB  +0.000%
+    PASS  per-layer devices match offload order 'llamacpp'  {'llamacpp': True, 'legacy': True}
+
