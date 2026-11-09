@@ -48,6 +48,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
 MIB = common.MIB
+# VRAM a llama.cpp process uses outside its reported buffers (CUDA context, cuBLAS
+# workspaces): nvidia-smi increase minus (model + KV + compute buffers) was 96.6-104.6 MiB,
+# mean ~101 MiB, over 13 fully resident pilot runs. Used ONLY by the sysmem-fallback
+# detector in run_bench.py, not in the fits/exceeds label (the pilot showed the usable
+# capacity is ~100 MiB above "free at load + compute").
+PROCESS_OVERHEAD_MIB = 101.0
 LAYER_RE = re.compile(r"^blk\.(\d+)\.")
 OUTPUT_NAMES = ("output.weight", "output.bias")
 OUTPUT_NORM_PREFIX = "output_norm."
@@ -57,8 +63,9 @@ DEFAULTS = dict(
     n_ctx=128,              # llama-bench -p 0 -n 128 allocates n_prompt + n_gen = 128 cells ...
     ctx_pad=256,            # ... padded to a multiple of 256 (log: "n_ctx = 256")
     kv_type_bytes=2.0,      # f16 K and V (llama-bench -ctk/-ctv default)
-    compute_mib=300.0,      # rough allowance for the CUDA compute buffer; TO BE CALIBRATED
-                            # from "CUDA0 compute buffer size" lines of the pilot logs
+    compute_mib=96.0,       # CUDA compute-buffer allowance, pilot-calibrated: the largest
+                            # llama-bench "CUDA0 compute buffer size" was 85.4 MiB (14B, full
+                            # offload); 96 MiB reproduces all five pilot boundary outcomes
     vram_budget_mib=7100.0, # usable VRAM: llama.cpp reports ~7106 MiB free of 8187 MiB
     borderline_mib=256.0,   # |budget - estimate| below this is labelled "borderline"
     offload_order="llamacpp",
@@ -439,7 +446,8 @@ def analyse(path: Path, **kw) -> dict:
         "assumptions": {**DEFAULTS, **kw,
                         "kv_cells": padded_ctx(kw.get("n_ctx", DEFAULTS["n_ctx"]),
                                                kw.get("ctx_pad", DEFAULTS["ctx_pad"])),
-                        "compute_mib_status": "rough constant, to be calibrated from pilot logs"},
+                        "compute_mib_status": "pilot-calibrated 2026-11-09 (largest llama-bench "
+                                              "CUDA0 compute buffer 85.4 MiB, rounded up)"},
         "table": table,
     }
 
@@ -484,7 +492,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="llama.cpp pads n_ctx to this multiple (default %(default)s)")
     ap.add_argument("--kv-type-bytes", type=float, default=DEFAULTS["kv_type_bytes"])
     ap.add_argument("--compute-mib", type=float, default=DEFAULTS["compute_mib"],
-                    help="CUDA compute-buffer allowance in MiB (rough; default %(default)s)")
+                    help="CUDA compute-buffer allowance in MiB (pilot-calibrated; default %(default)s)")
     ap.add_argument("--vram-budget-mib", type=float, default=DEFAULTS["vram_budget_mib"],
                     help="usable VRAM for the fits label (default %(default)s)")
     ap.add_argument("--borderline-mib", type=float, default=DEFAULTS["borderline_mib"])

@@ -1,6 +1,7 @@
 """Background nvidia-smi logger (memory, clocks, power, temperature) to CSV.
 
-Used by run_bench.py around every llama-bench run; can also be run alone:
+Used by run_bench.py around every llama-bench run (200 ms sampling, nvidia-smi
+pinned to an E-core); can also be run alone:
   python scripts/monitor_nvidia.py --out data/raw/monitor.csv --duration 10
 
 nvidia-smi itself does the sampling (`-lms <interval>`), so the logger costs
@@ -19,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
-FIELDS = ["timestamp", "memory.used", "memory.total", "clocks.gr", "clocks.mem",
+FIELDS = ["timestamp", "memory.used", "memory.total", "clocks.gr", "clocks.sm", "clocks.mem",
           "power.draw", "temperature.gpu", "utilization.gpu", "utilization.memory",
           "pstate", "clocks_event_reasons.active"]
 
@@ -27,9 +28,11 @@ FIELDS = ["timestamp", "memory.used", "memory.total", "clocks.gr", "clocks.mem",
 class NvidiaMonitor:
     """Context manager: starts `nvidia-smi --query-gpu=... -lms N` writing to a CSV file."""
 
-    def __init__(self, path: Path | str, interval_ms: int = 1000, fields=FIELDS):
+    def __init__(self, path: Path | str, interval_ms: int = 200, fields=FIELDS,
+                 pin_cpu: int | None = None):
         self.path = Path(path)
         self.interval_ms = interval_ms
+        self.pin_cpu = pin_cpu
         self.fields = list(fields)
         self.proc: subprocess.Popen | None = None
         self._fh = None
@@ -46,6 +49,12 @@ class NvidiaMonitor:
                 stdout=self._fh, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
         except FileNotFoundError:
             self.proc = None
+        if self.proc is not None and self.pin_cpu is not None:
+            try:
+                import psutil
+                psutil.Process(self.proc.pid).cpu_affinity([self.pin_cpu])
+            except Exception:  # affinity is a nicety; logging still works
+                pass
         return self
 
     def stop(self) -> None:
@@ -81,9 +90,15 @@ def summarize_csv(path: Path | str) -> dict:
                 vals.append(float(v))
         return vals
 
+    import statistics
+
+    def med(v):
+        return statistics.median(v) if v else None
+
     mem, power, temp = col("memory.used"), col("power.draw"), col("temperature.gpu")
-    gr, memclk = col("clocks.gr"), col("clocks.mem")
-    total = col("memory.total")
+    gr, sm, memclk = col("clocks.gr"), col("clocks.sm"), col("clocks.mem")
+    total, util = col("memory.total"), col("utilization.gpu")
+    pstates = [(r.get("pstate") or "").strip() for r in rows if (r.get("pstate") or "").strip()]
     reasons = sorted({(r.get("clocks_event_reasons.active") or "").strip() for r in rows} - {""})
     return {
         "samples": len(rows),
@@ -91,10 +106,14 @@ def summarize_csv(path: Path | str) -> dict:
         "vram_used_peak_mib": max(mem) if mem else None,
         "vram_total_mib": total[0] if total else None,
         "power_mean_w": sum(power) / len(power) if power else None,
+        "power_median_w": med(power),
         "power_max_w": max(power) if power else None,
         "temp_max_c": max(temp) if temp else None,
+        "clock_sm_median_mhz": med(sm),
         "clock_gr_max_mhz": max(gr) if gr else None,
         "clock_mem_max_mhz": max(memclk) if memclk else None,
+        "util_gpu_median_pct": med(util),
+        "pstate_mode": statistics.mode(pstates) if pstates else None,
         "clock_event_reasons_seen": reasons,
     }
 
@@ -102,7 +121,7 @@ def summarize_csv(path: Path | str) -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--interval-ms", type=int, default=1000)
+    ap.add_argument("--interval-ms", type=int, default=200)
     ap.add_argument("--duration", type=float, default=10.0, help="seconds to log")
     a = ap.parse_args(argv)
     with NvidiaMonitor(a.out, a.interval_ms):

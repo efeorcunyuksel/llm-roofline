@@ -56,6 +56,8 @@ import common  # noqa: E402
 
 TEST_MODELS = ["qwen2.5-7b-instruct-q8_0", "qwen2.5-14b-instruct-q4_k_m",
                "qwen2.5-7b-instruct-q4_k_m"]
+CALIBRATION_MODELS = ["qwen2.5-0.5b-instruct-q4_k_m", "qwen2.5-1.5b-instruct-q4_k_m",
+                      "qwen2.5-3b-instruct-q4_k_m", "qwen2.5-7b-instruct-q4_k_m"]
 FORMS = ("shared", "per_device", "per_layer")
 OVERHEAD_PARAMS = {"shared": ["c_s"], "per_device": ["c_cpu_s", "c_gpu_s"],
                    "per_layer": ["c_cpu_unit_s", "c_gpu_unit_s"]}
@@ -194,6 +196,11 @@ def lomo(points: list[dict], form: str, pset: str, loss: str, inv_bw) -> dict:
             "per_model_mape_pct": per_model}
 
 
+def is_calibration_shaped(r: dict, models: list[str], exe: str = "cuda") -> bool:
+    """One of the calibration models, on the calibration build (fully resident is checked later)."""
+    return r.get("model_key") in models and r["plan"].get("exe") == exe
+
+
 def calibration_points(rows: list[dict], bytes_dir: Path, include_kv: bool) -> list[dict]:
     pts = []
     for r in rows:
@@ -216,6 +223,10 @@ def cmd_fit(a) -> int:
     res_paths = expand(a.results)
     rows = [r for r in common.read_jsonl(res_paths)
             if r.get("phase") == a.phase and r.get("status") == "ok"]
+    if a.calib_only:
+        # e.g. a pilot batch also holds sweep points, the 14B, and the CPU-build check
+        rows = [r for r in rows if is_calibration_shaped(r, a.calib_models.split(","))]
+    rows = [r for r in rows if not r.get("suspect_sysmem_fallback")]
     pts = calibration_points(rows, a.bytes_dir, a.include_kv)
     if len(pts) < 4:
         print(f"only {len(pts)} fully resident '{a.phase}' runs found", file=sys.stderr)
@@ -459,6 +470,11 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--bw-cpu", nargs="*", default=[str(common.DATA_RAW / "bw_cpu_6cpu_*.json")])
     f.add_argument("--split", nargs="*", default=[str(common.DATA_RAW / "split_overhead_*.json")])
     f.add_argument("--test-models", default=",".join(TEST_MODELS))
+    f.add_argument("--calib-only", action=argparse.BooleanOptionalAction, default=True,
+                   help="use only calibration-shaped runs: --calib-models on the CUDA build at "
+                        "ngl 0 or full offload (default on; --no-calib-only takes every "
+                        "fully resident run of the phase)")
+    f.add_argument("--calib-models", default=",".join(CALIBRATION_MODELS))
     f.add_argument("--overhead", choices=FORMS, default="per_layer",
                    help="overhead form (provisional default; fixed after the pilot)")
     f.add_argument("--loss", choices=["relative", "absolute"], default="relative")
@@ -477,8 +493,8 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--near-limit-mib", type=float, default=256.0,
                    help="H3 break point (b): |free VRAM - estimate| below this (TBD after pilot)")
     e.add_argument("--borderline-mib", type=float, default=256.0)
-    e.add_argument("--cv-max", type=float, default=0.05,
-                   help="CV over repetitions above this flags a run unstable (TBD after pilot)")
+    e.add_argument("--cv-max", type=float, default=0.03,
+                   help="CV over repetitions above this flags a run unstable (pre-registered 3 %%)")
     e.add_argument("--out", type=Path, default=common.DATA_PROCESSED)
     e.set_defaults(fn=cmd_evaluate)
 

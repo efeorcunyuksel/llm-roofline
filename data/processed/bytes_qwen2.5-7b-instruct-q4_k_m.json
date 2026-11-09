@@ -1,7 +1,7 @@
 {
   "model": "qwen2.5-7b-instruct-q4_k_m",
-  "created": "2026-11-09T16:23:09+01:00",
-  "repo_commit": "49c2e44",
+  "created": "2026-11-09T18:33:28+01:00",
+  "repo_commit": "425a16a-dirty",
   "file": "C:/Users/ankal/models/gguf/Qwen2.5-7B-Instruct-Q4_K_M.gguf",
   "file_bytes": 4683074240,
   "tensor_bytes": 4677120000,
@@ -74,13 +74,13 @@
     "n_ctx": 128,
     "ctx_pad": 256,
     "kv_type_bytes": 2.0,
-    "compute_mib": 300.0,
+    "compute_mib": 96.0,
     "vram_budget_mib": 7100.0,
     "borderline_mib": 256.0,
     "offload_order": "llamacpp",
     "embd_row": "row",
     "kv_cells": 256,
-    "compute_mib_status": "rough constant, to be calibrated from pilot logs"
+    "compute_mib_status": "pilot-calibrated 2026-11-09 (largest llama-bench CUDA0 compute buffer 85.4 MiB, rounded up)"
   },
   "table": [
     {
@@ -99,9 +99,9 @@
       "kv_cpu": 14680064,
       "kv_read_gpu": 0,
       "kv_read_cpu": 14680064,
-      "vram_est": 314572800,
-      "vram_est_mib": 300.0,
-      "vram_margin_mib": 6800.0,
+      "vram_est": 100663296,
+      "vram_est_mib": 96.0,
+      "vram_margin_mib": 7004.0,
       "vram_label": "fits"
     },
     {
@@ -120,9 +120,9 @@
       "kv_cpu": 14680064,
       "kv_read_gpu": 0,
       "kv_read_cpu": 14680064,
-      "vram_est": 761655296,
-      "vram_est_mib": 726.37109375,
-      "vram_margin_mib": 6373.62890625,
+      "vram_est": 547745792,
+      "vram_est_mib": 522.37109375,
+      "vram_margin_mib": 6577.62890625,
       "vram_label": "fits"
     },
     {
@@ -141,9 +141,9 @@
       "kv_cpu": 14155776,
       "kv_read_gpu": 524288,
       "kv_read_cpu": 14155776,
-      "vram_est": 911292416,
-      "vram_est_mib": 869.076171875,
-      "vram_margin_mib": 6230.923828125,
+      "vram_est": 697382912,
+      "vram_est_mib": 665.076171875,
+      "vram_margin_mib": 6434.923828125,
       "vram_label": "fits"
     },
     {
@@ -162,9 +162,9 @@
       "kv_cpu": 13631488,
       "kv_read_gpu": 1048576,
       "kv_read_cpu": 13631488,
-      "vram_est": 1060929536,
-      "vram_est_mib": 1011.78125,
-      "vram_margin_mib": 6088.21875,
+      "vram_est": 847020032,
+      "vram_est_mib": 807.78125,
+      "vram_margin_mib": 6292.21875,
       "vram_label": "fits"
     },
     {
@@ -183,9 +183,9 @@
       "kv_cpu": 13107200,
       "kv_read_gpu": 1572864,
       "kv_read_cpu": 13107200,
-      "vram_est": 1210566656,
-      "vram_est_mib": 1154.486328125,
-      "vram_margin_mib": 5945.513671875,
+      "vram_est": 996657152,
+      "vram_est_mib": 950.486328125,
+      "vram_margin_mib": 6149.513671875,
       "vram_label": "fits"
     },
     {
@@ -204,9 +204,9 @@
       "kv_cpu": 12582912,
       "kv_read_gpu": 2097152,
       "kv_read_cpu": 12582912,
-      "vram_est": 1360203776,
-      "vram_est_mib": 1297.19140625,
-      "vram_margin_mib": 5802.80859375,
+      "vram_est": 1146294272,
+      "vram_est_mib": 1093.19140625,
+      "vram_margin_mib": 6006.80859375,
       "vram_label": "fits"
     },
     {
@@ -225,9 +225,9 @@
       "kv_cpu": 12058624,
       "kv_read_gpu": 2621440,
       "kv_read_cpu": 12058624,
-      "vram_est": 1509840896,
-      "vram_est_mib": 1439.896484375,
-      "vram_margin_mib": 5660.103515625,
+      "vram_est": 1295931392,
+      "vram_est_mib": 1235.896484375,
+      "vram_margin_mib": 5864.103515625,
       "vram_label": "fits"
     },
     {
@@ -246,9 +246,9 @@
       "kv_cpu": 11534336,
       "kv_read_gpu": 3145728,
       "kv_read_cpu": 11534336,
-      "vram_est": 1641500672,
-      "vram_est_mib": 1565.45703125,
-      "vram_margin_mib": 5534.54296875,
+      "vram_est": 1427591168,
+      "vram_est_mib": 1361.45703125,
+      "vram_margin_mib": 5738.54296875,
       "vram_label": "fits"
     },
     {
@@ -267,9 +267,9 @@
       "kv_cpu": 11010048,
       "kv_read_gpu": 3670016,
       "kv_read_cpu": 11010048,
-      "vram_est": 1773160448,
-      "vram_est_mib": 1691.017578125,
-      "vram_margin_mib": 5408.982421875,
+      "vram_est": 1559250944,
+      "vram_est_mib": 1487.017578125,
+      "vram_margin_mib": 5612.982421875,
       "vram_label": "fits"
     },
     {
@@ -288,9 +288,9 @@
       "kv_cpu": 10485760,
       "kv_read_gpu": 4194304,
       "kv_read_cpu": 10485760,
-      "vram_est": 1922797568,
-      "vram_est_mib": 1833.72265625,
-      "vram_margin_mib": 5266.27734375,
+      "vram_est": 1708888064,
+      "vram_est_mib": 1629.72265625,
+      "vram_margin_mib": 5470.27734375,
       "vram_label": "fits"
     },
     {
@@ -309,9 +309,9 @@
       "kv_cpu": 9961472,
       "kv_read_gpu": 4718592,
       "kv_read_cpu": 9961472,
-      "vram_est": 2054457344,
-      "vram_est_mib": 1959.283203125,
-      "vram_margin_mib": 5140.716796875,
+      "vram_est": 1840547840,
+      "vram_est_mib": 1755.283203125,
+      "vram_margin_mib": 5344.716796875,
       "vram_label": "fits"
     },
     {
@@ -330,9 +330,9 @@
       "kv_cpu": 9437184,
       "kv_read_gpu": 5242880,
       "kv_read_cpu": 9437184,
-      "vram_est": 2186117120,
-      "vram_est_mib": 2084.84375,
-      "vram_margin_mib": 5015.15625,
+      "vram_est": 1972207616,
+      "vram_est_mib": 1880.84375,
+      "vram_margin_mib": 5219.15625,
       "vram_label": "fits"
     },
     {
@@ -351,9 +351,9 @@
       "kv_cpu": 8912896,
       "kv_read_gpu": 5767168,
       "kv_read_cpu": 8912896,
-      "vram_est": 2335754240,
-      "vram_est_mib": 2227.548828125,
-      "vram_margin_mib": 4872.451171875,
+      "vram_est": 2121844736,
+      "vram_est_mib": 2023.548828125,
+      "vram_margin_mib": 5076.451171875,
       "vram_label": "fits"
     },
     {
@@ -372,9 +372,9 @@
       "kv_cpu": 8388608,
       "kv_read_gpu": 6291456,
       "kv_read_cpu": 8388608,
-      "vram_est": 2467414016,
-      "vram_est_mib": 2353.109375,
-      "vram_margin_mib": 4746.890625,
+      "vram_est": 2253504512,
+      "vram_est_mib": 2149.109375,
+      "vram_margin_mib": 4950.890625,
       "vram_label": "fits"
     },
     {
@@ -393,9 +393,9 @@
       "kv_cpu": 7864320,
       "kv_read_gpu": 6815744,
       "kv_read_cpu": 7864320,
-      "vram_est": 2599073792,
-      "vram_est_mib": 2478.669921875,
-      "vram_margin_mib": 4621.330078125,
+      "vram_est": 2385164288,
+      "vram_est_mib": 2274.669921875,
+      "vram_margin_mib": 4825.330078125,
       "vram_label": "fits"
     },
     {
@@ -414,9 +414,9 @@
       "kv_cpu": 7340032,
       "kv_read_gpu": 7340032,
       "kv_read_cpu": 7340032,
-      "vram_est": 2748710912,
-      "vram_est_mib": 2621.375,
-      "vram_margin_mib": 4478.625,
+      "vram_est": 2534801408,
+      "vram_est_mib": 2417.375,
+      "vram_margin_mib": 4682.625,
       "vram_label": "fits"
     },
     {
@@ -435,9 +435,9 @@
       "kv_cpu": 6815744,
       "kv_read_gpu": 7864320,
       "kv_read_cpu": 6815744,
-      "vram_est": 2880370688,
-      "vram_est_mib": 2746.935546875,
-      "vram_margin_mib": 4353.064453125,
+      "vram_est": 2666461184,
+      "vram_est_mib": 2542.935546875,
+      "vram_margin_mib": 4557.064453125,
       "vram_label": "fits"
     },
     {
@@ -456,9 +456,9 @@
       "kv_cpu": 6291456,
       "kv_read_gpu": 8388608,
       "kv_read_cpu": 6291456,
-      "vram_est": 3029534720,
-      "vram_est_mib": 2889.189453125,
-      "vram_margin_mib": 4210.810546875,
+      "vram_est": 2815625216,
+      "vram_est_mib": 2685.189453125,
+      "vram_margin_mib": 4414.810546875,
       "vram_label": "fits"
     },
     {
@@ -477,9 +477,9 @@
       "kv_cpu": 5767168,
       "kv_read_gpu": 8912896,
       "kv_read_cpu": 5767168,
-      "vram_est": 3161667584,
-      "vram_est_mib": 3015.201171875,
-      "vram_margin_mib": 4084.798828125,
+      "vram_est": 2947758080,
+      "vram_est_mib": 2811.201171875,
+      "vram_margin_mib": 4288.798828125,
       "vram_label": "fits"
     },
     {
@@ -498,9 +498,9 @@
       "kv_cpu": 5242880,
       "kv_read_gpu": 9437184,
       "kv_read_cpu": 5242880,
-      "vram_est": 3293327360,
-      "vram_est_mib": 3140.76171875,
-      "vram_margin_mib": 3959.23828125,
+      "vram_est": 3079417856,
+      "vram_est_mib": 2936.76171875,
+      "vram_margin_mib": 4163.23828125,
       "vram_label": "fits"
     },
     {
@@ -519,9 +519,9 @@
       "kv_cpu": 4718592,
       "kv_read_gpu": 9961472,
       "kv_read_cpu": 4718592,
-      "vram_est": 3425460224,
-      "vram_est_mib": 3266.7734375,
-      "vram_margin_mib": 3833.2265625,
+      "vram_est": 3211550720,
+      "vram_est_mib": 3062.7734375,
+      "vram_margin_mib": 4037.2265625,
       "vram_label": "fits"
     },
     {
@@ -540,9 +540,9 @@
       "kv_cpu": 4194304,
       "kv_read_gpu": 10485760,
       "kv_read_cpu": 4194304,
-      "vram_est": 3557120000,
-      "vram_est_mib": 3392.333984375,
-      "vram_margin_mib": 3707.666015625,
+      "vram_est": 3343210496,
+      "vram_est_mib": 3188.333984375,
+      "vram_margin_mib": 3911.666015625,
       "vram_label": "fits"
     },
     {
@@ -561,9 +561,9 @@
       "kv_cpu": 3670016,
       "kv_read_gpu": 11010048,
       "kv_read_cpu": 3670016,
-      "vram_est": 3706284032,
-      "vram_est_mib": 3534.587890625,
-      "vram_margin_mib": 3565.412109375,
+      "vram_est": 3492374528,
+      "vram_est_mib": 3330.587890625,
+      "vram_margin_mib": 3769.412109375,
       "vram_label": "fits"
     },
     {
@@ -582,9 +582,9 @@
       "kv_cpu": 3145728,
       "kv_read_gpu": 11534336,
       "kv_read_cpu": 3145728,
-      "vram_est": 3837943808,
-      "vram_est_mib": 3660.1484375,
-      "vram_margin_mib": 3439.8515625,
+      "vram_est": 3624034304,
+      "vram_est_mib": 3456.1484375,
+      "vram_margin_mib": 3643.8515625,
       "vram_label": "fits"
     },
     {
@@ -603,9 +603,9 @@
       "kv_cpu": 2621440,
       "kv_read_gpu": 12058624,
       "kv_read_cpu": 2621440,
-      "vram_est": 3987580928,
-      "vram_est_mib": 3802.853515625,
-      "vram_margin_mib": 3297.146484375,
+      "vram_est": 3773671424,
+      "vram_est_mib": 3598.853515625,
+      "vram_margin_mib": 3501.146484375,
       "vram_label": "fits"
     },
     {
@@ -624,9 +624,9 @@
       "kv_cpu": 2097152,
       "kv_read_gpu": 12582912,
       "kv_read_cpu": 2097152,
-      "vram_est": 4119240704,
-      "vram_est_mib": 3928.4140625,
-      "vram_margin_mib": 3171.5859375,
+      "vram_est": 3905331200,
+      "vram_est_mib": 3724.4140625,
+      "vram_margin_mib": 3375.5859375,
       "vram_label": "fits"
     },
     {
@@ -645,9 +645,9 @@
       "kv_cpu": 1572864,
       "kv_read_gpu": 13107200,
       "kv_read_cpu": 1572864,
-      "vram_est": 4250900480,
-      "vram_est_mib": 4053.974609375,
-      "vram_margin_mib": 3046.025390625,
+      "vram_est": 4036990976,
+      "vram_est_mib": 3849.974609375,
+      "vram_margin_mib": 3250.025390625,
       "vram_label": "fits"
     },
     {
@@ -666,9 +666,9 @@
       "kv_cpu": 1048576,
       "kv_read_gpu": 13631488,
       "kv_read_cpu": 1048576,
-      "vram_est": 4400537600,
-      "vram_est_mib": 4196.6796875,
-      "vram_margin_mib": 2903.3203125,
+      "vram_est": 4186628096,
+      "vram_est_mib": 3992.6796875,
+      "vram_margin_mib": 3107.3203125,
       "vram_label": "fits"
     },
     {
@@ -687,9 +687,9 @@
       "kv_cpu": 524288,
       "kv_read_gpu": 14155776,
       "kv_read_cpu": 524288,
-      "vram_est": 4550174720,
-      "vram_est_mib": 4339.384765625,
-      "vram_margin_mib": 2760.615234375,
+      "vram_est": 4336265216,
+      "vram_est_mib": 4135.384765625,
+      "vram_margin_mib": 2964.615234375,
       "vram_label": "fits"
     },
     {
@@ -708,9 +708,9 @@
       "kv_cpu": 0,
       "kv_read_gpu": 14680064,
       "kv_read_cpu": 0,
-      "vram_est": 4699811840,
-      "vram_est_mib": 4482.08984375,
-      "vram_margin_mib": 2617.91015625,
+      "vram_est": 4485902336,
+      "vram_est_mib": 4278.08984375,
+      "vram_margin_mib": 2821.91015625,
       "vram_label": "fits"
     }
   ]

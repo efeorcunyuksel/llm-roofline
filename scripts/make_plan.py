@@ -9,6 +9,13 @@ Main plan phases
   build_check   optional side result: the CPU-only build at -ngl 0 for the four
                 Q4_K_M models. That build repacks Q4_K weights (CPU_REPACK buffer),
                 the CUDA build at -ngl 0 does not.
+  diagnostic    six runs that test pre-named residual mechanisms, each with a paired
+                control in the same batch (7B Q8_0):
+                D1  ngl 0 with scripts/gpu_burner.py loading the GPU, and without
+                    (mechanism ii: shared CPU/GPU power budget)
+                D2  ngl 1 and ngl 14 with GPU clocks locked (`nvidia-smi -lgc`, manual
+                    administrator step) and unlocked (mechanism i: GPU clock ramp at
+                    low duty cycle)
 
 Every run except build_check uses the CUDA build, also at -ngl 0, so the CPU-side
 kernels are the same in calibration and in the split sweep.
@@ -20,6 +27,8 @@ ngl = 1 moves only the output matrix, and full offload is ngl = n_layer + 1):
   n_layer - 4 ... n_layer + 1               every value (partial -> full transition)
   fit boundary - 3 ... fit boundary + 2     every value around the largest ngl that is
                                             predicted to fit in VRAM (needs the bytes table)
+  n_layer // 2 + 1                          H2 half point: half of the blocks on the GPU
+                                            (the output unit is offloaded first)
 n_layer comes from data/processed/bytes_<model>.json when gguf_bytes.py has been
 run on the file; otherwise from config/models.template.json (marked in the plan).
 
@@ -88,9 +97,14 @@ def model_info(name: str) -> dict:
     return info
 
 
+def half_point(n_layer: int) -> int:
+    """ngl with n_layer/2 blocks on the GPU (ngl counts the output unit first)."""
+    return n_layer // 2 + 1
+
+
 def sweep_values(n_layer: int, fit_boundary: int | None, coarse: int = 4) -> list[int]:
     n_total = n_layer + 1
-    vals = {0, 1, 2}
+    vals = {0, 1, 2, half_point(n_layer) - 1, half_point(n_layer)}
     vals |= set(range(coarse, n_layer - coarse + 1, coarse))
     vals |= set(range(max(0, n_layer - coarse), n_total + 1))
     if fit_boundary is not None and fit_boundary < n_total:
@@ -118,9 +132,13 @@ def estimate_run_s(run: dict, info: dict, load_log: bool = True) -> float:
     return load_s + gen_s + EST["cooldown_s"] + ((load_s + EST["load_log_s"]) if load_log else 0)
 
 
-def _add(runs, phase, session, model, exe, ngl, **kw):
+DIAG_MODEL = "qwen2.5-7b-instruct-q8_0"
+LOCK_MIN_MHZ = 2400   # idle SM clock at or above this counts as "locked"
+
+
+def _add(runs, phase, session, model, exe, ngl, variant=None, **kw):
     threads = kw.get("threads", DEFAULTS["threads"])
-    key = f"{phase}/{session}/{model}/{exe}/ngl{ngl}/t{threads}"
+    key = f"{phase}/{session}/{model}/{exe}/ngl{ngl}/t{threads}" + (f"/{variant}" if variant else "")
     runs.append({"key": key, "phase": phase, "session": session, "model": model,
                  "exe": exe, "ngl": ngl, **kw})
 
@@ -146,8 +164,16 @@ def make_plan(sessions=("day1", "day2")) -> dict:
         info = models.get(m) or model_info(m)
         models[m] = info
         info["sweep"] = sweep_values(info["n_layer"], info["fit_boundary"])
+        info["h2_half_point_ngl"] = half_point(info["n_layer"])
         for ngl in info["sweep"]:
             _add(runs, "test", "main", m, "cuda", ngl)
+    # diagnostic runs, each with its control in the same batch
+    _add(runs, "diagnostic", "diag", DIAG_MODEL, "cuda", 0, variant="gpu_burner", background="gpu_burner")
+    _add(runs, "diagnostic", "diag", DIAG_MODEL, "cuda", 0, variant="control")
+    for ngl in (1, 14):
+        _add(runs, "diagnostic", "diag", DIAG_MODEL, "cuda", ngl, variant="clocks_locked",
+             requires_locked_clocks=True, lock_min_mhz=LOCK_MIN_MHZ)
+        _add(runs, "diagnostic", "diag", DIAG_MODEL, "cuda", ngl, variant="control")
     return {
         "plan_version": 2,
         "created": common.now_iso(),
@@ -158,6 +184,9 @@ def make_plan(sessions=("day1", "day2")) -> dict:
             "test sweep ngl = n_layer + 1 is full offload; ngl = 1 offloads only the output layer",
             "flash attention pinned off (-fa off) and op offload disabled (-nopo 1) for every run",
             "CUDA build for every run except phase build_check (CPU build, repacked weights)",
+            "diagnostic: clocks_locked runs need `nvidia-smi -lgc 2600,3105` (administrator) "
+            "before the batch and `nvidia-smi -rgc` after; control runs need unlocked clocks, "
+            "so run the two variants as separate batches (--models / key filter) or reset in between",
         ],
         "defaults": DEFAULTS,
         "models": models,
@@ -197,11 +226,15 @@ def make_pilot_plan() -> dict:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=common.CONFIG_DIR / "sweep_plan.json")
-    ap.add_argument("--pilot-out", type=Path, default=common.CONFIG_DIR / "pilot_plan.json")
+    ap.add_argument("--pilot-out", type=Path, default=None,
+                    help="also write the pilot plan here (config/pilot_plan.json is the record of "
+                         "the pilot that was run; do not overwrite it)")
     ap.add_argument("--sessions", default="day1,day2", help="calibration session tags")
     a = ap.parse_args(argv)
-    for path, plan in ((a.out, make_plan(tuple(a.sessions.split(",")))),
-                       (a.pilot_out, make_pilot_plan())):
+    outputs = [(a.out, make_plan(tuple(a.sessions.split(","))))]
+    if a.pilot_out:
+        outputs.append((a.pilot_out, make_pilot_plan()))
+    for path, plan in outputs:
         common.write_json(path, plan)
         by_phase: dict[str, int] = {}
         for r in plan["runs"]:

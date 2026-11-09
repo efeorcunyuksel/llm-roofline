@@ -1,27 +1,38 @@
 """Run a randomised llama-bench plan and log everything needed to analyse it.
 
 For each run of the plan (config/sweep_plan.json, made by make_plan.py):
-  * nvidia-smi is logged at 1 s intervals to <run dir>/nvidia.csv
+  * nvidia-smi (memory, SM/memory clocks, P-state, utilisation, power, temperature)
+    and a CPU logger (load per logical CPU, effective clock, ACPI temperature) are
+    sampled every 200 ms into <run dir>/nvidia.csv and cpu.csv; both loggers are
+    pinned to E-cores, away from the P-cores llama.cpp uses
   * llama-bench runs as
-        llama-bench -m <gguf> -ngl <n> -t <threads> -C <mask> --cpu-strict <0|1>
-                    -p 0 -n <n_gen> -r <reps> -o json -v
+        llama-bench -m <gguf> -ngl <n> -t <threads> -C <mask> --cpu-strict 1
+                    -p 0 -n <n_gen> -r <reps> -o json -fa off -nopo 1 -v
     stdout (JSON) and stderr (verbose log with buffer sizes) are both saved
   * the verbose log is parsed for model/KV/compute buffer sizes, the number of
-    offloaded layers, free VRAM at start and the number of graph splits
-  * out-of-memory failures are detected and recorded as status "oom" (a
-    physical limit, not a prediction error); the run does not stop the batch
+    offloaded layers, free VRAM at load and the number of graph splits
+  * out-of-memory failures are recorded as status "oom" (a physical limit, not a
+    prediction error); the batch continues
+  * a WDDM-aware check flags runs whose buffers were probably not all resident in
+    VRAM (CUDA sysmem fallback), see `fallback_check`
   * one JSON line per run is appended to <batch dir>/results.jsonl
-The order of runs is shuffled with a logged seed. Between runs the script waits
---cooldown seconds so that every run starts from a similar thermal state.
+Runs are shuffled with a logged seed; --cooldown seconds separate runs.
+
+Diagnostic runs (phase "diagnostic") may carry two plan fields:
+  "background": "gpu_burner"      run scripts/gpu_burner.py (GPU at ~100 %) during the bench
+  "requires_locked_clocks": true  GPU clocks must be locked beforehand with
+                                  `nvidia-smi -lgc <mhz>,<mhz>` (administrator); the run is
+                                  skipped (status "skipped_clocks_not_locked") if the idle SM
+                                  clock is below "lock_min_mhz"
 
 Output layout:  data/raw/<batch_id>/batch.json          plan, seed, order, machine fingerprint
                 data/raw/<batch_id>/results.jsonl       one line per run
                 data/raw/<batch_id>/<run_id>/           cmd.txt, bench.json, bench_stderr.log,
-                                                        nvidia.csv, load_log.txt (optional)
+                                                        nvidia.csv, cpu.csv, load_log.txt (optional)
 
 Usage:
   python scripts/run_bench.py --phase calibration --dry-run
-  python scripts/run_bench.py --phase calibration --session day1 [--pilot] [--capture-load-log]
+  python scripts/run_bench.py --phase calibration --session day1 [--capture-load-log]
   python scripts/run_bench.py --phase test --resume data/raw/<batch_id>
 """
 
@@ -40,8 +51,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 import gguf_bytes  # noqa: E402
+import monitor_cpu  # noqa: E402
 from monitor_nvidia import NvidiaMonitor, summarize_csv  # noqa: E402
 
+PHASES = ["calibration", "test", "intervention", "build_check", "diagnostic", "pilot"]
 OOM_RE = re.compile(
     r"out of memory|cudaMalloc failed|failed to allocate|unable to allocate|"
     r"alloc_buffer: allocating .* failed|CUDA error: out of memory|cudaErrorMemoryAllocation",
@@ -49,8 +62,21 @@ OOM_RE = re.compile(
 LOAD_FAIL_RE = re.compile(r"failed to load model|error: failed to create context", re.IGNORECASE)
 # Environment variables that would let llama.cpp silently use host memory as VRAM.
 STRIP_ENV = ("GGML_CUDA_ENABLE_UNIFIED_MEMORY",)
+# Gap between predicted and observed VRAM use above which a run is flagged as
+# probable sysmem fallback (pilot: fully resident runs agree within ~10 MiB).
+FALLBACK_GAP_MIB = 200.0
 
 
+def e_cores() -> list[int]:
+    topo = common.cpu_topology() or []
+    return [c["logical_cpus"][0] for c in topo if c.get("type") == "E"]
+
+
+_E = e_cores()
+PIN_BURNER, PIN_GPU_MON, PIN_CPU_MON = (_E[-3], _E[-2], _E[-1]) if len(_E) >= 3 else (None,) * 3
+
+
+# --------------------------------------------------------------------------- commands
 def build_bench_cmd(run: dict, model_file: Path, verbose: bool = True) -> list[str]:
     exe = common.llama_exe(run["exe"], "llama-bench")
     cmd = [str(exe), "-m", model_file.as_posix(), "-ngl", str(run["ngl"]),
@@ -82,6 +108,7 @@ def build_load_log_cmd(run: dict, model_file: Path) -> list[str]:
     return cmd
 
 
+# --------------------------------------------------------------------------- classification
 def classify(rc: int, stderr: str, bench_rows: list | None) -> str:
     """ok | oom | timeout | load_failed | error.
 
@@ -104,6 +131,36 @@ def oom_warnings(stderr: str) -> list[str]:
     return [ln.strip() for ln in stderr.splitlines() if OOM_RE.search(ln)][:20]
 
 
+def fallback_check(expected: dict, log: dict, baseline_mib: float | None,
+                   peak_mib: float | None) -> dict:
+    """Probable CUDA sysmem fallback under WDDM (where VRAM use saturates near 7750 MiB).
+
+    (a) predicted resident VRAM - observed increase > FALLBACK_GAP_MIB, with
+        predicted = GPU weights + GPU KV (byte model) + CUDA0 compute buffers (log, or
+        the allowance) + PROCESS_OVERHEAD_MIB, observed = peak - VRAM in use before;
+    (b) free VRAM at load - (CUDA0 model + KV + compute buffers from the log) < 0.
+    """
+    out: dict = {"process_overhead_mib": gguf_bytes.PROCESS_OVERHEAD_MIB,
+                 "gap_threshold_mib": FALLBACK_GAP_MIB}
+    compute = log.get("compute_gpu_mib")
+    if not compute:
+        compute = gguf_bytes.DEFAULTS["compute_mib"] if log.get("offloaded") else 0.0
+    wkv = expected.get("expected_gpu_weights_kv_mib")
+    if wkv is not None and baseline_mib is not None and peak_mib is not None:
+        predicted = wkv + compute + gguf_bytes.PROCESS_OVERHEAD_MIB
+        observed = peak_mib - baseline_mib
+        out.update(predicted_resident_mib=predicted, observed_increase_mib=observed,
+                   gap_mib=predicted - observed, criterion_a=predicted - observed > FALLBACK_GAP_MIB)
+    free = log.get("free_mib")
+    if free:
+        alloc = (log.get("model_gpu_mib") or 0) + (log.get("kv_gpu_mib") or 0) + (log.get("compute_gpu_mib") or 0)
+        out.update(allocated_gpu_buffers_mib=alloc, free_minus_buffers_mib=free - alloc,
+                   criterion_b=free - alloc < 0)
+    out["suspect"] = bool(out.get("criterion_a") or out.get("criterion_b"))
+    return out
+
+
+# --------------------------------------------------------------------------- processes
 def child_env() -> dict:
     env = dict(os.environ)
     for k in STRIP_ENV:
@@ -124,6 +181,63 @@ def run_process(cmd: list[str], stdout_path: Path, stderr_path: Path, timeout: f
     return rc, time.perf_counter() - t0
 
 
+class CpuLogger:
+    """monitor_cpu.py as a separate process, pinned to an E-core."""
+
+    def __init__(self, path: Path, interval_ms: int = 200, pin: int | None = PIN_CPU_MON):
+        self.cmd = [sys.executable, str(Path(__file__).with_name("monitor_cpu.py")),
+                    "--out", str(path), "--interval-ms", str(interval_ms)]
+        if pin is not None:
+            self.cmd += ["--pin", str(pin)]
+        self.proc = None
+
+    def __enter__(self):
+        self.proc = subprocess.Popen(self.cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL)
+        time.sleep(0.5)  # first row after one interval
+        return self
+
+    def __exit__(self, *exc):
+        if self.proc:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+
+
+class GpuBurner:
+    """scripts/gpu_burner.py in the background; waits until the GPU is busy."""
+
+    def __init__(self, rdir: Path):
+        self.stop = rdir / "gpu_burner.stop"
+        self.log = rdir / "gpu_burner.log"
+        self.proc = None
+
+    def __enter__(self):
+        cmd = [sys.executable, str(Path(__file__).with_name("gpu_burner.py")), "--stop", str(self.stop)]
+        if PIN_BURNER is not None:
+            cmd += ["--pin", str(PIN_BURNER)]
+        self._fh = self.log.open("w", encoding="utf-8")
+        self.proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=self._fh, stderr=self._fh)
+        ready = self.stop.with_name(self.stop.name + ".ready")
+        t0 = time.time()
+        while not ready.exists() and time.time() - t0 < 120 and self.proc.poll() is None:
+            time.sleep(0.2)
+        time.sleep(3.0)  # let clocks and power settle under load
+        self.started = ready.exists()
+        return self
+
+    def __exit__(self, *exc):
+        self.stop.write_text("stop\n", encoding="utf-8")
+        try:
+            self.proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+        self._fh.close()
+
+
+# --------------------------------------------------------------------------- plan
 def expected_label(model_key: str, ngl: int) -> dict:
     """VRAM estimate and pre-run fits label from data/processed/bytes_<model>.json, if present."""
     p = common.DATA_PROCESSED / f"bytes_{model_key}.json"
@@ -133,6 +247,7 @@ def expected_label(model_key: str, ngl: int) -> dict:
     n_total = b["hparams"]["n_layer"] + 1
     row = b["table"][min(max(ngl, 0), n_total)]
     return {"expected_vram_label": row["vram_label"], "expected_vram_est_mib": row["vram_est_mib"],
+            "expected_gpu_weights_kv_mib": (row["resident_gpu_weights"] + row["kv_gpu"]) / common.MIB,
             "B_gpu": row["B_gpu"], "B_cpu": row["B_cpu"], "n_layer": b["hparams"]["n_layer"],
             "gguf_tensor_bytes": b["tensor_bytes"],
             "_borderline_mib": b["assumptions"].get("borderline_mib", 256.0)}
@@ -144,10 +259,21 @@ def label_at_load(est_mib: float, free_mib: float, borderline_mib: float) -> str
     return "borderline" if abs(margin) <= borderline_mib else ("fits" if margin > 0 else "exceeds")
 
 
+def uniquify_keys(runs: list[dict]) -> list[dict]:
+    """Duplicate plan keys get a suffix '#2', '#3', ... (each entry is a separate run)."""
+    seen: dict[str, int] = {}
+    out = []
+    for r in runs:
+        n = seen.get(r["key"], 0) + 1
+        seen[r["key"]] = n
+        out.append(r if n == 1 else {**r, "key": f"{r['key']}#{n}"})
+    return out
+
+
 def load_plan(path: Path) -> dict:
     plan = common.read_json(path)
     defaults = plan.get("defaults", {})
-    plan["runs"] = [{**defaults, **r} for r in plan["runs"]]
+    plan["runs"] = uniquify_keys([{**defaults, **r} for r in plan["runs"]])
     return plan
 
 
@@ -167,12 +293,11 @@ def resolve_model(run: dict) -> Path:
     return common.model_path(common.find_model(run["model"]))
 
 
+# --------------------------------------------------------------------------- main
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--plan", type=Path, default=common.CONFIG_DIR / "sweep_plan.json")
-    ap.add_argument("--phase", required=True,
-                    choices=["calibration", "test", "intervention", "build_check", "pilot"],
-                    help="which part of the plan to run")
+    ap.add_argument("--phase", required=True, choices=PHASES, help="which part of the plan to run")
     ap.add_argument("--session", default=None, help="only runs of this session tag (e.g. day1)")
     ap.add_argument("--models", default=None, help="comma-separated model names to keep")
     ap.add_argument("--pilot", action="store_true",
@@ -187,6 +312,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-used-vram-mib", type=float, default=1500.0,
                     help="VRAM in use before a run (other programs) above this aborts the batch; "
                          "for pilot batches it only warns (default %(default)s)")
+    ap.add_argument("--assume-clocks-locked", action="store_true",
+                    help="skip the idle-clock check of runs that require locked GPU clocks")
     ap.add_argument("--out-dir", type=Path, default=common.DATA_RAW)
     ap.add_argument("--resume", type=Path, default=None,
                     help="existing batch dir: skip runs already finished there, same order")
@@ -226,7 +353,8 @@ def main(argv: list[str] | None = None) -> int:
                 mf = resolve_model(r)
             except KeyError:
                 mf = Path(f"<{r['model']}: not in manifest>")
-            print(f"{i:3d} {r['key']}\n    {' '.join(build_bench_cmd(r, mf, not a.no_verbose))}")
+            extra = "".join(f"  [{k}={r[k]}]" for k in ("background", "requires_locked_clocks") if r.get(k))
+            print(f"{i:3d} {r['key']}{extra}\n    {' '.join(build_bench_cmd(r, mf, not a.no_verbose))}")
         return 0
 
     if not a.resume:
@@ -235,13 +363,15 @@ def main(argv: list[str] | None = None) -> int:
             "phase": a.phase, "recorded_phase": recorded_phase,
             "session": a.session, "plan_file": a.plan.as_posix(),
             "plan_sha256": common.sha256_file(a.plan), "argv": sys.argv,
-            "order": [r["key"] for r in runs], "fingerprint": common.machine_fingerprint(),
+            "order": [r["key"] for r in runs],
+            "monitor_pins": {"gpu_burner": PIN_BURNER, "nvidia_smi": PIN_GPU_MON, "cpu_logger": PIN_CPU_MON},
+            "fingerprint": common.machine_fingerprint(),
         })
     results_path = batch_dir / "results.jsonl"
     captured: set[tuple] = set()
-    todo = [r for r in runs if r["key"] not in done]
-    for i, run in enumerate(todo):
-        run_id = f"{batch_id}-{runs.index(run):03d}"
+    todo = [(idx, r) for idx, r in enumerate(runs) if r["key"] not in done]
+    for i, (idx, run) in enumerate(todo):
+        run_id = f"{batch_id}-{idx:03d}"   # position in the shuffled order: unique
         rdir = batch_dir / run_id
         rdir.mkdir(parents=True, exist_ok=True)
         rec: dict = {"run_id": run_id, "batch_id": batch_id, "key": run["key"],
@@ -257,8 +387,32 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[{i + 1}/{len(todo)}] {run['key']}: model file missing, skipped")
             continue
         model_key = common.model_key(mf)
-        rec.update(model_key=model_key, model_file=mf.as_posix(),
-                   **expected_label(model_key, int(run["ngl"])))
+        expected = expected_label(model_key, int(run["ngl"]))
+        borderline = expected.pop("_borderline_mib", 256.0)
+        rec.update(model_key=model_key, model_file=mf.as_posix(), **expected)
+
+        gate = common.nvidia_smi_query(["memory.used", "memory.total", "temperature.gpu",
+                                        "clocks.gr", "clocks.sm", "clocks.mem", "pstate"])
+        if gate and isinstance(gate.get("memory.used"), (int, float)) and \
+                gate["memory.used"] > a.max_used_vram_mib:
+            msg = (f"{gate['memory.used']} MiB VRAM already in use before {run['key']} "
+                   f"(limit {a.max_used_vram_mib:.0f} MiB): close other GPU programs")
+            if recorded_phase != "pilot":
+                print(f"ABORT: {msg}; resume with --resume {batch_dir}", file=sys.stderr)
+                return 3
+            print(f"  warning: {msg}")
+        if run.get("requires_locked_clocks"):
+            idle_sm = (gate or {}).get("clocks.sm")
+            locked = a.assume_clocks_locked or (isinstance(idle_sm, (int, float))
+                                                and idle_sm >= run.get("lock_min_mhz", 2400))
+            rec.update(gpu_clocks_locked=bool(locked), idle_sm_mhz=idle_sm,
+                       clocks_lock_assumed=a.assume_clocks_locked)
+            if not locked:
+                rec.update(status="skipped_clocks_not_locked", timestamp=common.now_iso(), gpu_before=gate)
+                common.append_jsonl(results_path, rec)
+                print(f"[{i + 1}/{len(todo)}] {run['key']}: GPU clocks not locked (idle SM {idle_sm} MHz), "
+                      f"skipped; see README 'Diagnostic runs'")
+                continue
 
         if a.capture_load_log:
             cfg = (run["model"], run["exe"], run["ngl"])
@@ -274,19 +428,20 @@ def main(argv: list[str] | None = None) -> int:
 
         cmd = build_bench_cmd(run, mf, not a.no_verbose)
         (rdir / "cmd.txt").write_text(" ".join(cmd) + "\n", encoding="utf-8")
-        pre = common.nvidia_smi_query(["memory.used", "memory.total", "temperature.gpu",
-                                       "clocks.gr", "clocks.mem", "pstate"])
-        if pre and isinstance(pre.get("memory.used"), (int, float)) and \
-                pre["memory.used"] > a.max_used_vram_mib:
-            msg = (f"{pre['memory.used']} MiB VRAM already in use before {run['key']} "
-                   f"(limit {a.max_used_vram_mib:.0f} MiB): close other GPU programs")
-            if recorded_phase != "pilot":
-                print(f"ABORT: {msg}; resume with --resume {batch_dir}", file=sys.stderr)
-                return 3
-            print(f"  warning: {msg}")
-        rec.update(timestamp=common.now_iso(), cmd=cmd, gpu_before=pre)
-        with NvidiaMonitor(rdir / "nvidia.csv", 1000):
-            rc, wall = run_process(cmd, rdir / "bench.json", rdir / "bench_stderr.log", a.timeout)
+        burner = GpuBurner(rdir) if run.get("background") == "gpu_burner" else None
+        if burner:
+            burner.__enter__()
+            rec["gpu_burner"] = {"started": burner.started, "pin": PIN_BURNER}
+        try:
+            pre = common.nvidia_smi_query(["memory.used", "memory.total", "temperature.gpu",
+                                           "clocks.gr", "clocks.sm", "clocks.mem", "pstate"])
+            rec.update(timestamp=common.now_iso(), cmd=cmd, gpu_before=pre)
+            with NvidiaMonitor(rdir / "nvidia.csv", 200, pin_cpu=PIN_GPU_MON), \
+                    CpuLogger(rdir / "cpu.csv"):
+                rc, wall = run_process(cmd, rdir / "bench.json", rdir / "bench_stderr.log", a.timeout)
+        finally:
+            if burner:
+                burner.__exit__(None, None, None)
         stderr = (rdir / "bench_stderr.log").read_text(encoding="utf-8", errors="replace")
         try:
             bench_rows = json.loads((rdir / "bench.json").read_text(encoding="utf-8") or "null")
@@ -294,18 +449,26 @@ def main(argv: list[str] | None = None) -> int:
             bench_rows = None
         status = classify(rc, stderr, bench_rows)
         mon = summarize_csv(rdir / "nvidia.csv")
+        mask_cpus = common.mask_to_cpus(run["cpu_mask"]) if run.get("cpu_mask") else None
+        cpu_mon = monitor_cpu.summarize_csv(rdir / "cpu.csv", mask_cpus)
         log = gguf_bytes.parse_llama_log(stderr)
-        rec.update(status=status, returncode=rc, wall_s=wall, bench=bench_rows, monitor=mon,
-                   oom_warnings=oom_warnings(stderr),
+        rec.update(status=status, returncode=rc, wall_s=wall, bench=bench_rows,
+                   monitor=mon, cpu_monitor=cpu_mon, oom_warnings=oom_warnings(stderr),
                    log={k: log.get(k) for k in ("offloaded", "offloadable", "free_mib",
                                                  "model_buffers_mib", "model_gpu_mib", "model_cpu_mib",
                                                  "kv_gpu_mib", "kv_cpu_mib", "compute_buffers_mib",
-                                                 "graph_splits", "graph_splits_pp", "n_ctx", "n_loads")},
+                                                 "compute_gpu_mib", "graph_splits", "graph_splits_pp",
+                                                 "n_ctx", "n_loads")},
                    vram_free_at_load_mib=log.get("free_mib"))
         if log.get("free_mib") and "expected_vram_est_mib" in rec:
             rec["vram_label_at_load"] = label_at_load(rec["expected_vram_est_mib"], log["free_mib"],
-                                                      rec.get("_borderline_mib", 256.0))
-        rec.pop("_borderline_mib", None)
+                                                      borderline)
+        if run["exe"] == "cuda":
+            baseline = (pre or {}).get("memory.used")
+            if not isinstance(baseline, (int, float)):
+                baseline = mon.get("vram_used_first_mib")
+            rec["fallback_check"] = fallback_check(expected, log, baseline, mon.get("vram_used_peak_mib"))
+            rec["suspect_sysmem_fallback"] = rec["fallback_check"]["suspect"]
         if status == "ok":
             b = bench_rows[0]
             n_gen = b.get("n_gen", run["n_gen"])
@@ -317,17 +480,14 @@ def main(argv: list[str] | None = None) -> int:
             rec["model_size"] = b.get("model_size")
             rec["model_n_params"] = b.get("model_n_params")
             if rec["model_size"] and rec.get("gguf_tensor_bytes"):
-                rec["model_size_vs_gguf_pct"] = 100 * (rec["model_size"] - rec["gguf_tensor_bytes"])                     / rec["gguf_tensor_bytes"]
-            total = mon.get("vram_total_mib")
-            peak = mon.get("vram_used_peak_mib")
-            # With sysmem fallback disabled, a full VRAM together with an "exceeds" label
-            # suggests the driver setting is not in effect for this executable.
-            rec["suspect_sysmem_fallback"] = bool(
-                total and peak and peak >= total - 64 and rec.get("expected_vram_label") == "exceeds")
+                rec["model_size_vs_gguf_pct"] = (100 * (rec["model_size"] - rec["gguf_tensor_bytes"])
+                                                 / rec["gguf_tensor_bytes"])
         common.append_jsonl(results_path, rec)
         msg = f"{rec.get('tg_ts', 0):8.2f} t/s" if status == "ok" else status.upper()
+        flag = "  SUSPECT SYSMEM FALLBACK" if rec.get("suspect_sysmem_fallback") else ""
         print(f"[{i + 1}/{len(todo)}] {run['key']}: {msg}  (peak VRAM {mon.get('vram_used_peak_mib')} MiB, "
-              f"{wall:.0f} s)")
+              f"SM {mon.get('clock_sm_median_mhz')} MHz, CPU load {cpu_mon.get('cpu_load_mean_pct')}%, "
+              f"{wall:.0f} s){flag}")
         if i + 1 < len(todo):
             time.sleep(a.cooldown)
     print(f"results: {results_path}")
