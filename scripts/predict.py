@@ -38,10 +38,10 @@ Subcommands
             (OOM runs are a physical limit: reported, never counted as prediction error),
             H2 half point, H3 break regions (a)-(d), and the P-state check of mechanism (i):
               dt_i = B_gpu * (1/BW_gpu(f_mem) - 1/BW_gpu,peak) + oh_gpu * (f_sm,peak/f_sm - 1)
-            with BW_gpu(f_mem) = BW_gpu,peak * f_mem / 8501 MHz (weight reads scale with the
+            with BW_gpu(f_mem) = BW_gpu,peak * f_mem / f_mem,peak (weight reads scale with the
             memory clock) and oh_gpu the fitted GPU overhead of the configuration (n_g *
             c_gpu_unit for per_layer; launch/sync latency scales inversely with the SM clock).
-            f_mem, f_sm: medians during generation; f_sm,peak: median SM clock of the
+            f_mem, f_sm: medians during generation; f_mem,peak, f_sm,peak: median clocks of the
             full-offload runs being evaluated (P0), or --sm-peak-mhz
 
 maxperf intervention: `fit --gpu-calib-phase maxperf` takes the GPU-only points from the
@@ -77,7 +77,7 @@ FORMS = ("shared", "per_device", "per_layer")
 OVERHEAD_PARAMS = {"shared": ["c_s"], "per_device": ["c_cpu_s", "c_gpu_s"],
                    "per_layer": ["c_cpu_unit_s", "c_gpu_unit_s"]}
 SETS = ("fixed", "free")
-PEAK_MEM_MHZ = 8501.0          # GDDR6 memory clock at which BW_gpu was measured (P0)
+PEAK_MEM_MHZ = 8501.0          # fallback P0 memory clock (pilot); evaluate uses the full-offload median
 DUTY_MAX = 0.25               # break region (d): 0 < GPU share of memory time <= this
 METHODS = ["M1_fixed", "M2_fixed", "M3_fixed", "M1_free", "M2_free", "M3_free", "LIN_pred"]
 
@@ -392,8 +392,9 @@ def pstate_dt(b_gpu: float, n_g: int, bw_peak: float, f_mem: float, f_sm: float,
     return mem_term + sm_term
 
 
-def full_offload_sm_mhz(rows: list[dict], bytes_dir: Path) -> float | None:
-    """Median generation-window SM clock of the ok full-offload runs among `rows`."""
+def full_offload_sm_mhz(rows: list[dict], bytes_dir: Path,
+                        field: str = "clock_sm_median_mhz") -> float | None:
+    """Median generation-window clock (`field`) of the ok full-offload runs among `rows`."""
     vals = []
     for r in rows:
         if r.get("status") != "ok":
@@ -402,7 +403,7 @@ def full_offload_sm_mhz(rows: list[dict], bytes_dir: Path) -> float | None:
             n_total = load_bytes(r["model_key"], bytes_dir)["hparams"]["n_layer"] + 1
         except (FileNotFoundError, KeyError):
             continue
-        sm = (r.get("monitor_gen") or {}).get("clock_sm_median_mhz")
+        sm = (r.get("monitor_gen") or {}).get(field)
         if int(r["plan"]["ngl"]) >= n_total and sm:
             vals.append(sm)
     return float(np.median(vals)) if vals else None
@@ -441,6 +442,10 @@ def cmd_evaluate(a) -> int:
     form = pred["primary"]["overhead"]
     pparams = pred["parameter_sets"][pred["primary"]["parameter_set"]]["params"]
     sm_peak = a.sm_peak_mhz or full_offload_sm_mhz(rows, a.bytes_dir) or 2640.0
+    # P0 memory clock of this machine state: taken from the full-offload runs, like the SM
+    # peak. The laptop ran at 8501 MHz in the pilot and at 8001 MHz in the G1 re-run.
+    mem_peak = (full_offload_sm_mhz(rows, a.bytes_dir, "clock_mem_median_mhz")
+                or PEAK_MEM_MHZ)
     by_cfg: dict[tuple, list[dict]] = {}
     for r in rows:
         by_cfg.setdefault((r.get("model_key"), int(r["plan"]["ngl"])), []).append(r)
@@ -501,7 +506,8 @@ def cmd_evaluate(a) -> int:
             dt_i = frac_i = None
             if bw_peak and m["mem_mhz"] and m["sm_mhz"] and p["B_gpu"] > 0 and m["t_meas"]:
                 dt_i = pstate_dt(p["B_gpu"], p["n_units_gpu"], bw_peak * 1e9, m["mem_mhz"],
-                                 m["sm_mhz"], sm_peak, gpu_overhead(pparams, form, p["n_units_gpu"]))
+                                 m["sm_mhz"], sm_peak, gpu_overhead(pparams, form, p["n_units_gpu"]),
+                                 mem_peak)
                 resid = m["t_meas"] - p[f"t_{prim}"]
                 frac_i = dt_i / resid if resid else None
             line = {"model": mk, "ngl": ngl, "n_layers_gpu": p["n_layers_gpu"], "split": p["split"],
@@ -569,7 +575,7 @@ def cmd_evaluate(a) -> int:
            "predictions_sha256": common.sha256_file(a.predictions), "primary": pred["primary"],
            "settings": {"sessions": a.sessions, "near_limit_mib": a.near_limit_mib,
                         "borderline_mib": a.borderline_mib,
-                        "duty_max": DUTY_MAX, "sm_peak_mhz": sm_peak, "peak_mem_mhz": PEAK_MEM_MHZ,
+                        "duty_max": DUTY_MAX, "sm_peak_mhz": sm_peak, "peak_mem_mhz": mem_peak,
                         "cv_max": a.cv_max},
            "metrics": summary, "vram_label_vs_outcome": conf}
     stamp = common.stamp()

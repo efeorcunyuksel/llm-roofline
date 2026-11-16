@@ -1,13 +1,22 @@
 # Pre-registration
 
-> **Status: DRAFT of 2026-11-09.** All values below are filled in from the pilot
-> (`docs/PILOT_REPORT.md`). The **final freeze commit** will be made on or before
-> **2026-11-12**, after (1) the owner has set "CUDA – Sysmem Fallback Policy =
-> Prefer No Sysmem Fallback" for the llama.cpp executables and (2) the three G1
-> configurations (14B Q4_K_M ngl 99, 7B Q8_0 ngl 28 and 29) have been re-run
-> once. That commit, together with `data/processed/predictions_committed.json`,
-> must be dated before the first confirmatory run (`calibration`, `test`,
-> `maxperf`, `diagnostic`). Any later change is listed under "Deviations".
+> **Status: FROZEN on 2026-11-17.** All values below were filled in from the pilot
+> (`docs/PILOT_REPORT.md`) and from the G1 re-run of 2026-11-17
+> (`data/raw/20261117-002452_pilot`). This commit predates every confirmatory run
+> (`calibration`, `test`, `maxperf`, `diagnostic`). The predicted curves
+> (`data/processed/predictions_committed.json`) are committed after the
+> calibration runs and before the first `test` run (section 7). Any later change
+> is listed under "Deviations".
+>
+> **G1 re-run (pilot data, not confirmatory).** "CUDA - Sysmem Fallback Policy =
+> Prefer No Sysmem Fallback" was set for the llama.cpp executables with NVIDIA
+> Profile Inspector (`env/llama-bench_default_power.nip`). With it, 14B Q4_K_M
+> ngl 99 fails with `cudaMalloc failed: out of memory` (in the pilot it ran at
+> 5.56 t/s from system memory). 7B Q8_0 ngl 28 runs and is not flagged. 7B Q8_0
+> ngl 29 runs at 31.28 t/s and is flagged `suspect_sysmem_fallback` by the second
+> criterion of section 10 (allocated buffers exceed the free VRAM reported at
+> load by 155 MiB). The rule of section 9 is kept as written: flagged runs are
+> reported separately and are not used for H1-H3.
 >
 > **Added after the pilot, before any confirmatory run:** break region (d) and
 > mechanisms (i) and (ii) in section 4. They were added because the pilot showed
@@ -173,7 +182,12 @@ In order of expected importance:
 
   `Δt_i = B_gpu * (1/BW_gpu(f_mem) - 1/BW_gpu,peak) + n_g * c_gpu * (f_sm,peak/f_sm - 1)`
 
-  - `BW_gpu(f_mem) = BW_gpu,peak * f_mem / 8501 MHz`.
+  - `BW_gpu(f_mem) = BW_gpu,peak * f_mem / f_mem,peak`.
+  - `f_mem,peak` is the median memory clock of the full-offload P0 runs being
+    evaluated. It was 8501 MHz in the pilot and 8001 MHz in the G1 re-run of
+    2026-11-17 (SM clock 2640 and 2535 MHz), so the reference is taken from the
+    data of the same sessions instead of being fixed at 8501 MHz. `BW_gpu,peak`
+    is measured in the same machine state as the calibration runs.
   - `n_g * c_gpu` is the fitted GPU overhead of the configuration (per_layer form).
   - `f_mem` and `f_sm` are the median memory and SM clocks during token
     generation (from `nvidia.csv`).
@@ -304,4 +318,16 @@ buffers in 13 fully resident pilot runs.
 
 ## 11. Deviations
 
-None yet.
+- **Freeze date.** The draft announced the freeze for 2026-11-12 at the latest.
+  It was made on 2026-11-17. No confirmatory run was made in between; the only
+  runs between the draft and the freeze are the three G1 runs (phase `pilot`).
+  The two sessions of calibration and test move to 17-19 November accordingly.
+- **GPU clock state.** The pilot of 2026-11-09 ran with a P0 memory clock of
+  8501 MHz and an SM clock of about 2640 MHz. On 2026-11-17 the same laptop runs
+  at 8001 MHz and 2535 MHz under load. Tokens/s at 7B Q8_0 ngl 29 is unchanged
+  within 1.1 % (30.94 against 31.28). The cause was not identified before the
+  freeze. Consequences fixed here, before any confirmatory run: `BW_gpu` is
+  measured again at the start of the calibration session, and the reference
+  memory clock of mechanism (i) is taken from the full-offload runs (section 4).
+  Every run records its clocks; a session whose full-offload memory clock differs
+  from the calibration sessions is reported as such.
