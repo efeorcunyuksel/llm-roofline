@@ -1,0 +1,1 @@
+C:\Users\ankal\tools\llama.cpp\cuda\llama-bench.exe -m C:/Users/ankal/models/gguf/Qwen2.5-7B-Instruct-Q8_0.gguf -ngl 12 -t 6 -p 0 -n 128 -r 5 -o json -C 0x555 --cpu-strict 1 -fa off -nopo 1 -v
