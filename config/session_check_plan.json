@@ -1,0 +1,141 @@
+{
+ "plan_version": 2,
+ "created": "2026-11-09T17:14:14+01:00",
+ "generator": "scripts/make_plan.py",
+ "notes": [
+  "phase 'pilot' is excluded from calibration and evaluation",
+  "run end-to-end with: python scripts/run_pilot.py",
+  "G1 re-run of 2026-11-17: three boundary configurations after CUDA sysmem fallback was disabled for the llama.cpp executables (PILOT_REPORT section 5). Recorded as phase pilot; never used for calibration or evaluation.",
+  "Session check of 2026-11-19: CPU-only reference runs to compare the machine state with the calibration nights. Phase pilot; never used for calibration or evaluation."
+ ],
+ "defaults": {
+  "n_prompt": 0,
+  "n_gen": 128,
+  "reps": 5,
+  "threads": 6,
+  "cpu_mask": "0x555",
+  "cpu_strict": 1,
+  "flash_attn": "off",
+  "no_op_offload": 1,
+  "extra_args": []
+ },
+ "microbench": [
+  {
+   "name": "bw_gpu",
+   "repeats": 10,
+   "args": [
+    "scripts/bw_gpu.py"
+   ],
+   "est_s": 20
+  },
+  {
+   "name": "bw_cpu_6p",
+   "repeats": 10,
+   "args": [
+    "scripts/bw_cpu_numba.py",
+    "--cpus",
+    "0,2,4,6,8,10"
+   ],
+   "est_s": 40
+  },
+  {
+   "name": "bw_cpu_3p",
+   "repeats": 10,
+   "args": [
+    "scripts/bw_cpu_numba.py",
+    "--cpus",
+    "0,2,4"
+   ],
+   "est_s": 45
+  },
+  {
+   "name": "split_overhead",
+   "repeats": 1,
+   "args": [
+    "scripts/split_overhead.py",
+    "--sizes",
+    "3584,5120"
+   ],
+   "est_s": 25
+  }
+ ],
+ "models": {
+  "qwen2.5-0.5b-instruct-q4_k_m": {
+   "name": "qwen2.5-0.5b-instruct-q4_k_m",
+   "n_layer": 24,
+   "n_layer_source": "GGUF (bytes_qwen2.5-0.5b-instruct-q4_k_m.json)",
+   "fit_boundary": 25,
+   "bytes": 391859712,
+   "first_not_fitting": null,
+   "vram_budget_mib": 7100.0
+  },
+  "qwen2.5-1.5b-instruct-q4_k_m": {
+   "name": "qwen2.5-1.5b-instruct-q4_k_m",
+   "n_layer": 28,
+   "n_layer_source": "GGUF (bytes_qwen2.5-1.5b-instruct-q4_k_m.json)",
+   "fit_boundary": 29,
+   "bytes": 980097536,
+   "first_not_fitting": null,
+   "vram_budget_mib": 7100.0
+  },
+  "qwen2.5-3b-instruct-q4_k_m": {
+   "name": "qwen2.5-3b-instruct-q4_k_m",
+   "n_layer": 36,
+   "n_layer_source": "GGUF (bytes_qwen2.5-3b-instruct-q4_k_m.json)",
+   "fit_boundary": 37,
+   "bytes": 1923946496,
+   "first_not_fitting": null,
+   "vram_budget_mib": 7100.0
+  },
+  "qwen2.5-7b-instruct-q4_k_m": {
+   "name": "qwen2.5-7b-instruct-q4_k_m",
+   "n_layer": 28,
+   "n_layer_source": "GGUF (bytes_qwen2.5-7b-instruct-q4_k_m.json)",
+   "fit_boundary": 29,
+   "bytes": 4677120000,
+   "first_not_fitting": null,
+   "vram_budget_mib": 7100.0
+  },
+  "qwen2.5-7b-instruct-q8_0": {
+   "name": "qwen2.5-7b-instruct-q8_0",
+   "n_layer": 28,
+   "n_layer_source": "GGUF (bytes_qwen2.5-7b-instruct-q8_0.json)",
+   "fit_boundary": 28,
+   "bytes": 8092571648,
+   "first_not_fitting": 29,
+   "vram_budget_mib": 7100.0
+  },
+  "qwen2.5-14b-instruct-q4_k_m": {
+   "name": "qwen2.5-14b-instruct-q4_k_m",
+   "n_layer": 48,
+   "n_layer_source": "GGUF (bytes_qwen2.5-14b-instruct-q4_k_m.json)",
+   "fit_boundary": 41,
+   "bytes": 8982142976,
+   "first_not_fitting": 42,
+   "vram_budget_mib": 7100.0
+  }
+ },
+ "estimated_hours": {
+  "microbench": 0.3,
+  "llama_bench": 0.56,
+  "total": 0.86
+ },
+ "runs": [
+  {
+   "key": "pilot/check1119/qwen2.5-3b-instruct-q4_k_m/cuda/ngl0/t6",
+   "phase": "pilot",
+   "session": "check1119",
+   "model": "qwen2.5-3b-instruct-q4_k_m",
+   "exe": "cuda",
+   "ngl": 0
+  },
+  {
+   "key": "pilot/check1119/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
+   "phase": "pilot",
+   "session": "check1119",
+   "model": "qwen2.5-7b-instruct-q4_k_m",
+   "exe": "cuda",
+   "ngl": 0
+  }
+ ]
+}
