@@ -6,7 +6,7 @@
   "phase 'pilot' is excluded from calibration and evaluation",
   "run end-to-end with: python scripts/run_pilot.py",
   "G1 re-run of 2026-11-17: three boundary configurations after CUDA sysmem fallback was disabled for the llama.cpp executables (PILOT_REPORT section 5). Recorded as phase pilot; never used for calibration or evaluation.",
-  "Session check of 2026-11-19: CPU-only reference runs to compare the machine state with the calibration nights. Phase pilot; never used for calibration or evaluation."
+  "Session checks of 2026-11-19 and 2026-11-20: CPU-only reference runs to compare the machine state with the calibration nights. Phase pilot; never used for calibration or evaluation."
  ],
  "defaults": {
   "n_prompt": 0,
@@ -122,17 +122,17 @@
  },
  "runs": [
   {
-   "key": "pilot/check1119/qwen2.5-3b-instruct-q4_k_m/cuda/ngl0/t6",
+   "key": "pilot/check1120bg/qwen2.5-3b-instruct-q4_k_m/cuda/ngl0/t6",
    "phase": "pilot",
-   "session": "check1119",
+   "session": "check1120bg",
    "model": "qwen2.5-3b-instruct-q4_k_m",
    "exe": "cuda",
    "ngl": 0
   },
   {
-   "key": "pilot/check1119/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
+   "key": "pilot/check1120bg/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
    "phase": "pilot",
-   "session": "check1119",
+   "session": "check1120bg",
    "model": "qwen2.5-7b-instruct-q4_k_m",
    "exe": "cuda",
    "ngl": 0

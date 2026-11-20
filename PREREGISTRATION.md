@@ -348,3 +348,17 @@ buffers in 13 fully resident pilot runs.
   check of how the committed predictions behave when the machine state moves.
   (c) If the calibration state cannot be restored before the deadline, H1-H3
   are evaluated on day1 alone and this is reported as a deviation.
+- **Cause of the low CPU check values found (written on 2026-11-20, before test
+  session day2).** The low values came from how the checks were launched, not
+  from the machine. Every check of 19-20 November was started as a foreground
+  command of the assistant session in the editor, which keeps the editor
+  interface active while it waits; all calibration and test batches were
+  started as detached background jobs. The same two CPU-only runs, minutes
+  apart on 2026-11-20: foreground 15.37 and 7.22 tokens/s, background 18.57 and
+  8.58 (calibration 19.0/18.7 and 8.7/8.4); 6-thread read bandwidth 33.7-36.3
+  GB/s in the foreground, 38.6-39.9 in the background. The exploratory session
+  `state2_1120`, a background job, agrees with test day1 within about 2 % on
+  almost all configurations. Consequences: the machine state equals the
+  calibration state, so test session day2 is run now, as a background job like
+  every other confirmatory batch. `state2_1120` stays exploratory as declared
+  above and is not used for H1-H3. Decision (c) above is not needed.
