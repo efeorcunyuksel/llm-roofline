@@ -331,3 +331,20 @@ buffers in 13 fully resident pilot runs.
   memory clock of mechanism (i) is taken from the full-offload runs (section 4).
   Every run records its clocks; a session whose full-offload memory clock differs
   from the calibration sessions is reported as such.
+- **Test session day2 not yet run; CPU state of 2026-11-19 and 2026-11-20
+  (written on 2026-11-20 01:35, before the runs it announces).** On both nights
+  the laptop is in the same OEM mode as on the calibration nights and the GPU
+  matches (memory clock 8001 MHz, read bandwidth 243 GB/s against 244.5), but
+  the CPU side does not: 6-thread read bandwidth is 32-37 GB/s against 39.0-43.6
+  on 2026-11-17, and CPU-only tokens/s is 16-19 % lower (3B Q4_K_M 15.4 against
+  19.0 and 18.7; 7B Q4_K_M 7.1 against 8.7 and 8.4), at the same effective core
+  clock (about 3550 MHz). The cause is not identified (user activity, the
+  Windows power mode and background processes were ruled out). Decisions:
+  (a) the confirmatory test session day2 is not run in this state; it is run
+  only after the CPU-only check values return to the calibration range.
+  (b) An exploratory replica of the 55 test configurations is run on 2026-11-20
+  as phase `pilot`, session `state2_1120` (`config/state2_plan.json`). It is
+  never used for calibration or for H1-H3 and is reported separately, as a
+  check of how the committed predictions behave when the machine state moves.
+  (c) If the calibration state cannot be restored before the deadline, H1-H3
+  are evaluated on day1 alone and this is reported as a deviation.
