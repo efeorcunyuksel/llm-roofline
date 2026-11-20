@@ -1,0 +1,264 @@
+{
+  "batch_id": "20261120-011057_pilot_state2_1120",
+  "created": "2026-11-20T01:10:57+01:00",
+  "seed": 1795133457,
+  "phase": "pilot",
+  "recorded_phase": "pilot",
+  "session": "state2_1120",
+  "plan_file": "config/state2_plan.json",
+  "plan_sha256": "17e6dee8a62ce197d9ad84d1cee0bb12b0e59414941844a60c8367122002c699",
+  "argv": [
+    "scripts/run_bench.py",
+    "--phase",
+    "pilot",
+    "--session",
+    "state2_1120",
+    "--plan",
+    "config/state2_plan.json",
+    "--capture-load-log"
+  ],
+  "order": [
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl26/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl25/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl41/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl1/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl15/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl0/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl24/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl2/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl29/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl44/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl8/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl12/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl0/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl32/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl12/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl40/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl24/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl24/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl1/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl42/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl27/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl26/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl16/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl28/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl4/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl2/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl29/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl4/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl47/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl20/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl16/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl45/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl0/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl48/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl25/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl36/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl2/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl14/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl49/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl8/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl46/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl28/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl12/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl25/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl16/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl15/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl20/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl20/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl4/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl1/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl43/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl28/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q4_k_m/cuda/ngl27/t6",
+    "pilot/state2_1120/qwen2.5-7b-instruct-q8_0/cuda/ngl14/t6",
+    "pilot/state2_1120/qwen2.5-14b-instruct-q4_k_m/cuda/ngl8/t6"
+  ],
+  "monitor_pins": {
+    "gpu_burner": 17,
+    "nvidia_smi": 18,
+    "cpu_logger": 19
+  },
+  "fingerprint": {
+    "timestamp": "2026-11-20T01:10:57+01:00",
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13700H",
+    "logical_cpus": 20,
+    "repo_commit": "0ec079b",
+    "ram_bytes": 34087755776,
+    "on_ac_power": true,
+    "battery_percent": 100,
+    "cpu_topology": [
+      {
+        "core": 0,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          0,
+          1
+        ],
+        "type": "P"
+      },
+      {
+        "core": 1,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          2,
+          3
+        ],
+        "type": "P"
+      },
+      {
+        "core": 2,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          4,
+          5
+        ],
+        "type": "P"
+      },
+      {
+        "core": 3,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          6,
+          7
+        ],
+        "type": "P"
+      },
+      {
+        "core": 4,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          8,
+          9
+        ],
+        "type": "P"
+      },
+      {
+        "core": 5,
+        "efficiency_class": 1,
+        "smt": true,
+        "logical_cpus": [
+          10,
+          11
+        ],
+        "type": "P"
+      },
+      {
+        "core": 6,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          12
+        ],
+        "type": "E"
+      },
+      {
+        "core": 7,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          13
+        ],
+        "type": "E"
+      },
+      {
+        "core": 8,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          14
+        ],
+        "type": "E"
+      },
+      {
+        "core": 9,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          15
+        ],
+        "type": "E"
+      },
+      {
+        "core": 10,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          16
+        ],
+        "type": "E"
+      },
+      {
+        "core": 11,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          17
+        ],
+        "type": "E"
+      },
+      {
+        "core": 12,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          18
+        ],
+        "type": "E"
+      },
+      {
+        "core": 13,
+        "efficiency_class": 0,
+        "smt": false,
+        "logical_cpus": [
+          19
+        ],
+        "type": "E"
+      }
+    ],
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "driver_version": "617.14",
+      "memory.total": 8188,
+      "memory.used": 368,
+      "clocks.gr": 2370,
+      "clocks.sm": 2370,
+      "clocks.mem": 8001,
+      "clocks.max.sm": 3105,
+      "clocks.max.mem": 8001,
+      "power.draw": 18.09,
+      "power.limit": "[N/A]",
+      "temperature.gpu": 60,
+      "pstate": "P0",
+      "pcie.link.gen.current": 4,
+      "pcie.link.width.current": 8
+    },
+    "torch": "2.5.1+cu121",
+    "torch_cuda": "12.1",
+    "llama_cpp": {
+      "cpu": {
+        "exe": "C:\\Users\\ankal\\tools\\llama.cpp\\cpu\\llama-bench.exe",
+        "available": true,
+        "version": "0.9.0-dev",
+        "build_number": 12224,
+        "build_commit": "806b3c2be",
+        "compiler": "Clang 20.1.8 for Windows x86_64"
+      },
+      "cuda": {
+        "exe": "C:\\Users\\ankal\\tools\\llama.cpp\\cuda\\llama-bench.exe",
+        "available": true,
+        "version": "0.9.0-dev",
+        "build_number": 12224,
+        "build_commit": "806b3c2be",
+        "compiler": "Clang 20.1.8 for Windows x86_64"
+      }
+    }
+  }
+}

@@ -1,0 +1,1495 @@
+0.00.108.772 I llama_completion: llama backend init
+0.00.108.779 I llama_completion: load the model and apply lora adapter, if any
+0.00.144.967 I llama_model_loader: loaded meta data with 38 key-value pairs and 579 tensors from C:/Users/ankal/models/gguf/Qwen2.5-14B-Instruct-Q4_K_M.gguf (version GGUF V3 (latest))
+0.00.144.990 I llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+0.00.144.996 I llama_model_loader: - kv   0:                       general.architecture str              = qwen2
+0.00.144.996 I llama_model_loader: - kv   1:                               general.type str              = model
+0.00.144.999 I llama_model_loader: - kv   2:                               general.name str              = Qwen2.5 14B Instruct
+0.00.145.000 I llama_model_loader: - kv   3:                           general.finetune str              = Instruct
+0.00.145.001 I llama_model_loader: - kv   4:                           general.basename str              = Qwen2.5
+0.00.145.001 I llama_model_loader: - kv   5:                         general.size_label str              = 14B
+0.00.145.002 I llama_model_loader: - kv   6:                            general.license str              = apache-2.0
+0.00.145.005 I llama_model_loader: - kv   7:                       general.license.link str              = https://huggingface.co/Qwen/Qwen2.5-1...
+0.00.145.010 I llama_model_loader: - kv   8:                   general.base_model.count u32              = 1
+0.00.145.011 I llama_model_loader: - kv   9:                  general.base_model.0.name str              = Qwen2.5 14B
+0.00.145.012 I llama_model_loader: - kv  10:          general.base_model.0.organization str              = Qwen
+0.00.145.013 I llama_model_loader: - kv  11:              general.base_model.0.repo_url str              = https://huggingface.co/Qwen/Qwen2.5-14B
+0.00.145.018 I llama_model_loader: - kv  12:                               general.tags arr[str,2]       = ["chat", "text-generation"]
+0.00.145.019 I llama_model_loader: - kv  13:                          general.languages arr[str,1]       = ["en"]
+0.00.145.021 I llama_model_loader: - kv  14:                          qwen2.block_count u32              = 48
+0.00.145.021 I llama_model_loader: - kv  15:                       qwen2.context_length u32              = 32768
+0.00.145.022 I llama_model_loader: - kv  16:                     qwen2.embedding_length u32              = 5120
+0.00.145.022 I llama_model_loader: - kv  17:                  qwen2.feed_forward_length u32              = 13824
+0.00.145.023 I llama_model_loader: - kv  18:                 qwen2.attention.head_count u32              = 40
+0.00.145.023 I llama_model_loader: - kv  19:              qwen2.attention.head_count_kv u32              = 8
+0.00.145.027 I llama_model_loader: - kv  20:                       qwen2.rope.freq_base f32              = 1000000.000000
+0.00.145.029 I llama_model_loader: - kv  21:     qwen2.attention.layer_norm_rms_epsilon f32              = 0.000001
+0.00.145.030 I llama_model_loader: - kv  22:                          general.file_type u32              = 15
+0.00.145.030 I llama_model_loader: - kv  23:                       tokenizer.ggml.model str              = gpt2
+0.00.145.031 I llama_model_loader: - kv  24:                         tokenizer.ggml.pre str              = qwen2
+0.00.145.036 I llama_model_loader: - kv  25:                      tokenizer.ggml.tokens arr[str,152064]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+0.00.145.039 I llama_model_loader: - kv  26:                  tokenizer.ggml.token_type arr[i32,152064]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+0.00.145.041 I llama_model_loader: - kv  27:                      tokenizer.ggml.merges arr[str,151387]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+0.00.145.041 I llama_model_loader: - kv  28:                tokenizer.ggml.eos_token_id u32              = 151645
+0.00.145.042 I llama_model_loader: - kv  29:            tokenizer.ggml.padding_token_id u32              = 151643
+0.00.145.042 I llama_model_loader: - kv  30:                tokenizer.ggml.bos_token_id u32              = 151643
+0.00.145.043 I llama_model_loader: - kv  31:               tokenizer.ggml.add_bos_token bool             = false
+0.00.145.045 I llama_model_loader: - kv  32:                    tokenizer.chat_template str              = {%- if tools %}\n    {{- '<|im_start|>...
+0.00.145.046 I llama_model_loader: - kv  33:               general.quantization_version u32              = 2
+0.00.145.047 I llama_model_loader: - kv  34:                      quantize.imatrix.file str              = /models_out/Qwen2.5-14B-Instruct-GGUF...
+0.00.145.048 I llama_model_loader: - kv  35:                   quantize.imatrix.dataset str              = /training_dir/calibration_datav3.txt
+0.00.145.049 I llama_model_loader: - kv  36:             quantize.imatrix.entries_count i32              = 336
+0.00.145.049 I llama_model_loader: - kv  37:              quantize.imatrix.chunks_count i32              = 128
+0.00.145.051 I llama_model_loader: - type  f32:  241 tensors
+0.00.145.051 I llama_model_loader: - type q4_K:  289 tensors
+0.00.145.052 I llama_model_loader: - type q6_K:   49 tensors
+0.00.145.054 I print_info: file format = GGUF V3 (latest)
+0.00.145.054 I print_info: file type   = Q4_K - Medium
+0.00.145.056 I print_info: file size   = 8.37 GiB (4.87 BPW) 
+0.00.205.738 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 4060 Laptop GPU) (0000:01:00.0) - 7106 MiB free
+0.00.256.989 D init_tokenizer: initializing tokenizer for type 2
+0.00.264.154 I load: 0 unused tokens
+0.00.267.929 D load: control token: 151661 '<|fim_suffix|>' is not marked as EOG
+0.00.269.025 D load: control token: 151649 '<|box_end|>' is not marked as EOG
+0.00.273.365 D load: control token: 151647 '<|object_ref_end|>' is not marked as EOG
+0.00.274.251 D load: control token: 151654 '<|vision_pad|>' is not marked as EOG
+0.00.274.437 D load: control token: 151659 '<|fim_prefix|>' is not marked as EOG
+0.00.276.298 D load: control token: 151648 '<|box_start|>' is not marked as EOG
+0.00.277.766 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.279.189 D load: control token: 151644 '<|im_start|>' is not marked as EOG
+0.00.279.193 D load: control token: 151646 '<|object_ref_start|>' is not marked as EOG
+0.00.279.194 D load: control token: 151650 '<|quad_start|>' is not marked as EOG
+0.00.279.194 D load: control token: 151651 '<|quad_end|>' is not marked as EOG
+0.00.279.195 D load: control token: 151652 '<|vision_start|>' is not marked as EOG
+0.00.279.195 D load: control token: 151653 '<|vision_end|>' is not marked as EOG
+0.00.279.195 D load: control token: 151655 '<|image_pad|>' is not marked as EOG
+0.00.279.196 D load: control token: 151656 '<|video_pad|>' is not marked as EOG
+0.00.279.196 D load: control token: 151660 '<|fim_middle|>' is not marked as EOG
+0.00.281.128 I load: printing all EOG tokens:
+0.00.281.132 I load:   - 128247 ('</s>')
+0.00.281.133 I load:   - 151643 ('<|endoftext|>')
+0.00.281.133 I load:   - 151645 ('<|im_end|>')
+0.00.281.133 I load:   - 151662 ('<|fim_pad|>')
+0.00.281.134 I load:   - 151663 ('<|repo_name|>')
+0.00.281.134 I load:   - 151664 ('<|file_sep|>')
+0.00.281.385 I load: special tokens cache size = 23
+0.00.296.315 I load: token to piece cache size = 0.9310 MB
+0.00.296.334 I print_info: arch                  = qwen2
+0.00.296.335 I print_info: vocab_only            = 0
+0.00.296.335 I print_info: no_alloc              = 0
+0.00.296.336 I print_info: n_ctx_train           = 32768
+0.00.296.336 I print_info: n_embd_inp            = 5120
+0.00.296.336 I print_info: n_embd                = 5120
+0.00.296.337 I print_info: n_embd_out            = 5120
+0.00.296.337 I print_info: n_layer               = 48
+0.00.296.337 I print_info: n_layer_all           = 48
+0.00.296.374 I print_info: n_head                = 40
+0.00.296.377 I print_info: n_head_kv             = 8
+0.00.296.377 I print_info: n_rot                 = 128
+0.00.296.378 I print_info: n_swa                 = 0
+0.00.296.378 I print_info: is_swa_any            = 0
+0.00.296.378 I print_info: non_causal_type       = 0
+0.00.296.379 I print_info: n_embd_head_k         = 128
+0.00.296.379 I print_info: n_embd_head_v         = 128
+0.00.296.381 I print_info: n_gqa                 = 5
+0.00.296.383 I print_info: n_embd_k_gqa          = 1024
+0.00.296.384 I print_info: n_embd_v_gqa          = 1024
+0.00.296.386 I print_info: f_norm_eps            = 0.0e+00
+0.00.296.387 I print_info: f_norm_rms_eps        = 1.0e-06
+0.00.296.387 I print_info: f_clamp_kqv           = 0.0e+00
+0.00.296.387 I print_info: f_max_alibi_bias      = 0.0e+00
+0.00.296.388 I print_info: f_logit_scale         = 0.0e+00
+0.00.296.388 I print_info: f_attn_scale          = 0.0e+00
+0.00.296.389 I print_info: f_attn_value_scale    = 0.0000
+0.00.296.391 I print_info: n_ff                  = 13824
+0.00.296.392 I print_info: n_expert              = 0
+0.00.296.392 I print_info: n_expert_used         = 0
+0.00.296.392 I print_info: n_expert_groups       = 0
+0.00.296.393 I print_info: n_group_used          = 0
+0.00.296.393 I print_info: causal attn           = 1
+0.00.296.393 I print_info: pooling type          = -1
+0.00.296.394 I print_info: rope type             = 2
+0.00.296.394 I print_info: rope scaling          = linear
+0.00.296.395 I print_info: freq_base_train       = 1000000.0
+0.00.296.397 I print_info: freq_scale_train      = 1
+0.00.296.397 I print_info: n_ctx_orig_yarn       = 32768
+0.00.296.397 I print_info: rope_yarn_log_mul     = 0.0000
+0.00.296.398 I print_info: rope_finetuned        = unknown
+0.00.296.399 I print_info: model type            = 14B
+0.00.296.400 I print_info: model params          = 14.77 B
+0.00.296.400 I print_info: general.name          = Qwen2.5 14B Instruct
+0.00.296.401 I print_info: vocab type            = BPE
+0.00.296.401 I print_info: n_vocab               = 152064
+0.00.296.402 I print_info: n_merges              = 151387
+0.00.296.402 I print_info: BOS token             = 151643 '<|endoftext|>'
+0.00.296.403 I print_info: EOS token             = 151645 '<|im_end|>'
+0.00.296.403 I print_info: EOT token             = 151645 '<|im_end|>'
+0.00.296.404 I print_info: PAD token             = 151643 '<|endoftext|>'
+0.00.296.404 I print_info: LF token              = 198 'Ċ'
+0.00.296.405 I print_info: FIM PRE token         = 151659 '<|fim_prefix|>'
+0.00.296.405 I print_info: FIM SUF token         = 151661 '<|fim_suffix|>'
+0.00.296.406 I print_info: FIM MID token         = 151660 '<|fim_middle|>'
+0.00.296.406 I print_info: FIM PAD token         = 151662 '<|fim_pad|>'
+0.00.296.407 I print_info: FIM REP token         = 151663 '<|repo_name|>'
+0.00.296.407 I print_info: FIM SEP token         = 151664 '<|file_sep|>'
+0.00.296.408 I print_info: EOG token             = 128247 '</s>'
+0.00.296.408 I print_info: EOG token             = 151643 '<|endoftext|>'
+0.00.296.409 I print_info: EOG token             = 151645 '<|im_end|>'
+0.00.296.409 I print_info: EOG token             = 151662 '<|fim_pad|>'
+0.00.296.410 I print_info: EOG token             = 151663 '<|repo_name|>'
+0.00.296.410 I print_info: EOG token             = 151664 '<|file_sep|>'
+0.00.296.411 I print_info: max token length      = 256
+0.00.296.445 I load_tensors: loading model tensors, this can take a while... (load_mode = mmap)
+0.00.296.568 D load_tensors: layer   0 assigned to device CPU, is_swa = 0
+0.00.296.570 D load_tensors: layer   1 assigned to device CUDA0, is_swa = 0
+0.00.296.571 D load_tensors: layer   2 assigned to device CUDA0, is_swa = 0
+0.00.296.571 D load_tensors: layer   3 assigned to device CUDA0, is_swa = 0
+0.00.296.572 D load_tensors: layer   4 assigned to device CUDA0, is_swa = 0
+0.00.296.572 D load_tensors: layer   5 assigned to device CUDA0, is_swa = 0
+0.00.296.573 D load_tensors: layer   6 assigned to device CUDA0, is_swa = 0
+0.00.296.573 D load_tensors: layer   7 assigned to device CUDA0, is_swa = 0
+0.00.296.574 D load_tensors: layer   8 assigned to device CUDA0, is_swa = 0
+0.00.296.574 D load_tensors: layer   9 assigned to device CUDA0, is_swa = 0
+0.00.296.575 D load_tensors: layer  10 assigned to device CUDA0, is_swa = 0
+0.00.296.575 D load_tensors: layer  11 assigned to device CUDA0, is_swa = 0
+0.00.296.576 D load_tensors: layer  12 assigned to device CUDA0, is_swa = 0
+0.00.296.576 D load_tensors: layer  13 assigned to device CUDA0, is_swa = 0
+0.00.296.577 D load_tensors: layer  14 assigned to device CUDA0, is_swa = 0
+0.00.296.577 D load_tensors: layer  15 assigned to device CUDA0, is_swa = 0
+0.00.296.578 D load_tensors: layer  16 assigned to device CUDA0, is_swa = 0
+0.00.296.578 D load_tensors: layer  17 assigned to device CUDA0, is_swa = 0
+0.00.296.579 D load_tensors: layer  18 assigned to device CUDA0, is_swa = 0
+0.00.296.579 D load_tensors: layer  19 assigned to device CUDA0, is_swa = 0
+0.00.296.580 D load_tensors: layer  20 assigned to device CUDA0, is_swa = 0
+0.00.296.581 D load_tensors: layer  21 assigned to device CUDA0, is_swa = 0
+0.00.296.582 D load_tensors: layer  22 assigned to device CUDA0, is_swa = 0
+0.00.296.583 D load_tensors: layer  23 assigned to device CUDA0, is_swa = 0
+0.00.296.584 D load_tensors: layer  24 assigned to device CUDA0, is_swa = 0
+0.00.296.585 D load_tensors: layer  25 assigned to device CUDA0, is_swa = 0
+0.00.296.586 D load_tensors: layer  26 assigned to device CUDA0, is_swa = 0
+0.00.296.587 D load_tensors: layer  27 assigned to device CUDA0, is_swa = 0
+0.00.296.588 D load_tensors: layer  28 assigned to device CUDA0, is_swa = 0
+0.00.296.589 D load_tensors: layer  29 assigned to device CUDA0, is_swa = 0
+0.00.296.590 D load_tensors: layer  30 assigned to device CUDA0, is_swa = 0
+0.00.296.591 D load_tensors: layer  31 assigned to device CUDA0, is_swa = 0
+0.00.296.592 D load_tensors: layer  32 assigned to device CUDA0, is_swa = 0
+0.00.296.592 D load_tensors: layer  33 assigned to device CUDA0, is_swa = 0
+0.00.296.593 D load_tensors: layer  34 assigned to device CUDA0, is_swa = 0
+0.00.296.593 D load_tensors: layer  35 assigned to device CUDA0, is_swa = 0
+0.00.296.594 D load_tensors: layer  36 assigned to device CUDA0, is_swa = 0
+0.00.296.595 D load_tensors: layer  37 assigned to device CUDA0, is_swa = 0
+0.00.296.596 D load_tensors: layer  38 assigned to device CUDA0, is_swa = 0
+0.00.296.597 D load_tensors: layer  39 assigned to device CUDA0, is_swa = 0
+0.00.296.598 D load_tensors: layer  40 assigned to device CUDA0, is_swa = 0
+0.00.296.599 D load_tensors: layer  41 assigned to device CUDA0, is_swa = 0
+0.00.296.600 D load_tensors: layer  42 assigned to device CUDA0, is_swa = 0
+0.00.296.601 D load_tensors: layer  43 assigned to device CUDA0, is_swa = 0
+0.00.296.601 D load_tensors: layer  44 assigned to device CUDA0, is_swa = 0
+0.00.296.602 D load_tensors: layer  45 assigned to device CUDA0, is_swa = 0
+0.00.296.602 D load_tensors: layer  46 assigned to device CUDA0, is_swa = 0
+0.00.296.603 D load_tensors: layer  47 assigned to device CUDA0, is_swa = 0
+0.00.296.604 D load_tensors: layer  48 assigned to device CUDA0, is_swa = 0
+0.00.296.690 D create_tensor: loading tensor token_embd.weight
+0.00.296.733 D create_tensor: loading tensor output_norm.weight
+0.00.296.756 D create_tensor: loading tensor output.weight
+0.00.296.766 D create_tensor: loading tensor output.bias
+0.00.296.771 D create_tensor: loading tensor blk.0.attn_norm.weight
+0.00.296.787 D create_tensor: loading tensor blk.0.attn_qkv.weight
+0.00.296.794 D create_tensor: loading tensor blk.0.attn_q.weight
+0.00.296.803 D create_tensor: loading tensor blk.0.attn_k.weight
+0.00.296.812 D create_tensor: loading tensor blk.0.attn_v.weight
+0.00.296.821 D create_tensor: loading tensor blk.0.attn_q.bias
+0.00.296.830 D create_tensor: loading tensor blk.0.attn_k.bias
+0.00.296.840 D create_tensor: loading tensor blk.0.attn_v.bias
+0.00.296.847 D create_tensor: loading tensor blk.0.attn_output.weight
+0.00.296.856 D create_tensor: loading tensor blk.0.ffn_norm.weight
+0.00.296.865 D create_tensor: loading tensor blk.0.ffn_gate.weight
+0.00.296.875 D create_tensor: loading tensor blk.0.ffn_down.weight
+0.00.296.882 D create_tensor: loading tensor blk.0.ffn_up.weight
+0.00.296.888 D create_tensor: loading tensor blk.1.attn_norm.weight
+0.00.296.895 D create_tensor: loading tensor blk.1.attn_qkv.weight
+0.00.296.900 D create_tensor: loading tensor blk.1.attn_q.weight
+0.00.296.906 D create_tensor: loading tensor blk.1.attn_k.weight
+0.00.296.912 D create_tensor: loading tensor blk.1.attn_v.weight
+0.00.296.918 D create_tensor: loading tensor blk.1.attn_q.bias
+0.00.296.924 D create_tensor: loading tensor blk.1.attn_k.bias
+0.00.296.929 D create_tensor: loading tensor blk.1.attn_v.bias
+0.00.296.935 D create_tensor: loading tensor blk.1.attn_output.weight
+0.00.296.941 D create_tensor: loading tensor blk.1.ffn_norm.weight
+0.00.296.947 D create_tensor: loading tensor blk.1.ffn_gate.weight
+0.00.296.953 D create_tensor: loading tensor blk.1.ffn_down.weight
+0.00.296.959 D create_tensor: loading tensor blk.1.ffn_up.weight
+0.00.296.965 D create_tensor: loading tensor blk.2.attn_norm.weight
+0.00.296.972 D create_tensor: loading tensor blk.2.attn_qkv.weight
+0.00.296.977 D create_tensor: loading tensor blk.2.attn_q.weight
+0.00.296.982 D create_tensor: loading tensor blk.2.attn_k.weight
+0.00.296.988 D create_tensor: loading tensor blk.2.attn_v.weight
+0.00.296.994 D create_tensor: loading tensor blk.2.attn_q.bias
+0.00.297.002 D create_tensor: loading tensor blk.2.attn_k.bias
+0.00.297.008 D create_tensor: loading tensor blk.2.attn_v.bias
+0.00.297.013 D create_tensor: loading tensor blk.2.attn_output.weight
+0.00.297.019 D create_tensor: loading tensor blk.2.ffn_norm.weight
+0.00.297.025 D create_tensor: loading tensor blk.2.ffn_gate.weight
+0.00.297.031 D create_tensor: loading tensor blk.2.ffn_down.weight
+0.00.297.037 D create_tensor: loading tensor blk.2.ffn_up.weight
+0.00.297.042 D create_tensor: loading tensor blk.3.attn_norm.weight
+0.00.297.049 D create_tensor: loading tensor blk.3.attn_qkv.weight
+0.00.297.054 D create_tensor: loading tensor blk.3.attn_q.weight
+0.00.297.059 D create_tensor: loading tensor blk.3.attn_k.weight
+0.00.297.065 D create_tensor: loading tensor blk.3.attn_v.weight
+0.00.297.072 D create_tensor: loading tensor blk.3.attn_q.bias
+0.00.297.078 D create_tensor: loading tensor blk.3.attn_k.bias
+0.00.297.083 D create_tensor: loading tensor blk.3.attn_v.bias
+0.00.297.089 D create_tensor: loading tensor blk.3.attn_output.weight
+0.00.297.095 D create_tensor: loading tensor blk.3.ffn_norm.weight
+0.00.297.101 D create_tensor: loading tensor blk.3.ffn_gate.weight
+0.00.297.107 D create_tensor: loading tensor blk.3.ffn_down.weight
+0.00.297.113 D create_tensor: loading tensor blk.3.ffn_up.weight
+0.00.297.119 D create_tensor: loading tensor blk.4.attn_norm.weight
+0.00.297.125 D create_tensor: loading tensor blk.4.attn_qkv.weight
+0.00.297.130 D create_tensor: loading tensor blk.4.attn_q.weight
+0.00.297.136 D create_tensor: loading tensor blk.4.attn_k.weight
+0.00.297.141 D create_tensor: loading tensor blk.4.attn_v.weight
+0.00.297.149 D create_tensor: loading tensor blk.4.attn_q.bias
+0.00.297.155 D create_tensor: loading tensor blk.4.attn_k.bias
+0.00.297.161 D create_tensor: loading tensor blk.4.attn_v.bias
+0.00.297.166 D create_tensor: loading tensor blk.4.attn_output.weight
+0.00.297.172 D create_tensor: loading tensor blk.4.ffn_norm.weight
+0.00.297.178 D create_tensor: loading tensor blk.4.ffn_gate.weight
+0.00.297.185 D create_tensor: loading tensor blk.4.ffn_down.weight
+0.00.297.191 D create_tensor: loading tensor blk.4.ffn_up.weight
+0.00.297.198 D create_tensor: loading tensor blk.5.attn_norm.weight
+0.00.297.204 D create_tensor: loading tensor blk.5.attn_qkv.weight
+0.00.297.210 D create_tensor: loading tensor blk.5.attn_q.weight
+0.00.297.216 D create_tensor: loading tensor blk.5.attn_k.weight
+0.00.297.226 D create_tensor: loading tensor blk.5.attn_v.weight
+0.00.297.233 D create_tensor: loading tensor blk.5.attn_q.bias
+0.00.297.239 D create_tensor: loading tensor blk.5.attn_k.bias
+0.00.297.245 D create_tensor: loading tensor blk.5.attn_v.bias
+0.00.297.251 D create_tensor: loading tensor blk.5.attn_output.weight
+0.00.297.257 D create_tensor: loading tensor blk.5.ffn_norm.weight
+0.00.297.264 D create_tensor: loading tensor blk.5.ffn_gate.weight
+0.00.297.270 D create_tensor: loading tensor blk.5.ffn_down.weight
+0.00.297.276 D create_tensor: loading tensor blk.5.ffn_up.weight
+0.00.297.282 D create_tensor: loading tensor blk.6.attn_norm.weight
+0.00.297.288 D create_tensor: loading tensor blk.6.attn_qkv.weight
+0.00.297.294 D create_tensor: loading tensor blk.6.attn_q.weight
+0.00.297.302 D create_tensor: loading tensor blk.6.attn_k.weight
+0.00.297.308 D create_tensor: loading tensor blk.6.attn_v.weight
+0.00.297.315 D create_tensor: loading tensor blk.6.attn_q.bias
+0.00.297.321 D create_tensor: loading tensor blk.6.attn_k.bias
+0.00.297.327 D create_tensor: loading tensor blk.6.attn_v.bias
+0.00.297.333 D create_tensor: loading tensor blk.6.attn_output.weight
+0.00.297.340 D create_tensor: loading tensor blk.6.ffn_norm.weight
+0.00.297.346 D create_tensor: loading tensor blk.6.ffn_gate.weight
+0.00.297.351 D create_tensor: loading tensor blk.6.ffn_down.weight
+0.00.297.358 D create_tensor: loading tensor blk.6.ffn_up.weight
+0.00.297.364 D create_tensor: loading tensor blk.7.attn_norm.weight
+0.00.297.372 D create_tensor: loading tensor blk.7.attn_qkv.weight
+0.00.297.377 D create_tensor: loading tensor blk.7.attn_q.weight
+0.00.297.383 D create_tensor: loading tensor blk.7.attn_k.weight
+0.00.297.389 D create_tensor: loading tensor blk.7.attn_v.weight
+0.00.297.395 D create_tensor: loading tensor blk.7.attn_q.bias
+0.00.297.401 D create_tensor: loading tensor blk.7.attn_k.bias
+0.00.297.407 D create_tensor: loading tensor blk.7.attn_v.bias
+0.00.297.413 D create_tensor: loading tensor blk.7.attn_output.weight
+0.00.297.419 D create_tensor: loading tensor blk.7.ffn_norm.weight
+0.00.297.425 D create_tensor: loading tensor blk.7.ffn_gate.weight
+0.00.297.431 D create_tensor: loading tensor blk.7.ffn_down.weight
+0.00.297.437 D create_tensor: loading tensor blk.7.ffn_up.weight
+0.00.297.445 D create_tensor: loading tensor blk.8.attn_norm.weight
+0.00.297.451 D create_tensor: loading tensor blk.8.attn_qkv.weight
+0.00.297.456 D create_tensor: loading tensor blk.8.attn_q.weight
+0.00.297.462 D create_tensor: loading tensor blk.8.attn_k.weight
+0.00.297.468 D create_tensor: loading tensor blk.8.attn_v.weight
+0.00.297.474 D create_tensor: loading tensor blk.8.attn_q.bias
+0.00.297.480 D create_tensor: loading tensor blk.8.attn_k.bias
+0.00.297.486 D create_tensor: loading tensor blk.8.attn_v.bias
+0.00.297.492 D create_tensor: loading tensor blk.8.attn_output.weight
+0.00.297.497 D create_tensor: loading tensor blk.8.ffn_norm.weight
+0.00.297.504 D create_tensor: loading tensor blk.8.ffn_gate.weight
+0.00.297.510 D create_tensor: loading tensor blk.8.ffn_down.weight
+0.00.297.518 D create_tensor: loading tensor blk.8.ffn_up.weight
+0.00.297.525 D create_tensor: loading tensor blk.9.attn_norm.weight
+0.00.297.531 D create_tensor: loading tensor blk.9.attn_qkv.weight
+0.00.297.537 D create_tensor: loading tensor blk.9.attn_q.weight
+0.00.297.543 D create_tensor: loading tensor blk.9.attn_k.weight
+0.00.297.549 D create_tensor: loading tensor blk.9.attn_v.weight
+0.00.297.556 D create_tensor: loading tensor blk.9.attn_q.bias
+0.00.297.562 D create_tensor: loading tensor blk.9.attn_k.bias
+0.00.297.568 D create_tensor: loading tensor blk.9.attn_v.bias
+0.00.297.574 D create_tensor: loading tensor blk.9.attn_output.weight
+0.00.297.580 D create_tensor: loading tensor blk.9.ffn_norm.weight
+0.00.297.587 D create_tensor: loading tensor blk.9.ffn_gate.weight
+0.00.297.596 D create_tensor: loading tensor blk.9.ffn_down.weight
+0.00.297.603 D create_tensor: loading tensor blk.9.ffn_up.weight
+0.00.297.611 D create_tensor: loading tensor blk.10.attn_norm.weight
+0.00.297.618 D create_tensor: loading tensor blk.10.attn_qkv.weight
+0.00.297.623 D create_tensor: loading tensor blk.10.attn_q.weight
+0.00.297.630 D create_tensor: loading tensor blk.10.attn_k.weight
+0.00.297.636 D create_tensor: loading tensor blk.10.attn_v.weight
+0.00.297.642 D create_tensor: loading tensor blk.10.attn_q.bias
+0.00.297.649 D create_tensor: loading tensor blk.10.attn_k.bias
+0.00.297.655 D create_tensor: loading tensor blk.10.attn_v.bias
+0.00.297.661 D create_tensor: loading tensor blk.10.attn_output.weight
+0.00.297.668 D create_tensor: loading tensor blk.10.ffn_norm.weight
+0.00.297.675 D create_tensor: loading tensor blk.10.ffn_gate.weight
+0.00.297.681 D create_tensor: loading tensor blk.10.ffn_down.weight
+0.00.297.689 D create_tensor: loading tensor blk.10.ffn_up.weight
+0.00.297.696 D create_tensor: loading tensor blk.11.attn_norm.weight
+0.00.297.702 D create_tensor: loading tensor blk.11.attn_qkv.weight
+0.00.297.707 D create_tensor: loading tensor blk.11.attn_q.weight
+0.00.297.712 D create_tensor: loading tensor blk.11.attn_k.weight
+0.00.297.718 D create_tensor: loading tensor blk.11.attn_v.weight
+0.00.297.723 D create_tensor: loading tensor blk.11.attn_q.bias
+0.00.297.729 D create_tensor: loading tensor blk.11.attn_k.bias
+0.00.297.735 D create_tensor: loading tensor blk.11.attn_v.bias
+0.00.297.740 D create_tensor: loading tensor blk.11.attn_output.weight
+0.00.297.746 D create_tensor: loading tensor blk.11.ffn_norm.weight
+0.00.297.754 D create_tensor: loading tensor blk.11.ffn_gate.weight
+0.00.297.760 D create_tensor: loading tensor blk.11.ffn_down.weight
+0.00.297.766 D create_tensor: loading tensor blk.11.ffn_up.weight
+0.00.297.772 D create_tensor: loading tensor blk.12.attn_norm.weight
+0.00.297.778 D create_tensor: loading tensor blk.12.attn_qkv.weight
+0.00.297.783 D create_tensor: loading tensor blk.12.attn_q.weight
+0.00.297.788 D create_tensor: loading tensor blk.12.attn_k.weight
+0.00.297.794 D create_tensor: loading tensor blk.12.attn_v.weight
+0.00.297.800 D create_tensor: loading tensor blk.12.attn_q.bias
+0.00.297.805 D create_tensor: loading tensor blk.12.attn_k.bias
+0.00.297.811 D create_tensor: loading tensor blk.12.attn_v.bias
+0.00.297.816 D create_tensor: loading tensor blk.12.attn_output.weight
+0.00.297.823 D create_tensor: loading tensor blk.12.ffn_norm.weight
+0.00.297.829 D create_tensor: loading tensor blk.12.ffn_gate.weight
+0.00.297.835 D create_tensor: loading tensor blk.12.ffn_down.weight
+0.00.297.841 D create_tensor: loading tensor blk.12.ffn_up.weight
+0.00.297.846 D create_tensor: loading tensor blk.13.attn_norm.weight
+0.00.297.852 D create_tensor: loading tensor blk.13.attn_qkv.weight
+0.00.297.857 D create_tensor: loading tensor blk.13.attn_q.weight
+0.00.297.862 D create_tensor: loading tensor blk.13.attn_k.weight
+0.00.297.867 D create_tensor: loading tensor blk.13.attn_v.weight
+0.00.297.873 D create_tensor: loading tensor blk.13.attn_q.bias
+0.00.297.879 D create_tensor: loading tensor blk.13.attn_k.bias
+0.00.297.884 D create_tensor: loading tensor blk.13.attn_v.bias
+0.00.297.891 D create_tensor: loading tensor blk.13.attn_output.weight
+0.00.297.897 D create_tensor: loading tensor blk.13.ffn_norm.weight
+0.00.297.902 D create_tensor: loading tensor blk.13.ffn_gate.weight
+0.00.297.908 D create_tensor: loading tensor blk.13.ffn_down.weight
+0.00.297.913 D create_tensor: loading tensor blk.13.ffn_up.weight
+0.00.297.919 D create_tensor: loading tensor blk.14.attn_norm.weight
+0.00.297.925 D create_tensor: loading tensor blk.14.attn_qkv.weight
+0.00.297.930 D create_tensor: loading tensor blk.14.attn_q.weight
+0.00.297.935 D create_tensor: loading tensor blk.14.attn_k.weight
+0.00.297.941 D create_tensor: loading tensor blk.14.attn_v.weight
+0.00.297.947 D create_tensor: loading tensor blk.14.attn_q.bias
+0.00.297.952 D create_tensor: loading tensor blk.14.attn_k.bias
+0.00.297.959 D create_tensor: loading tensor blk.14.attn_v.bias
+0.00.297.964 D create_tensor: loading tensor blk.14.attn_output.weight
+0.00.297.970 D create_tensor: loading tensor blk.14.ffn_norm.weight
+0.00.297.975 D create_tensor: loading tensor blk.14.ffn_gate.weight
+0.00.297.981 D create_tensor: loading tensor blk.14.ffn_down.weight
+0.00.297.986 D create_tensor: loading tensor blk.14.ffn_up.weight
+0.00.297.992 D create_tensor: loading tensor blk.15.attn_norm.weight
+0.00.297.997 D create_tensor: loading tensor blk.15.attn_qkv.weight
+0.00.298.002 D create_tensor: loading tensor blk.15.attn_q.weight
+0.00.298.008 D create_tensor: loading tensor blk.15.attn_k.weight
+0.00.298.013 D create_tensor: loading tensor blk.15.attn_v.weight
+0.00.298.019 D create_tensor: loading tensor blk.15.attn_q.bias
+0.00.298.026 D create_tensor: loading tensor blk.15.attn_k.bias
+0.00.298.031 D create_tensor: loading tensor blk.15.attn_v.bias
+0.00.298.036 D create_tensor: loading tensor blk.15.attn_output.weight
+0.00.298.042 D create_tensor: loading tensor blk.15.ffn_norm.weight
+0.00.298.048 D create_tensor: loading tensor blk.15.ffn_gate.weight
+0.00.298.054 D create_tensor: loading tensor blk.15.ffn_down.weight
+0.00.298.060 D create_tensor: loading tensor blk.15.ffn_up.weight
+0.00.298.066 D create_tensor: loading tensor blk.16.attn_norm.weight
+0.00.298.072 D create_tensor: loading tensor blk.16.attn_qkv.weight
+0.00.298.077 D create_tensor: loading tensor blk.16.attn_q.weight
+0.00.298.083 D create_tensor: loading tensor blk.16.attn_k.weight
+0.00.298.089 D create_tensor: loading tensor blk.16.attn_v.weight
+0.00.298.096 D create_tensor: loading tensor blk.16.attn_q.bias
+0.00.298.102 D create_tensor: loading tensor blk.16.attn_k.bias
+0.00.298.109 D create_tensor: loading tensor blk.16.attn_v.bias
+0.00.298.114 D create_tensor: loading tensor blk.16.attn_output.weight
+0.00.298.120 D create_tensor: loading tensor blk.16.ffn_norm.weight
+0.00.298.126 D create_tensor: loading tensor blk.16.ffn_gate.weight
+0.00.298.132 D create_tensor: loading tensor blk.16.ffn_down.weight
+0.00.298.138 D create_tensor: loading tensor blk.16.ffn_up.weight
+0.00.298.144 D create_tensor: loading tensor blk.17.attn_norm.weight
+0.00.298.150 D create_tensor: loading tensor blk.17.attn_qkv.weight
+0.00.298.155 D create_tensor: loading tensor blk.17.attn_q.weight
+0.00.298.161 D create_tensor: loading tensor blk.17.attn_k.weight
+0.00.298.168 D create_tensor: loading tensor blk.17.attn_v.weight
+0.00.298.174 D create_tensor: loading tensor blk.17.attn_q.bias
+0.00.298.180 D create_tensor: loading tensor blk.17.attn_k.bias
+0.00.298.185 D create_tensor: loading tensor blk.17.attn_v.bias
+0.00.298.191 D create_tensor: loading tensor blk.17.attn_output.weight
+0.00.298.197 D create_tensor: loading tensor blk.17.ffn_norm.weight
+0.00.298.203 D create_tensor: loading tensor blk.17.ffn_gate.weight
+0.00.298.209 D create_tensor: loading tensor blk.17.ffn_down.weight
+0.00.298.215 D create_tensor: loading tensor blk.17.ffn_up.weight
+0.00.298.222 D create_tensor: loading tensor blk.18.attn_norm.weight
+0.00.298.228 D create_tensor: loading tensor blk.18.attn_qkv.weight
+0.00.298.233 D create_tensor: loading tensor blk.18.attn_q.weight
+0.00.298.239 D create_tensor: loading tensor blk.18.attn_k.weight
+0.00.298.246 D create_tensor: loading tensor blk.18.attn_v.weight
+0.00.298.253 D create_tensor: loading tensor blk.18.attn_q.bias
+0.00.298.258 D create_tensor: loading tensor blk.18.attn_k.bias
+0.00.298.264 D create_tensor: loading tensor blk.18.attn_v.bias
+0.00.298.270 D create_tensor: loading tensor blk.18.attn_output.weight
+0.00.298.276 D create_tensor: loading tensor blk.18.ffn_norm.weight
+0.00.298.282 D create_tensor: loading tensor blk.18.ffn_gate.weight
+0.00.298.289 D create_tensor: loading tensor blk.18.ffn_down.weight
+0.00.298.295 D create_tensor: loading tensor blk.18.ffn_up.weight
+0.00.298.301 D create_tensor: loading tensor blk.19.attn_norm.weight
+0.00.298.308 D create_tensor: loading tensor blk.19.attn_qkv.weight
+0.00.298.313 D create_tensor: loading tensor blk.19.attn_q.weight
+0.00.298.320 D create_tensor: loading tensor blk.19.attn_k.weight
+0.00.298.326 D create_tensor: loading tensor blk.19.attn_v.weight
+0.00.298.333 D create_tensor: loading tensor blk.19.attn_q.bias
+0.00.298.339 D create_tensor: loading tensor blk.19.attn_k.bias
+0.00.298.345 D create_tensor: loading tensor blk.19.attn_v.bias
+0.00.298.350 D create_tensor: loading tensor blk.19.attn_output.weight
+0.00.298.356 D create_tensor: loading tensor blk.19.ffn_norm.weight
+0.00.298.362 D create_tensor: loading tensor blk.19.ffn_gate.weight
+0.00.298.368 D create_tensor: loading tensor blk.19.ffn_down.weight
+0.00.298.374 D create_tensor: loading tensor blk.19.ffn_up.weight
+0.00.298.380 D create_tensor: loading tensor blk.20.attn_norm.weight
+0.00.298.388 D create_tensor: loading tensor blk.20.attn_qkv.weight
+0.00.298.393 D create_tensor: loading tensor blk.20.attn_q.weight
+0.00.298.399 D create_tensor: loading tensor blk.20.attn_k.weight
+0.00.298.405 D create_tensor: loading tensor blk.20.attn_v.weight
+0.00.298.411 D create_tensor: loading tensor blk.20.attn_q.bias
+0.00.298.416 D create_tensor: loading tensor blk.20.attn_k.bias
+0.00.298.422 D create_tensor: loading tensor blk.20.attn_v.bias
+0.00.298.428 D create_tensor: loading tensor blk.20.attn_output.weight
+0.00.298.434 D create_tensor: loading tensor blk.20.ffn_norm.weight
+0.00.298.440 D create_tensor: loading tensor blk.20.ffn_gate.weight
+0.00.298.446 D create_tensor: loading tensor blk.20.ffn_down.weight
+0.00.298.452 D create_tensor: loading tensor blk.20.ffn_up.weight
+0.00.298.460 D create_tensor: loading tensor blk.21.attn_norm.weight
+0.00.298.466 D create_tensor: loading tensor blk.21.attn_qkv.weight
+0.00.298.471 D create_tensor: loading tensor blk.21.attn_q.weight
+0.00.298.477 D create_tensor: loading tensor blk.21.attn_k.weight
+0.00.298.493 D create_tensor: loading tensor blk.21.attn_v.weight
+0.00.298.500 D create_tensor: loading tensor blk.21.attn_q.bias
+0.00.298.506 D create_tensor: loading tensor blk.21.attn_k.bias
+0.00.298.512 D create_tensor: loading tensor blk.21.attn_v.bias
+0.00.298.518 D create_tensor: loading tensor blk.21.attn_output.weight
+0.00.298.524 D create_tensor: loading tensor blk.21.ffn_norm.weight
+0.00.298.530 D create_tensor: loading tensor blk.21.ffn_gate.weight
+0.00.298.536 D create_tensor: loading tensor blk.21.ffn_down.weight
+0.00.298.544 D create_tensor: loading tensor blk.21.ffn_up.weight
+0.00.298.550 D create_tensor: loading tensor blk.22.attn_norm.weight
+0.00.298.556 D create_tensor: loading tensor blk.22.attn_qkv.weight
+0.00.298.562 D create_tensor: loading tensor blk.22.attn_q.weight
+0.00.298.568 D create_tensor: loading tensor blk.22.attn_k.weight
+0.00.298.573 D create_tensor: loading tensor blk.22.attn_v.weight
+0.00.298.580 D create_tensor: loading tensor blk.22.attn_q.bias
+0.00.298.586 D create_tensor: loading tensor blk.22.attn_k.bias
+0.00.298.591 D create_tensor: loading tensor blk.22.attn_v.bias
+0.00.298.597 D create_tensor: loading tensor blk.22.attn_output.weight
+0.00.298.603 D create_tensor: loading tensor blk.22.ffn_norm.weight
+0.00.298.609 D create_tensor: loading tensor blk.22.ffn_gate.weight
+0.00.298.617 D create_tensor: loading tensor blk.22.ffn_down.weight
+0.00.298.623 D create_tensor: loading tensor blk.22.ffn_up.weight
+0.00.298.629 D create_tensor: loading tensor blk.23.attn_norm.weight
+0.00.298.636 D create_tensor: loading tensor blk.23.attn_qkv.weight
+0.00.298.641 D create_tensor: loading tensor blk.23.attn_q.weight
+0.00.298.647 D create_tensor: loading tensor blk.23.attn_k.weight
+0.00.298.653 D create_tensor: loading tensor blk.23.attn_v.weight
+0.00.298.659 D create_tensor: loading tensor blk.23.attn_q.bias
+0.00.298.665 D create_tensor: loading tensor blk.23.attn_k.bias
+0.00.298.672 D create_tensor: loading tensor blk.23.attn_v.bias
+0.00.298.677 D create_tensor: loading tensor blk.23.attn_output.weight
+0.00.298.683 D create_tensor: loading tensor blk.23.ffn_norm.weight
+0.00.298.691 D create_tensor: loading tensor blk.23.ffn_gate.weight
+0.00.298.697 D create_tensor: loading tensor blk.23.ffn_down.weight
+0.00.298.703 D create_tensor: loading tensor blk.23.ffn_up.weight
+0.00.298.709 D create_tensor: loading tensor blk.24.attn_norm.weight
+0.00.298.715 D create_tensor: loading tensor blk.24.attn_qkv.weight
+0.00.298.721 D create_tensor: loading tensor blk.24.attn_q.weight
+0.00.298.727 D create_tensor: loading tensor blk.24.attn_k.weight
+0.00.298.733 D create_tensor: loading tensor blk.24.attn_v.weight
+0.00.298.739 D create_tensor: loading tensor blk.24.attn_q.bias
+0.00.298.745 D create_tensor: loading tensor blk.24.attn_k.bias
+0.00.298.750 D create_tensor: loading tensor blk.24.attn_v.bias
+0.00.298.756 D create_tensor: loading tensor blk.24.attn_output.weight
+0.00.298.767 D create_tensor: loading tensor blk.24.ffn_norm.weight
+0.00.298.773 D create_tensor: loading tensor blk.24.ffn_gate.weight
+0.00.298.779 D create_tensor: loading tensor blk.24.ffn_down.weight
+0.00.298.786 D create_tensor: loading tensor blk.24.ffn_up.weight
+0.00.298.792 D create_tensor: loading tensor blk.25.attn_norm.weight
+0.00.298.799 D create_tensor: loading tensor blk.25.attn_qkv.weight
+0.00.298.804 D create_tensor: loading tensor blk.25.attn_q.weight
+0.00.298.810 D create_tensor: loading tensor blk.25.attn_k.weight
+0.00.298.816 D create_tensor: loading tensor blk.25.attn_v.weight
+0.00.298.822 D create_tensor: loading tensor blk.25.attn_q.bias
+0.00.298.828 D create_tensor: loading tensor blk.25.attn_k.bias
+0.00.298.834 D create_tensor: loading tensor blk.25.attn_v.bias
+0.00.298.840 D create_tensor: loading tensor blk.25.attn_output.weight
+0.00.298.846 D create_tensor: loading tensor blk.25.ffn_norm.weight
+0.00.298.852 D create_tensor: loading tensor blk.25.ffn_gate.weight
+0.00.298.858 D create_tensor: loading tensor blk.25.ffn_down.weight
+0.00.298.864 D create_tensor: loading tensor blk.25.ffn_up.weight
+0.00.298.870 D create_tensor: loading tensor blk.26.attn_norm.weight
+0.00.298.876 D create_tensor: loading tensor blk.26.attn_qkv.weight
+0.00.298.882 D create_tensor: loading tensor blk.26.attn_q.weight
+0.00.298.888 D create_tensor: loading tensor blk.26.attn_k.weight
+0.00.298.893 D create_tensor: loading tensor blk.26.attn_v.weight
+0.00.298.900 D create_tensor: loading tensor blk.26.attn_q.bias
+0.00.298.905 D create_tensor: loading tensor blk.26.attn_k.bias
+0.00.298.911 D create_tensor: loading tensor blk.26.attn_v.bias
+0.00.298.917 D create_tensor: loading tensor blk.26.attn_output.weight
+0.00.298.923 D create_tensor: loading tensor blk.26.ffn_norm.weight
+0.00.298.929 D create_tensor: loading tensor blk.26.ffn_gate.weight
+0.00.298.935 D create_tensor: loading tensor blk.26.ffn_down.weight
+0.00.298.942 D create_tensor: loading tensor blk.26.ffn_up.weight
+0.00.298.948 D create_tensor: loading tensor blk.27.attn_norm.weight
+0.00.298.954 D create_tensor: loading tensor blk.27.attn_qkv.weight
+0.00.298.960 D create_tensor: loading tensor blk.27.attn_q.weight
+0.00.298.966 D create_tensor: loading tensor blk.27.attn_k.weight
+0.00.298.972 D create_tensor: loading tensor blk.27.attn_v.weight
+0.00.298.978 D create_tensor: loading tensor blk.27.attn_q.bias
+0.00.298.984 D create_tensor: loading tensor blk.27.attn_k.bias
+0.00.298.991 D create_tensor: loading tensor blk.27.attn_v.bias
+0.00.298.996 D create_tensor: loading tensor blk.27.attn_output.weight
+0.00.299.002 D create_tensor: loading tensor blk.27.ffn_norm.weight
+0.00.299.008 D create_tensor: loading tensor blk.27.ffn_gate.weight
+0.00.299.014 D create_tensor: loading tensor blk.27.ffn_down.weight
+0.00.299.021 D create_tensor: loading tensor blk.27.ffn_up.weight
+0.00.299.027 D create_tensor: loading tensor blk.28.attn_norm.weight
+0.00.299.033 D create_tensor: loading tensor blk.28.attn_qkv.weight
+0.00.299.038 D create_tensor: loading tensor blk.28.attn_q.weight
+0.00.299.044 D create_tensor: loading tensor blk.28.attn_k.weight
+0.00.299.049 D create_tensor: loading tensor blk.28.attn_v.weight
+0.00.299.056 D create_tensor: loading tensor blk.28.attn_q.bias
+0.00.299.062 D create_tensor: loading tensor blk.28.attn_k.bias
+0.00.299.067 D create_tensor: loading tensor blk.28.attn_v.bias
+0.00.299.073 D create_tensor: loading tensor blk.28.attn_output.weight
+0.00.299.079 D create_tensor: loading tensor blk.28.ffn_norm.weight
+0.00.299.086 D create_tensor: loading tensor blk.28.ffn_gate.weight
+0.00.299.092 D create_tensor: loading tensor blk.28.ffn_down.weight
+0.00.299.098 D create_tensor: loading tensor blk.28.ffn_up.weight
+0.00.299.105 D create_tensor: loading tensor blk.29.attn_norm.weight
+0.00.299.111 D create_tensor: loading tensor blk.29.attn_qkv.weight
+0.00.299.116 D create_tensor: loading tensor blk.29.attn_q.weight
+0.00.299.122 D create_tensor: loading tensor blk.29.attn_k.weight
+0.00.299.128 D create_tensor: loading tensor blk.29.attn_v.weight
+0.00.299.135 D create_tensor: loading tensor blk.29.attn_q.bias
+0.00.299.140 D create_tensor: loading tensor blk.29.attn_k.bias
+0.00.299.146 D create_tensor: loading tensor blk.29.attn_v.bias
+0.00.299.152 D create_tensor: loading tensor blk.29.attn_output.weight
+0.00.299.158 D create_tensor: loading tensor blk.29.ffn_norm.weight
+0.00.299.164 D create_tensor: loading tensor blk.29.ffn_gate.weight
+0.00.299.170 D create_tensor: loading tensor blk.29.ffn_down.weight
+0.00.299.176 D create_tensor: loading tensor blk.29.ffn_up.weight
+0.00.299.182 D create_tensor: loading tensor blk.30.attn_norm.weight
+0.00.299.188 D create_tensor: loading tensor blk.30.attn_qkv.weight
+0.00.299.194 D create_tensor: loading tensor blk.30.attn_q.weight
+0.00.299.199 D create_tensor: loading tensor blk.30.attn_k.weight
+0.00.299.206 D create_tensor: loading tensor blk.30.attn_v.weight
+0.00.299.212 D create_tensor: loading tensor blk.30.attn_q.bias
+0.00.299.217 D create_tensor: loading tensor blk.30.attn_k.bias
+0.00.299.223 D create_tensor: loading tensor blk.30.attn_v.bias
+0.00.299.229 D create_tensor: loading tensor blk.30.attn_output.weight
+0.00.299.235 D create_tensor: loading tensor blk.30.ffn_norm.weight
+0.00.299.241 D create_tensor: loading tensor blk.30.ffn_gate.weight
+0.00.299.247 D create_tensor: loading tensor blk.30.ffn_down.weight
+0.00.299.253 D create_tensor: loading tensor blk.30.ffn_up.weight
+0.00.299.260 D create_tensor: loading tensor blk.31.attn_norm.weight
+0.00.299.266 D create_tensor: loading tensor blk.31.attn_qkv.weight
+0.00.299.273 D create_tensor: loading tensor blk.31.attn_q.weight
+0.00.299.280 D create_tensor: loading tensor blk.31.attn_k.weight
+0.00.299.286 D create_tensor: loading tensor blk.31.attn_v.weight
+0.00.299.292 D create_tensor: loading tensor blk.31.attn_q.bias
+0.00.299.298 D create_tensor: loading tensor blk.31.attn_k.bias
+0.00.299.304 D create_tensor: loading tensor blk.31.attn_v.bias
+0.00.299.310 D create_tensor: loading tensor blk.31.attn_output.weight
+0.00.299.315 D create_tensor: loading tensor blk.31.ffn_norm.weight
+0.00.299.321 D create_tensor: loading tensor blk.31.ffn_gate.weight
+0.00.299.327 D create_tensor: loading tensor blk.31.ffn_down.weight
+0.00.299.333 D create_tensor: loading tensor blk.31.ffn_up.weight
+0.00.299.339 D create_tensor: loading tensor blk.32.attn_norm.weight
+0.00.299.345 D create_tensor: loading tensor blk.32.attn_qkv.weight
+0.00.299.350 D create_tensor: loading tensor blk.32.attn_q.weight
+0.00.299.355 D create_tensor: loading tensor blk.32.attn_k.weight
+0.00.299.361 D create_tensor: loading tensor blk.32.attn_v.weight
+0.00.299.367 D create_tensor: loading tensor blk.32.attn_q.bias
+0.00.299.372 D create_tensor: loading tensor blk.32.attn_k.bias
+0.00.299.378 D create_tensor: loading tensor blk.32.attn_v.bias
+0.00.299.384 D create_tensor: loading tensor blk.32.attn_output.weight
+0.00.299.390 D create_tensor: loading tensor blk.32.ffn_norm.weight
+0.00.299.396 D create_tensor: loading tensor blk.32.ffn_gate.weight
+0.00.299.401 D create_tensor: loading tensor blk.32.ffn_down.weight
+0.00.299.407 D create_tensor: loading tensor blk.32.ffn_up.weight
+0.00.299.413 D create_tensor: loading tensor blk.33.attn_norm.weight
+0.00.299.420 D create_tensor: loading tensor blk.33.attn_qkv.weight
+0.00.299.425 D create_tensor: loading tensor blk.33.attn_q.weight
+0.00.299.430 D create_tensor: loading tensor blk.33.attn_k.weight
+0.00.299.436 D create_tensor: loading tensor blk.33.attn_v.weight
+0.00.299.442 D create_tensor: loading tensor blk.33.attn_q.bias
+0.00.299.448 D create_tensor: loading tensor blk.33.attn_k.bias
+0.00.299.454 D create_tensor: loading tensor blk.33.attn_v.bias
+0.00.299.459 D create_tensor: loading tensor blk.33.attn_output.weight
+0.00.299.465 D create_tensor: loading tensor blk.33.ffn_norm.weight
+0.00.299.471 D create_tensor: loading tensor blk.33.ffn_gate.weight
+0.00.299.477 D create_tensor: loading tensor blk.33.ffn_down.weight
+0.00.299.482 D create_tensor: loading tensor blk.33.ffn_up.weight
+0.00.299.489 D create_tensor: loading tensor blk.34.attn_norm.weight
+0.00.299.495 D create_tensor: loading tensor blk.34.attn_qkv.weight
+0.00.299.500 D create_tensor: loading tensor blk.34.attn_q.weight
+0.00.299.505 D create_tensor: loading tensor blk.34.attn_k.weight
+0.00.299.511 D create_tensor: loading tensor blk.34.attn_v.weight
+0.00.299.517 D create_tensor: loading tensor blk.34.attn_q.bias
+0.00.299.523 D create_tensor: loading tensor blk.34.attn_k.bias
+0.00.299.529 D create_tensor: loading tensor blk.34.attn_v.bias
+0.00.299.534 D create_tensor: loading tensor blk.34.attn_output.weight
+0.00.299.540 D create_tensor: loading tensor blk.34.ffn_norm.weight
+0.00.299.546 D create_tensor: loading tensor blk.34.ffn_gate.weight
+0.00.299.552 D create_tensor: loading tensor blk.34.ffn_down.weight
+0.00.299.558 D create_tensor: loading tensor blk.34.ffn_up.weight
+0.00.299.564 D create_tensor: loading tensor blk.35.attn_norm.weight
+0.00.299.570 D create_tensor: loading tensor blk.35.attn_qkv.weight
+0.00.299.575 D create_tensor: loading tensor blk.35.attn_q.weight
+0.00.299.580 D create_tensor: loading tensor blk.35.attn_k.weight
+0.00.299.586 D create_tensor: loading tensor blk.35.attn_v.weight
+0.00.299.592 D create_tensor: loading tensor blk.35.attn_q.bias
+0.00.299.597 D create_tensor: loading tensor blk.35.attn_k.bias
+0.00.299.603 D create_tensor: loading tensor blk.35.attn_v.bias
+0.00.299.608 D create_tensor: loading tensor blk.35.attn_output.weight
+0.00.299.614 D create_tensor: loading tensor blk.35.ffn_norm.weight
+0.00.299.620 D create_tensor: loading tensor blk.35.ffn_gate.weight
+0.00.299.626 D create_tensor: loading tensor blk.35.ffn_down.weight
+0.00.299.632 D create_tensor: loading tensor blk.35.ffn_up.weight
+0.00.299.638 D create_tensor: loading tensor blk.36.attn_norm.weight
+0.00.299.644 D create_tensor: loading tensor blk.36.attn_qkv.weight
+0.00.299.649 D create_tensor: loading tensor blk.36.attn_q.weight
+0.00.299.655 D create_tensor: loading tensor blk.36.attn_k.weight
+0.00.299.660 D create_tensor: loading tensor blk.36.attn_v.weight
+0.00.299.666 D create_tensor: loading tensor blk.36.attn_q.bias
+0.00.299.672 D create_tensor: loading tensor blk.36.attn_k.bias
+0.00.299.678 D create_tensor: loading tensor blk.36.attn_v.bias
+0.00.299.684 D create_tensor: loading tensor blk.36.attn_output.weight
+0.00.299.689 D create_tensor: loading tensor blk.36.ffn_norm.weight
+0.00.299.695 D create_tensor: loading tensor blk.36.ffn_gate.weight
+0.00.299.701 D create_tensor: loading tensor blk.36.ffn_down.weight
+0.00.299.707 D create_tensor: loading tensor blk.36.ffn_up.weight
+0.00.299.713 D create_tensor: loading tensor blk.37.attn_norm.weight
+0.00.299.718 D create_tensor: loading tensor blk.37.attn_qkv.weight
+0.00.299.723 D create_tensor: loading tensor blk.37.attn_q.weight
+0.00.299.729 D create_tensor: loading tensor blk.37.attn_k.weight
+0.00.299.734 D create_tensor: loading tensor blk.37.attn_v.weight
+0.00.299.740 D create_tensor: loading tensor blk.37.attn_q.bias
+0.00.299.746 D create_tensor: loading tensor blk.37.attn_k.bias
+0.00.299.751 D create_tensor: loading tensor blk.37.attn_v.bias
+0.00.299.757 D create_tensor: loading tensor blk.37.attn_output.weight
+0.00.299.763 D create_tensor: loading tensor blk.37.ffn_norm.weight
+0.00.299.769 D create_tensor: loading tensor blk.37.ffn_gate.weight
+0.00.299.774 D create_tensor: loading tensor blk.37.ffn_down.weight
+0.00.299.780 D create_tensor: loading tensor blk.37.ffn_up.weight
+0.00.299.786 D create_tensor: loading tensor blk.38.attn_norm.weight
+0.00.299.792 D create_tensor: loading tensor blk.38.attn_qkv.weight
+0.00.299.798 D create_tensor: loading tensor blk.38.attn_q.weight
+0.00.299.804 D create_tensor: loading tensor blk.38.attn_k.weight
+0.00.299.810 D create_tensor: loading tensor blk.38.attn_v.weight
+0.00.299.816 D create_tensor: loading tensor blk.38.attn_q.bias
+0.00.299.822 D create_tensor: loading tensor blk.38.attn_k.bias
+0.00.299.827 D create_tensor: loading tensor blk.38.attn_v.bias
+0.00.299.833 D create_tensor: loading tensor blk.38.attn_output.weight
+0.00.299.839 D create_tensor: loading tensor blk.38.ffn_norm.weight
+0.00.299.845 D create_tensor: loading tensor blk.38.ffn_gate.weight
+0.00.299.851 D create_tensor: loading tensor blk.38.ffn_down.weight
+0.00.299.858 D create_tensor: loading tensor blk.38.ffn_up.weight
+0.00.299.864 D create_tensor: loading tensor blk.39.attn_norm.weight
+0.00.299.870 D create_tensor: loading tensor blk.39.attn_qkv.weight
+0.00.299.876 D create_tensor: loading tensor blk.39.attn_q.weight
+0.00.299.882 D create_tensor: loading tensor blk.39.attn_k.weight
+0.00.299.887 D create_tensor: loading tensor blk.39.attn_v.weight
+0.00.299.894 D create_tensor: loading tensor blk.39.attn_q.bias
+0.00.299.900 D create_tensor: loading tensor blk.39.attn_k.bias
+0.00.299.905 D create_tensor: loading tensor blk.39.attn_v.bias
+0.00.299.915 D create_tensor: loading tensor blk.39.attn_output.weight
+0.00.299.922 D create_tensor: loading tensor blk.39.ffn_norm.weight
+0.00.299.928 D create_tensor: loading tensor blk.39.ffn_gate.weight
+0.00.299.934 D create_tensor: loading tensor blk.39.ffn_down.weight
+0.00.299.940 D create_tensor: loading tensor blk.39.ffn_up.weight
+0.00.299.947 D create_tensor: loading tensor blk.40.attn_norm.weight
+0.00.299.953 D create_tensor: loading tensor blk.40.attn_qkv.weight
+0.00.299.959 D create_tensor: loading tensor blk.40.attn_q.weight
+0.00.299.965 D create_tensor: loading tensor blk.40.attn_k.weight
+0.00.299.971 D create_tensor: loading tensor blk.40.attn_v.weight
+0.00.299.978 D create_tensor: loading tensor blk.40.attn_q.bias
+0.00.299.983 D create_tensor: loading tensor blk.40.attn_k.bias
+0.00.299.990 D create_tensor: loading tensor blk.40.attn_v.bias
+0.00.299.996 D create_tensor: loading tensor blk.40.attn_output.weight
+0.00.300.002 D create_tensor: loading tensor blk.40.ffn_norm.weight
+0.00.300.009 D create_tensor: loading tensor blk.40.ffn_gate.weight
+0.00.300.015 D create_tensor: loading tensor blk.40.ffn_down.weight
+0.00.300.022 D create_tensor: loading tensor blk.40.ffn_up.weight
+0.00.300.028 D create_tensor: loading tensor blk.41.attn_norm.weight
+0.00.300.035 D create_tensor: loading tensor blk.41.attn_qkv.weight
+0.00.300.040 D create_tensor: loading tensor blk.41.attn_q.weight
+0.00.300.046 D create_tensor: loading tensor blk.41.attn_k.weight
+0.00.300.053 D create_tensor: loading tensor blk.41.attn_v.weight
+0.00.300.059 D create_tensor: loading tensor blk.41.attn_q.bias
+0.00.300.065 D create_tensor: loading tensor blk.41.attn_k.bias
+0.00.300.071 D create_tensor: loading tensor blk.41.attn_v.bias
+0.00.300.077 D create_tensor: loading tensor blk.41.attn_output.weight
+0.00.300.083 D create_tensor: loading tensor blk.41.ffn_norm.weight
+0.00.300.090 D create_tensor: loading tensor blk.41.ffn_gate.weight
+0.00.300.096 D create_tensor: loading tensor blk.41.ffn_down.weight
+0.00.300.102 D create_tensor: loading tensor blk.41.ffn_up.weight
+0.00.300.108 D create_tensor: loading tensor blk.42.attn_norm.weight
+0.00.300.115 D create_tensor: loading tensor blk.42.attn_qkv.weight
+0.00.300.120 D create_tensor: loading tensor blk.42.attn_q.weight
+0.00.300.126 D create_tensor: loading tensor blk.42.attn_k.weight
+0.00.300.133 D create_tensor: loading tensor blk.42.attn_v.weight
+0.00.300.139 D create_tensor: loading tensor blk.42.attn_q.bias
+0.00.300.145 D create_tensor: loading tensor blk.42.attn_k.bias
+0.00.300.151 D create_tensor: loading tensor blk.42.attn_v.bias
+0.00.300.157 D create_tensor: loading tensor blk.42.attn_output.weight
+0.00.300.163 D create_tensor: loading tensor blk.42.ffn_norm.weight
+0.00.300.169 D create_tensor: loading tensor blk.42.ffn_gate.weight
+0.00.300.175 D create_tensor: loading tensor blk.42.ffn_down.weight
+0.00.300.182 D create_tensor: loading tensor blk.42.ffn_up.weight
+0.00.300.188 D create_tensor: loading tensor blk.43.attn_norm.weight
+0.00.300.195 D create_tensor: loading tensor blk.43.attn_qkv.weight
+0.00.300.201 D create_tensor: loading tensor blk.43.attn_q.weight
+0.00.300.207 D create_tensor: loading tensor blk.43.attn_k.weight
+0.00.300.214 D create_tensor: loading tensor blk.43.attn_v.weight
+0.00.300.221 D create_tensor: loading tensor blk.43.attn_q.bias
+0.00.300.227 D create_tensor: loading tensor blk.43.attn_k.bias
+0.00.300.233 D create_tensor: loading tensor blk.43.attn_v.bias
+0.00.300.239 D create_tensor: loading tensor blk.43.attn_output.weight
+0.00.300.246 D create_tensor: loading tensor blk.43.ffn_norm.weight
+0.00.300.252 D create_tensor: loading tensor blk.43.ffn_gate.weight
+0.00.300.259 D create_tensor: loading tensor blk.43.ffn_down.weight
+0.00.300.266 D create_tensor: loading tensor blk.43.ffn_up.weight
+0.00.300.272 D create_tensor: loading tensor blk.44.attn_norm.weight
+0.00.300.279 D create_tensor: loading tensor blk.44.attn_qkv.weight
+0.00.300.285 D create_tensor: loading tensor blk.44.attn_q.weight
+0.00.300.291 D create_tensor: loading tensor blk.44.attn_k.weight
+0.00.300.298 D create_tensor: loading tensor blk.44.attn_v.weight
+0.00.300.304 D create_tensor: loading tensor blk.44.attn_q.bias
+0.00.300.311 D create_tensor: loading tensor blk.44.attn_k.bias
+0.00.300.318 D create_tensor: loading tensor blk.44.attn_v.bias
+0.00.300.324 D create_tensor: loading tensor blk.44.attn_output.weight
+0.00.300.331 D create_tensor: loading tensor blk.44.ffn_norm.weight
+0.00.300.337 D create_tensor: loading tensor blk.44.ffn_gate.weight
+0.00.300.344 D create_tensor: loading tensor blk.44.ffn_down.weight
+0.00.300.351 D create_tensor: loading tensor blk.44.ffn_up.weight
+0.00.300.358 D create_tensor: loading tensor blk.45.attn_norm.weight
+0.00.300.365 D create_tensor: loading tensor blk.45.attn_qkv.weight
+0.00.300.371 D create_tensor: loading tensor blk.45.attn_q.weight
+0.00.300.377 D create_tensor: loading tensor blk.45.attn_k.weight
+0.00.300.384 D create_tensor: loading tensor blk.45.attn_v.weight
+0.00.300.391 D create_tensor: loading tensor blk.45.attn_q.bias
+0.00.300.397 D create_tensor: loading tensor blk.45.attn_k.bias
+0.00.300.405 D create_tensor: loading tensor blk.45.attn_v.bias
+0.00.300.411 D create_tensor: loading tensor blk.45.attn_output.weight
+0.00.300.418 D create_tensor: loading tensor blk.45.ffn_norm.weight
+0.00.300.425 D create_tensor: loading tensor blk.45.ffn_gate.weight
+0.00.300.431 D create_tensor: loading tensor blk.45.ffn_down.weight
+0.00.300.438 D create_tensor: loading tensor blk.45.ffn_up.weight
+0.00.300.445 D create_tensor: loading tensor blk.46.attn_norm.weight
+0.00.300.615 D create_tensor: loading tensor blk.46.attn_qkv.weight
+0.00.300.622 D create_tensor: loading tensor blk.46.attn_q.weight
+0.00.300.629 D create_tensor: loading tensor blk.46.attn_k.weight
+0.00.300.636 D create_tensor: loading tensor blk.46.attn_v.weight
+0.00.300.644 D create_tensor: loading tensor blk.46.attn_q.bias
+0.00.300.651 D create_tensor: loading tensor blk.46.attn_k.bias
+0.00.300.658 D create_tensor: loading tensor blk.46.attn_v.bias
+0.00.300.664 D create_tensor: loading tensor blk.46.attn_output.weight
+0.00.300.672 D create_tensor: loading tensor blk.46.ffn_norm.weight
+0.00.300.679 D create_tensor: loading tensor blk.46.ffn_gate.weight
+0.00.300.686 D create_tensor: loading tensor blk.46.ffn_down.weight
+0.00.300.694 D create_tensor: loading tensor blk.46.ffn_up.weight
+0.00.300.702 D create_tensor: loading tensor blk.47.attn_norm.weight
+0.00.300.710 D create_tensor: loading tensor blk.47.attn_qkv.weight
+0.00.300.717 D create_tensor: loading tensor blk.47.attn_q.weight
+0.00.300.725 D create_tensor: loading tensor blk.47.attn_k.weight
+0.00.300.732 D create_tensor: loading tensor blk.47.attn_v.weight
+0.00.300.741 D create_tensor: loading tensor blk.47.attn_q.bias
+0.00.300.748 D create_tensor: loading tensor blk.47.attn_k.bias
+0.00.300.756 D create_tensor: loading tensor blk.47.attn_v.bias
+0.00.300.763 D create_tensor: loading tensor blk.47.attn_output.weight
+0.00.300.771 D create_tensor: loading tensor blk.47.ffn_norm.weight
+0.00.300.779 D create_tensor: loading tensor blk.47.ffn_gate.weight
+0.00.300.788 D create_tensor: loading tensor blk.47.ffn_down.weight
+0.00.300.796 D create_tensor: loading tensor blk.47.ffn_up.weight
+0.00.300.804 D create_tensor: loading tensor blk.0.attn_q.scale
+0.00.300.810 D create_tensor: loading tensor blk.0.attn_k.scale
+0.00.300.815 D create_tensor: loading tensor blk.0.attn_v.scale
+0.00.300.820 D create_tensor: loading tensor blk.0.attn_output.scale
+0.00.300.825 D create_tensor: loading tensor blk.0.ffn_gate.scale
+0.00.300.833 D create_tensor: loading tensor blk.0.ffn_down.scale
+0.00.300.838 D create_tensor: loading tensor blk.0.ffn_up.scale
+0.00.300.845 D create_tensor: loading tensor blk.0.attn_q.input_scale
+0.00.300.850 D create_tensor: loading tensor blk.0.attn_k.input_scale
+0.00.300.855 D create_tensor: loading tensor blk.0.attn_v.input_scale
+0.00.300.860 D create_tensor: loading tensor blk.0.attn_output.input_scale
+0.00.300.865 D create_tensor: loading tensor blk.0.ffn_gate.input_scale
+0.00.300.869 D create_tensor: loading tensor blk.0.ffn_down.input_scale
+0.00.300.875 D create_tensor: loading tensor blk.0.ffn_up.input_scale
+0.00.300.880 D create_tensor: loading tensor blk.1.attn_q.scale
+0.00.300.884 D create_tensor: loading tensor blk.1.attn_k.scale
+0.00.300.889 D create_tensor: loading tensor blk.1.attn_v.scale
+0.00.300.894 D create_tensor: loading tensor blk.1.attn_output.scale
+0.00.300.899 D create_tensor: loading tensor blk.1.ffn_gate.scale
+0.00.300.904 D create_tensor: loading tensor blk.1.ffn_down.scale
+0.00.300.908 D create_tensor: loading tensor blk.1.ffn_up.scale
+0.00.300.913 D create_tensor: loading tensor blk.1.attn_q.input_scale
+0.00.300.918 D create_tensor: loading tensor blk.1.attn_k.input_scale
+0.00.300.923 D create_tensor: loading tensor blk.1.attn_v.input_scale
+0.00.300.928 D create_tensor: loading tensor blk.1.attn_output.input_scale
+0.00.300.932 D create_tensor: loading tensor blk.1.ffn_gate.input_scale
+0.00.300.937 D create_tensor: loading tensor blk.1.ffn_down.input_scale
+0.00.300.942 D create_tensor: loading tensor blk.1.ffn_up.input_scale
+0.00.300.947 D create_tensor: loading tensor blk.2.attn_q.scale
+0.00.300.952 D create_tensor: loading tensor blk.2.attn_k.scale
+0.00.300.956 D create_tensor: loading tensor blk.2.attn_v.scale
+0.00.300.961 D create_tensor: loading tensor blk.2.attn_output.scale
+0.00.300.966 D create_tensor: loading tensor blk.2.ffn_gate.scale
+0.00.300.971 D create_tensor: loading tensor blk.2.ffn_down.scale
+0.00.300.975 D create_tensor: loading tensor blk.2.ffn_up.scale
+0.00.300.980 D create_tensor: loading tensor blk.2.attn_q.input_scale
+0.00.300.985 D create_tensor: loading tensor blk.2.attn_k.input_scale
+0.00.300.989 D create_tensor: loading tensor blk.2.attn_v.input_scale
+0.00.300.994 D create_tensor: loading tensor blk.2.attn_output.input_scale
+0.00.300.999 D create_tensor: loading tensor blk.2.ffn_gate.input_scale
+0.00.301.004 D create_tensor: loading tensor blk.2.ffn_down.input_scale
+0.00.301.009 D create_tensor: loading tensor blk.2.ffn_up.input_scale
+0.00.301.013 D create_tensor: loading tensor blk.3.attn_q.scale
+0.00.301.018 D create_tensor: loading tensor blk.3.attn_k.scale
+0.00.301.022 D create_tensor: loading tensor blk.3.attn_v.scale
+0.00.301.027 D create_tensor: loading tensor blk.3.attn_output.scale
+0.00.301.032 D create_tensor: loading tensor blk.3.ffn_gate.scale
+0.00.301.037 D create_tensor: loading tensor blk.3.ffn_down.scale
+0.00.301.042 D create_tensor: loading tensor blk.3.ffn_up.scale
+0.00.301.046 D create_tensor: loading tensor blk.3.attn_q.input_scale
+0.00.301.051 D create_tensor: loading tensor blk.3.attn_k.input_scale
+0.00.301.056 D create_tensor: loading tensor blk.3.attn_v.input_scale
+0.00.301.060 D create_tensor: loading tensor blk.3.attn_output.input_scale
+0.00.301.065 D create_tensor: loading tensor blk.3.ffn_gate.input_scale
+0.00.301.070 D create_tensor: loading tensor blk.3.ffn_down.input_scale
+0.00.301.075 D create_tensor: loading tensor blk.3.ffn_up.input_scale
+0.00.301.079 D create_tensor: loading tensor blk.4.attn_q.scale
+0.00.301.084 D create_tensor: loading tensor blk.4.attn_k.scale
+0.00.301.089 D create_tensor: loading tensor blk.4.attn_v.scale
+0.00.301.094 D create_tensor: loading tensor blk.4.attn_output.scale
+0.00.301.098 D create_tensor: loading tensor blk.4.ffn_gate.scale
+0.00.301.103 D create_tensor: loading tensor blk.4.ffn_down.scale
+0.00.301.108 D create_tensor: loading tensor blk.4.ffn_up.scale
+0.00.301.114 D create_tensor: loading tensor blk.4.attn_q.input_scale
+0.00.301.118 D create_tensor: loading tensor blk.4.attn_k.input_scale
+0.00.301.123 D create_tensor: loading tensor blk.4.attn_v.input_scale
+0.00.301.128 D create_tensor: loading tensor blk.4.attn_output.input_scale
+0.00.301.133 D create_tensor: loading tensor blk.4.ffn_gate.input_scale
+0.00.301.138 D create_tensor: loading tensor blk.4.ffn_down.input_scale
+0.00.301.143 D create_tensor: loading tensor blk.4.ffn_up.input_scale
+0.00.301.148 D create_tensor: loading tensor blk.5.attn_q.scale
+0.00.301.153 D create_tensor: loading tensor blk.5.attn_k.scale
+0.00.301.158 D create_tensor: loading tensor blk.5.attn_v.scale
+0.00.301.163 D create_tensor: loading tensor blk.5.attn_output.scale
+0.00.301.168 D create_tensor: loading tensor blk.5.ffn_gate.scale
+0.00.301.173 D create_tensor: loading tensor blk.5.ffn_down.scale
+0.00.301.179 D create_tensor: loading tensor blk.5.ffn_up.scale
+0.00.301.184 D create_tensor: loading tensor blk.5.attn_q.input_scale
+0.00.301.189 D create_tensor: loading tensor blk.5.attn_k.input_scale
+0.00.301.194 D create_tensor: loading tensor blk.5.attn_v.input_scale
+0.00.301.199 D create_tensor: loading tensor blk.5.attn_output.input_scale
+0.00.301.204 D create_tensor: loading tensor blk.5.ffn_gate.input_scale
+0.00.301.209 D create_tensor: loading tensor blk.5.ffn_down.input_scale
+0.00.301.215 D create_tensor: loading tensor blk.5.ffn_up.input_scale
+0.00.301.220 D create_tensor: loading tensor blk.6.attn_q.scale
+0.00.301.225 D create_tensor: loading tensor blk.6.attn_k.scale
+0.00.301.230 D create_tensor: loading tensor blk.6.attn_v.scale
+0.00.301.236 D create_tensor: loading tensor blk.6.attn_output.scale
+0.00.301.241 D create_tensor: loading tensor blk.6.ffn_gate.scale
+0.00.301.245 D create_tensor: loading tensor blk.6.ffn_down.scale
+0.00.301.251 D create_tensor: loading tensor blk.6.ffn_up.scale
+0.00.301.256 D create_tensor: loading tensor blk.6.attn_q.input_scale
+0.00.301.261 D create_tensor: loading tensor blk.6.attn_k.input_scale
+0.00.301.266 D create_tensor: loading tensor blk.6.attn_v.input_scale
+0.00.301.272 D create_tensor: loading tensor blk.6.attn_output.input_scale
+0.00.301.277 D create_tensor: loading tensor blk.6.ffn_gate.input_scale
+0.00.301.281 D create_tensor: loading tensor blk.6.ffn_down.input_scale
+0.00.301.287 D create_tensor: loading tensor blk.6.ffn_up.input_scale
+0.00.301.292 D create_tensor: loading tensor blk.7.attn_q.scale
+0.00.301.297 D create_tensor: loading tensor blk.7.attn_k.scale
+0.00.301.301 D create_tensor: loading tensor blk.7.attn_v.scale
+0.00.301.307 D create_tensor: loading tensor blk.7.attn_output.scale
+0.00.301.311 D create_tensor: loading tensor blk.7.ffn_gate.scale
+0.00.301.316 D create_tensor: loading tensor blk.7.ffn_down.scale
+0.00.301.321 D create_tensor: loading tensor blk.7.ffn_up.scale
+0.00.301.326 D create_tensor: loading tensor blk.7.attn_q.input_scale
+0.00.301.331 D create_tensor: loading tensor blk.7.attn_k.input_scale
+0.00.301.335 D create_tensor: loading tensor blk.7.attn_v.input_scale
+0.00.301.341 D create_tensor: loading tensor blk.7.attn_output.input_scale
+0.00.301.345 D create_tensor: loading tensor blk.7.ffn_gate.input_scale
+0.00.301.350 D create_tensor: loading tensor blk.7.ffn_down.input_scale
+0.00.301.355 D create_tensor: loading tensor blk.7.ffn_up.input_scale
+0.00.301.360 D create_tensor: loading tensor blk.8.attn_q.scale
+0.00.301.365 D create_tensor: loading tensor blk.8.attn_k.scale
+0.00.301.370 D create_tensor: loading tensor blk.8.attn_v.scale
+0.00.301.375 D create_tensor: loading tensor blk.8.attn_output.scale
+0.00.301.380 D create_tensor: loading tensor blk.8.ffn_gate.scale
+0.00.301.385 D create_tensor: loading tensor blk.8.ffn_down.scale
+0.00.301.391 D create_tensor: loading tensor blk.8.ffn_up.scale
+0.00.301.396 D create_tensor: loading tensor blk.8.attn_q.input_scale
+0.00.301.401 D create_tensor: loading tensor blk.8.attn_k.input_scale
+0.00.301.405 D create_tensor: loading tensor blk.8.attn_v.input_scale
+0.00.301.411 D create_tensor: loading tensor blk.8.attn_output.input_scale
+0.00.301.415 D create_tensor: loading tensor blk.8.ffn_gate.input_scale
+0.00.301.421 D create_tensor: loading tensor blk.8.ffn_down.input_scale
+0.00.301.426 D create_tensor: loading tensor blk.8.ffn_up.input_scale
+0.00.301.431 D create_tensor: loading tensor blk.9.attn_q.scale
+0.00.301.437 D create_tensor: loading tensor blk.9.attn_k.scale
+0.00.301.442 D create_tensor: loading tensor blk.9.attn_v.scale
+0.00.301.447 D create_tensor: loading tensor blk.9.attn_output.scale
+0.00.301.453 D create_tensor: loading tensor blk.9.ffn_gate.scale
+0.00.301.458 D create_tensor: loading tensor blk.9.ffn_down.scale
+0.00.301.464 D create_tensor: loading tensor blk.9.ffn_up.scale
+0.00.301.469 D create_tensor: loading tensor blk.9.attn_q.input_scale
+0.00.301.475 D create_tensor: loading tensor blk.9.attn_k.input_scale
+0.00.301.480 D create_tensor: loading tensor blk.9.attn_v.input_scale
+0.00.301.485 D create_tensor: loading tensor blk.9.attn_output.input_scale
+0.00.301.490 D create_tensor: loading tensor blk.9.ffn_gate.input_scale
+0.00.301.496 D create_tensor: loading tensor blk.9.ffn_down.input_scale
+0.00.301.502 D create_tensor: loading tensor blk.9.ffn_up.input_scale
+0.00.301.507 D create_tensor: loading tensor blk.10.attn_q.scale
+0.00.301.513 D create_tensor: loading tensor blk.10.attn_k.scale
+0.00.301.518 D create_tensor: loading tensor blk.10.attn_v.scale
+0.00.301.523 D create_tensor: loading tensor blk.10.attn_output.scale
+0.00.301.529 D create_tensor: loading tensor blk.10.ffn_gate.scale
+0.00.301.533 D create_tensor: loading tensor blk.10.ffn_down.scale
+0.00.301.539 D create_tensor: loading tensor blk.10.ffn_up.scale
+0.00.301.544 D create_tensor: loading tensor blk.10.attn_q.input_scale
+0.00.301.549 D create_tensor: loading tensor blk.10.attn_k.input_scale
+0.00.301.555 D create_tensor: loading tensor blk.10.attn_v.input_scale
+0.00.301.560 D create_tensor: loading tensor blk.10.attn_output.input_scale
+0.00.301.566 D create_tensor: loading tensor blk.10.ffn_gate.input_scale
+0.00.301.571 D create_tensor: loading tensor blk.10.ffn_down.input_scale
+0.00.301.576 D create_tensor: loading tensor blk.10.ffn_up.input_scale
+0.00.301.581 D create_tensor: loading tensor blk.11.attn_q.scale
+0.00.301.586 D create_tensor: loading tensor blk.11.attn_k.scale
+0.00.301.591 D create_tensor: loading tensor blk.11.attn_v.scale
+0.00.301.596 D create_tensor: loading tensor blk.11.attn_output.scale
+0.00.301.601 D create_tensor: loading tensor blk.11.ffn_gate.scale
+0.00.301.606 D create_tensor: loading tensor blk.11.ffn_down.scale
+0.00.301.611 D create_tensor: loading tensor blk.11.ffn_up.scale
+0.00.301.616 D create_tensor: loading tensor blk.11.attn_q.input_scale
+0.00.301.620 D create_tensor: loading tensor blk.11.attn_k.input_scale
+0.00.301.625 D create_tensor: loading tensor blk.11.attn_v.input_scale
+0.00.301.630 D create_tensor: loading tensor blk.11.attn_output.input_scale
+0.00.301.635 D create_tensor: loading tensor blk.11.ffn_gate.input_scale
+0.00.301.640 D create_tensor: loading tensor blk.11.ffn_down.input_scale
+0.00.301.645 D create_tensor: loading tensor blk.11.ffn_up.input_scale
+0.00.301.650 D create_tensor: loading tensor blk.12.attn_q.scale
+0.00.301.654 D create_tensor: loading tensor blk.12.attn_k.scale
+0.00.301.659 D create_tensor: loading tensor blk.12.attn_v.scale
+0.00.301.664 D create_tensor: loading tensor blk.12.attn_output.scale
+0.00.301.669 D create_tensor: loading tensor blk.12.ffn_gate.scale
+0.00.301.673 D create_tensor: loading tensor blk.12.ffn_down.scale
+0.00.301.678 D create_tensor: loading tensor blk.12.ffn_up.scale
+0.00.301.683 D create_tensor: loading tensor blk.12.attn_q.input_scale
+0.00.301.687 D create_tensor: loading tensor blk.12.attn_k.input_scale
+0.00.301.692 D create_tensor: loading tensor blk.12.attn_v.input_scale
+0.00.301.697 D create_tensor: loading tensor blk.12.attn_output.input_scale
+0.00.301.702 D create_tensor: loading tensor blk.12.ffn_gate.input_scale
+0.00.301.706 D create_tensor: loading tensor blk.12.ffn_down.input_scale
+0.00.301.711 D create_tensor: loading tensor blk.12.ffn_up.input_scale
+0.00.301.716 D create_tensor: loading tensor blk.13.attn_q.scale
+0.00.301.720 D create_tensor: loading tensor blk.13.attn_k.scale
+0.00.301.725 D create_tensor: loading tensor blk.13.attn_v.scale
+0.00.301.730 D create_tensor: loading tensor blk.13.attn_output.scale
+0.00.301.735 D create_tensor: loading tensor blk.13.ffn_gate.scale
+0.00.301.739 D create_tensor: loading tensor blk.13.ffn_down.scale
+0.00.301.744 D create_tensor: loading tensor blk.13.ffn_up.scale
+0.00.301.749 D create_tensor: loading tensor blk.13.attn_q.input_scale
+0.00.301.754 D create_tensor: loading tensor blk.13.attn_k.input_scale
+0.00.301.758 D create_tensor: loading tensor blk.13.attn_v.input_scale
+0.00.301.763 D create_tensor: loading tensor blk.13.attn_output.input_scale
+0.00.301.768 D create_tensor: loading tensor blk.13.ffn_gate.input_scale
+0.00.301.772 D create_tensor: loading tensor blk.13.ffn_down.input_scale
+0.00.301.777 D create_tensor: loading tensor blk.13.ffn_up.input_scale
+0.00.301.782 D create_tensor: loading tensor blk.14.attn_q.scale
+0.00.301.787 D create_tensor: loading tensor blk.14.attn_k.scale
+0.00.301.792 D create_tensor: loading tensor blk.14.attn_v.scale
+0.00.301.796 D create_tensor: loading tensor blk.14.attn_output.scale
+0.00.301.801 D create_tensor: loading tensor blk.14.ffn_gate.scale
+0.00.301.806 D create_tensor: loading tensor blk.14.ffn_down.scale
+0.00.301.810 D create_tensor: loading tensor blk.14.ffn_up.scale
+0.00.301.815 D create_tensor: loading tensor blk.14.attn_q.input_scale
+0.00.301.819 D create_tensor: loading tensor blk.14.attn_k.input_scale
+0.00.301.824 D create_tensor: loading tensor blk.14.attn_v.input_scale
+0.00.301.829 D create_tensor: loading tensor blk.14.attn_output.input_scale
+0.00.301.834 D create_tensor: loading tensor blk.14.ffn_gate.input_scale
+0.00.301.838 D create_tensor: loading tensor blk.14.ffn_down.input_scale
+0.00.301.843 D create_tensor: loading tensor blk.14.ffn_up.input_scale
+0.00.301.848 D create_tensor: loading tensor blk.15.attn_q.scale
+0.00.301.852 D create_tensor: loading tensor blk.15.attn_k.scale
+0.00.301.857 D create_tensor: loading tensor blk.15.attn_v.scale
+0.00.301.862 D create_tensor: loading tensor blk.15.attn_output.scale
+0.00.301.866 D create_tensor: loading tensor blk.15.ffn_gate.scale
+0.00.301.872 D create_tensor: loading tensor blk.15.ffn_down.scale
+0.00.301.876 D create_tensor: loading tensor blk.15.ffn_up.scale
+0.00.301.882 D create_tensor: loading tensor blk.15.attn_q.input_scale
+0.00.301.886 D create_tensor: loading tensor blk.15.attn_k.input_scale
+0.00.301.891 D create_tensor: loading tensor blk.15.attn_v.input_scale
+0.00.301.896 D create_tensor: loading tensor blk.15.attn_output.input_scale
+0.00.301.900 D create_tensor: loading tensor blk.15.ffn_gate.input_scale
+0.00.301.905 D create_tensor: loading tensor blk.15.ffn_down.input_scale
+0.00.301.910 D create_tensor: loading tensor blk.15.ffn_up.input_scale
+0.00.301.915 D create_tensor: loading tensor blk.16.attn_q.scale
+0.00.301.920 D create_tensor: loading tensor blk.16.attn_k.scale
+0.00.301.926 D create_tensor: loading tensor blk.16.attn_v.scale
+0.00.301.931 D create_tensor: loading tensor blk.16.attn_output.scale
+0.00.301.936 D create_tensor: loading tensor blk.16.ffn_gate.scale
+0.00.301.941 D create_tensor: loading tensor blk.16.ffn_down.scale
+0.00.301.946 D create_tensor: loading tensor blk.16.ffn_up.scale
+0.00.301.951 D create_tensor: loading tensor blk.16.attn_q.input_scale
+0.00.301.956 D create_tensor: loading tensor blk.16.attn_k.input_scale
+0.00.301.961 D create_tensor: loading tensor blk.16.attn_v.input_scale
+0.00.301.967 D create_tensor: loading tensor blk.16.attn_output.input_scale
+0.00.301.972 D create_tensor: loading tensor blk.16.ffn_gate.input_scale
+0.00.301.977 D create_tensor: loading tensor blk.16.ffn_down.input_scale
+0.00.301.982 D create_tensor: loading tensor blk.16.ffn_up.input_scale
+0.00.301.987 D create_tensor: loading tensor blk.17.attn_q.scale
+0.00.301.992 D create_tensor: loading tensor blk.17.attn_k.scale
+0.00.301.997 D create_tensor: loading tensor blk.17.attn_v.scale
+0.00.302.002 D create_tensor: loading tensor blk.17.attn_output.scale
+0.00.302.007 D create_tensor: loading tensor blk.17.ffn_gate.scale
+0.00.302.012 D create_tensor: loading tensor blk.17.ffn_down.scale
+0.00.302.017 D create_tensor: loading tensor blk.17.ffn_up.scale
+0.00.302.023 D create_tensor: loading tensor blk.17.attn_q.input_scale
+0.00.302.028 D create_tensor: loading tensor blk.17.attn_k.input_scale
+0.00.302.033 D create_tensor: loading tensor blk.17.attn_v.input_scale
+0.00.302.038 D create_tensor: loading tensor blk.17.attn_output.input_scale
+0.00.302.043 D create_tensor: loading tensor blk.17.ffn_gate.input_scale
+0.00.302.048 D create_tensor: loading tensor blk.17.ffn_down.input_scale
+0.00.302.054 D create_tensor: loading tensor blk.17.ffn_up.input_scale
+0.00.302.059 D create_tensor: loading tensor blk.18.attn_q.scale
+0.00.302.064 D create_tensor: loading tensor blk.18.attn_k.scale
+0.00.302.070 D create_tensor: loading tensor blk.18.attn_v.scale
+0.00.302.075 D create_tensor: loading tensor blk.18.attn_output.scale
+0.00.302.080 D create_tensor: loading tensor blk.18.ffn_gate.scale
+0.00.302.085 D create_tensor: loading tensor blk.18.ffn_down.scale
+0.00.302.091 D create_tensor: loading tensor blk.18.ffn_up.scale
+0.00.302.096 D create_tensor: loading tensor blk.18.attn_q.input_scale
+0.00.302.101 D create_tensor: loading tensor blk.18.attn_k.input_scale
+0.00.302.107 D create_tensor: loading tensor blk.18.attn_v.input_scale
+0.00.302.112 D create_tensor: loading tensor blk.18.attn_output.input_scale
+0.00.302.117 D create_tensor: loading tensor blk.18.ffn_gate.input_scale
+0.00.302.122 D create_tensor: loading tensor blk.18.ffn_down.input_scale
+0.00.302.128 D create_tensor: loading tensor blk.18.ffn_up.input_scale
+0.00.302.133 D create_tensor: loading tensor blk.19.attn_q.scale
+0.00.302.138 D create_tensor: loading tensor blk.19.attn_k.scale
+0.00.302.143 D create_tensor: loading tensor blk.19.attn_v.scale
+0.00.302.149 D create_tensor: loading tensor blk.19.attn_output.scale
+0.00.302.154 D create_tensor: loading tensor blk.19.ffn_gate.scale
+0.00.302.159 D create_tensor: loading tensor blk.19.ffn_down.scale
+0.00.302.164 D create_tensor: loading tensor blk.19.ffn_up.scale
+0.00.302.169 D create_tensor: loading tensor blk.19.attn_q.input_scale
+0.00.302.174 D create_tensor: loading tensor blk.19.attn_k.input_scale
+0.00.302.179 D create_tensor: loading tensor blk.19.attn_v.input_scale
+0.00.302.185 D create_tensor: loading tensor blk.19.attn_output.input_scale
+0.00.302.190 D create_tensor: loading tensor blk.19.ffn_gate.input_scale
+0.00.302.195 D create_tensor: loading tensor blk.19.ffn_down.input_scale
+0.00.302.200 D create_tensor: loading tensor blk.19.ffn_up.input_scale
+0.00.302.205 D create_tensor: loading tensor blk.20.attn_q.scale
+0.00.302.210 D create_tensor: loading tensor blk.20.attn_k.scale
+0.00.302.215 D create_tensor: loading tensor blk.20.attn_v.scale
+0.00.302.220 D create_tensor: loading tensor blk.20.attn_output.scale
+0.00.302.225 D create_tensor: loading tensor blk.20.ffn_gate.scale
+0.00.302.230 D create_tensor: loading tensor blk.20.ffn_down.scale
+0.00.302.235 D create_tensor: loading tensor blk.20.ffn_up.scale
+0.00.302.241 D create_tensor: loading tensor blk.20.attn_q.input_scale
+0.00.302.245 D create_tensor: loading tensor blk.20.attn_k.input_scale
+0.00.302.250 D create_tensor: loading tensor blk.20.attn_v.input_scale
+0.00.302.256 D create_tensor: loading tensor blk.20.attn_output.input_scale
+0.00.302.261 D create_tensor: loading tensor blk.20.ffn_gate.input_scale
+0.00.302.266 D create_tensor: loading tensor blk.20.ffn_down.input_scale
+0.00.302.271 D create_tensor: loading tensor blk.20.ffn_up.input_scale
+0.00.302.276 D create_tensor: loading tensor blk.21.attn_q.scale
+0.00.302.281 D create_tensor: loading tensor blk.21.attn_k.scale
+0.00.302.287 D create_tensor: loading tensor blk.21.attn_v.scale
+0.00.302.292 D create_tensor: loading tensor blk.21.attn_output.scale
+0.00.302.297 D create_tensor: loading tensor blk.21.ffn_gate.scale
+0.00.302.302 D create_tensor: loading tensor blk.21.ffn_down.scale
+0.00.302.307 D create_tensor: loading tensor blk.21.ffn_up.scale
+0.00.302.312 D create_tensor: loading tensor blk.21.attn_q.input_scale
+0.00.302.317 D create_tensor: loading tensor blk.21.attn_k.input_scale
+0.00.302.322 D create_tensor: loading tensor blk.21.attn_v.input_scale
+0.00.302.327 D create_tensor: loading tensor blk.21.attn_output.input_scale
+0.00.302.332 D create_tensor: loading tensor blk.21.ffn_gate.input_scale
+0.00.302.337 D create_tensor: loading tensor blk.21.ffn_down.input_scale
+0.00.302.343 D create_tensor: loading tensor blk.21.ffn_up.input_scale
+0.00.302.348 D create_tensor: loading tensor blk.22.attn_q.scale
+0.00.302.353 D create_tensor: loading tensor blk.22.attn_k.scale
+0.00.302.358 D create_tensor: loading tensor blk.22.attn_v.scale
+0.00.302.363 D create_tensor: loading tensor blk.22.attn_output.scale
+0.00.302.368 D create_tensor: loading tensor blk.22.ffn_gate.scale
+0.00.302.373 D create_tensor: loading tensor blk.22.ffn_down.scale
+0.00.302.378 D create_tensor: loading tensor blk.22.ffn_up.scale
+0.00.302.383 D create_tensor: loading tensor blk.22.attn_q.input_scale
+0.00.302.388 D create_tensor: loading tensor blk.22.attn_k.input_scale
+0.00.302.393 D create_tensor: loading tensor blk.22.attn_v.input_scale
+0.00.302.399 D create_tensor: loading tensor blk.22.attn_output.input_scale
+0.00.302.404 D create_tensor: loading tensor blk.22.ffn_gate.input_scale
+0.00.302.409 D create_tensor: loading tensor blk.22.ffn_down.input_scale
+0.00.302.414 D create_tensor: loading tensor blk.22.ffn_up.input_scale
+0.00.302.420 D create_tensor: loading tensor blk.23.attn_q.scale
+0.00.302.424 D create_tensor: loading tensor blk.23.attn_k.scale
+0.00.302.430 D create_tensor: loading tensor blk.23.attn_v.scale
+0.00.302.435 D create_tensor: loading tensor blk.23.attn_output.scale
+0.00.302.440 D create_tensor: loading tensor blk.23.ffn_gate.scale
+0.00.302.445 D create_tensor: loading tensor blk.23.ffn_down.scale
+0.00.302.450 D create_tensor: loading tensor blk.23.ffn_up.scale
+0.00.302.455 D create_tensor: loading tensor blk.23.attn_q.input_scale
+0.00.302.460 D create_tensor: loading tensor blk.23.attn_k.input_scale
+0.00.302.465 D create_tensor: loading tensor blk.23.attn_v.input_scale
+0.00.302.471 D create_tensor: loading tensor blk.23.attn_output.input_scale
+0.00.302.476 D create_tensor: loading tensor blk.23.ffn_gate.input_scale
+0.00.302.481 D create_tensor: loading tensor blk.23.ffn_down.input_scale
+0.00.302.486 D create_tensor: loading tensor blk.23.ffn_up.input_scale
+0.00.302.496 D create_tensor: loading tensor blk.24.attn_q.scale
+0.00.302.501 D create_tensor: loading tensor blk.24.attn_k.scale
+0.00.302.506 D create_tensor: loading tensor blk.24.attn_v.scale
+0.00.302.511 D create_tensor: loading tensor blk.24.attn_output.scale
+0.00.302.516 D create_tensor: loading tensor blk.24.ffn_gate.scale
+0.00.302.521 D create_tensor: loading tensor blk.24.ffn_down.scale
+0.00.302.526 D create_tensor: loading tensor blk.24.ffn_up.scale
+0.00.302.532 D create_tensor: loading tensor blk.24.attn_q.input_scale
+0.00.302.537 D create_tensor: loading tensor blk.24.attn_k.input_scale
+0.00.302.541 D create_tensor: loading tensor blk.24.attn_v.input_scale
+0.00.302.547 D create_tensor: loading tensor blk.24.attn_output.input_scale
+0.00.302.552 D create_tensor: loading tensor blk.24.ffn_gate.input_scale
+0.00.302.557 D create_tensor: loading tensor blk.24.ffn_down.input_scale
+0.00.302.562 D create_tensor: loading tensor blk.24.ffn_up.input_scale
+0.00.302.568 D create_tensor: loading tensor blk.25.attn_q.scale
+0.00.302.573 D create_tensor: loading tensor blk.25.attn_k.scale
+0.00.302.578 D create_tensor: loading tensor blk.25.attn_v.scale
+0.00.302.583 D create_tensor: loading tensor blk.25.attn_output.scale
+0.00.302.588 D create_tensor: loading tensor blk.25.ffn_gate.scale
+0.00.302.593 D create_tensor: loading tensor blk.25.ffn_down.scale
+0.00.302.599 D create_tensor: loading tensor blk.25.ffn_up.scale
+0.00.302.604 D create_tensor: loading tensor blk.25.attn_q.input_scale
+0.00.302.609 D create_tensor: loading tensor blk.25.attn_k.input_scale
+0.00.302.614 D create_tensor: loading tensor blk.25.attn_v.input_scale
+0.00.302.620 D create_tensor: loading tensor blk.25.attn_output.input_scale
+0.00.302.625 D create_tensor: loading tensor blk.25.ffn_gate.input_scale
+0.00.302.630 D create_tensor: loading tensor blk.25.ffn_down.input_scale
+0.00.302.635 D create_tensor: loading tensor blk.25.ffn_up.input_scale
+0.00.302.640 D create_tensor: loading tensor blk.26.attn_q.scale
+0.00.302.645 D create_tensor: loading tensor blk.26.attn_k.scale
+0.00.302.650 D create_tensor: loading tensor blk.26.attn_v.scale
+0.00.302.656 D create_tensor: loading tensor blk.26.attn_output.scale
+0.00.302.661 D create_tensor: loading tensor blk.26.ffn_gate.scale
+0.00.302.666 D create_tensor: loading tensor blk.26.ffn_down.scale
+0.00.302.672 D create_tensor: loading tensor blk.26.ffn_up.scale
+0.00.302.677 D create_tensor: loading tensor blk.26.attn_q.input_scale
+0.00.302.682 D create_tensor: loading tensor blk.26.attn_k.input_scale
+0.00.302.687 D create_tensor: loading tensor blk.26.attn_v.input_scale
+0.00.302.693 D create_tensor: loading tensor blk.26.attn_output.input_scale
+0.00.302.698 D create_tensor: loading tensor blk.26.ffn_gate.input_scale
+0.00.302.703 D create_tensor: loading tensor blk.26.ffn_down.input_scale
+0.00.302.708 D create_tensor: loading tensor blk.26.ffn_up.input_scale
+0.00.302.713 D create_tensor: loading tensor blk.27.attn_q.scale
+0.00.302.718 D create_tensor: loading tensor blk.27.attn_k.scale
+0.00.302.724 D create_tensor: loading tensor blk.27.attn_v.scale
+0.00.302.729 D create_tensor: loading tensor blk.27.attn_output.scale
+0.00.302.734 D create_tensor: loading tensor blk.27.ffn_gate.scale
+0.00.302.739 D create_tensor: loading tensor blk.27.ffn_down.scale
+0.00.302.744 D create_tensor: loading tensor blk.27.ffn_up.scale
+0.00.302.749 D create_tensor: loading tensor blk.27.attn_q.input_scale
+0.00.302.754 D create_tensor: loading tensor blk.27.attn_k.input_scale
+0.00.302.760 D create_tensor: loading tensor blk.27.attn_v.input_scale
+0.00.302.765 D create_tensor: loading tensor blk.27.attn_output.input_scale
+0.00.302.770 D create_tensor: loading tensor blk.27.ffn_gate.input_scale
+0.00.302.775 D create_tensor: loading tensor blk.27.ffn_down.input_scale
+0.00.302.781 D create_tensor: loading tensor blk.27.ffn_up.input_scale
+0.00.302.786 D create_tensor: loading tensor blk.28.attn_q.scale
+0.00.302.791 D create_tensor: loading tensor blk.28.attn_k.scale
+0.00.302.796 D create_tensor: loading tensor blk.28.attn_v.scale
+0.00.302.801 D create_tensor: loading tensor blk.28.attn_output.scale
+0.00.302.806 D create_tensor: loading tensor blk.28.ffn_gate.scale
+0.00.302.811 D create_tensor: loading tensor blk.28.ffn_down.scale
+0.00.302.817 D create_tensor: loading tensor blk.28.ffn_up.scale
+0.00.302.822 D create_tensor: loading tensor blk.28.attn_q.input_scale
+0.00.302.827 D create_tensor: loading tensor blk.28.attn_k.input_scale
+0.00.302.832 D create_tensor: loading tensor blk.28.attn_v.input_scale
+0.00.302.837 D create_tensor: loading tensor blk.28.attn_output.input_scale
+0.00.302.842 D create_tensor: loading tensor blk.28.ffn_gate.input_scale
+0.00.302.847 D create_tensor: loading tensor blk.28.ffn_down.input_scale
+0.00.302.853 D create_tensor: loading tensor blk.28.ffn_up.input_scale
+0.00.302.858 D create_tensor: loading tensor blk.29.attn_q.scale
+0.00.302.863 D create_tensor: loading tensor blk.29.attn_k.scale
+0.00.302.868 D create_tensor: loading tensor blk.29.attn_v.scale
+0.00.302.874 D create_tensor: loading tensor blk.29.attn_output.scale
+0.00.302.879 D create_tensor: loading tensor blk.29.ffn_gate.scale
+0.00.302.884 D create_tensor: loading tensor blk.29.ffn_down.scale
+0.00.302.889 D create_tensor: loading tensor blk.29.ffn_up.scale
+0.00.302.894 D create_tensor: loading tensor blk.29.attn_q.input_scale
+0.00.302.899 D create_tensor: loading tensor blk.29.attn_k.input_scale
+0.00.302.904 D create_tensor: loading tensor blk.29.attn_v.input_scale
+0.00.302.909 D create_tensor: loading tensor blk.29.attn_output.input_scale
+0.00.302.915 D create_tensor: loading tensor blk.29.ffn_gate.input_scale
+0.00.302.920 D create_tensor: loading tensor blk.29.ffn_down.input_scale
+0.00.302.925 D create_tensor: loading tensor blk.29.ffn_up.input_scale
+0.00.302.930 D create_tensor: loading tensor blk.30.attn_q.scale
+0.00.302.935 D create_tensor: loading tensor blk.30.attn_k.scale
+0.00.302.940 D create_tensor: loading tensor blk.30.attn_v.scale
+0.00.302.945 D create_tensor: loading tensor blk.30.attn_output.scale
+0.00.302.950 D create_tensor: loading tensor blk.30.ffn_gate.scale
+0.00.302.955 D create_tensor: loading tensor blk.30.ffn_down.scale
+0.00.302.960 D create_tensor: loading tensor blk.30.ffn_up.scale
+0.00.302.965 D create_tensor: loading tensor blk.30.attn_q.input_scale
+0.00.302.970 D create_tensor: loading tensor blk.30.attn_k.input_scale
+0.00.302.975 D create_tensor: loading tensor blk.30.attn_v.input_scale
+0.00.302.980 D create_tensor: loading tensor blk.30.attn_output.input_scale
+0.00.302.985 D create_tensor: loading tensor blk.30.ffn_gate.input_scale
+0.00.302.990 D create_tensor: loading tensor blk.30.ffn_down.input_scale
+0.00.302.996 D create_tensor: loading tensor blk.30.ffn_up.input_scale
+0.00.303.001 D create_tensor: loading tensor blk.31.attn_q.scale
+0.00.303.006 D create_tensor: loading tensor blk.31.attn_k.scale
+0.00.303.011 D create_tensor: loading tensor blk.31.attn_v.scale
+0.00.303.017 D create_tensor: loading tensor blk.31.attn_output.scale
+0.00.303.021 D create_tensor: loading tensor blk.31.ffn_gate.scale
+0.00.303.026 D create_tensor: loading tensor blk.31.ffn_down.scale
+0.00.303.032 D create_tensor: loading tensor blk.31.ffn_up.scale
+0.00.303.037 D create_tensor: loading tensor blk.31.attn_q.input_scale
+0.00.303.042 D create_tensor: loading tensor blk.31.attn_k.input_scale
+0.00.303.047 D create_tensor: loading tensor blk.31.attn_v.input_scale
+0.00.303.052 D create_tensor: loading tensor blk.31.attn_output.input_scale
+0.00.303.057 D create_tensor: loading tensor blk.31.ffn_gate.input_scale
+0.00.303.063 D create_tensor: loading tensor blk.31.ffn_down.input_scale
+0.00.303.068 D create_tensor: loading tensor blk.31.ffn_up.input_scale
+0.00.303.073 D create_tensor: loading tensor blk.32.attn_q.scale
+0.00.303.078 D create_tensor: loading tensor blk.32.attn_k.scale
+0.00.303.083 D create_tensor: loading tensor blk.32.attn_v.scale
+0.00.303.088 D create_tensor: loading tensor blk.32.attn_output.scale
+0.00.303.093 D create_tensor: loading tensor blk.32.ffn_gate.scale
+0.00.303.098 D create_tensor: loading tensor blk.32.ffn_down.scale
+0.00.303.103 D create_tensor: loading tensor blk.32.ffn_up.scale
+0.00.303.108 D create_tensor: loading tensor blk.32.attn_q.input_scale
+0.00.303.113 D create_tensor: loading tensor blk.32.attn_k.input_scale
+0.00.303.118 D create_tensor: loading tensor blk.32.attn_v.input_scale
+0.00.303.123 D create_tensor: loading tensor blk.32.attn_output.input_scale
+0.00.303.129 D create_tensor: loading tensor blk.32.ffn_gate.input_scale
+0.00.303.134 D create_tensor: loading tensor blk.32.ffn_down.input_scale
+0.00.303.139 D create_tensor: loading tensor blk.32.ffn_up.input_scale
+0.00.303.145 D create_tensor: loading tensor blk.33.attn_q.scale
+0.00.303.150 D create_tensor: loading tensor blk.33.attn_k.scale
+0.00.303.155 D create_tensor: loading tensor blk.33.attn_v.scale
+0.00.303.160 D create_tensor: loading tensor blk.33.attn_output.scale
+0.00.303.165 D create_tensor: loading tensor blk.33.ffn_gate.scale
+0.00.303.170 D create_tensor: loading tensor blk.33.ffn_down.scale
+0.00.303.175 D create_tensor: loading tensor blk.33.ffn_up.scale
+0.00.303.180 D create_tensor: loading tensor blk.33.attn_q.input_scale
+0.00.303.185 D create_tensor: loading tensor blk.33.attn_k.input_scale
+0.00.303.190 D create_tensor: loading tensor blk.33.attn_v.input_scale
+0.00.303.195 D create_tensor: loading tensor blk.33.attn_output.input_scale
+0.00.303.200 D create_tensor: loading tensor blk.33.ffn_gate.input_scale
+0.00.303.205 D create_tensor: loading tensor blk.33.ffn_down.input_scale
+0.00.303.210 D create_tensor: loading tensor blk.33.ffn_up.input_scale
+0.00.303.216 D create_tensor: loading tensor blk.34.attn_q.scale
+0.00.303.220 D create_tensor: loading tensor blk.34.attn_k.scale
+0.00.303.226 D create_tensor: loading tensor blk.34.attn_v.scale
+0.00.303.231 D create_tensor: loading tensor blk.34.attn_output.scale
+0.00.303.236 D create_tensor: loading tensor blk.34.ffn_gate.scale
+0.00.303.241 D create_tensor: loading tensor blk.34.ffn_down.scale
+0.00.303.246 D create_tensor: loading tensor blk.34.ffn_up.scale
+0.00.303.251 D create_tensor: loading tensor blk.34.attn_q.input_scale
+0.00.303.256 D create_tensor: loading tensor blk.34.attn_k.input_scale
+0.00.303.261 D create_tensor: loading tensor blk.34.attn_v.input_scale
+0.00.303.267 D create_tensor: loading tensor blk.34.attn_output.input_scale
+0.00.303.272 D create_tensor: loading tensor blk.34.ffn_gate.input_scale
+0.00.303.277 D create_tensor: loading tensor blk.34.ffn_down.input_scale
+0.00.303.282 D create_tensor: loading tensor blk.34.ffn_up.input_scale
+0.00.303.287 D create_tensor: loading tensor blk.35.attn_q.scale
+0.00.303.292 D create_tensor: loading tensor blk.35.attn_k.scale
+0.00.303.297 D create_tensor: loading tensor blk.35.attn_v.scale
+0.00.303.302 D create_tensor: loading tensor blk.35.attn_output.scale
+0.00.303.307 D create_tensor: loading tensor blk.35.ffn_gate.scale
+0.00.303.312 D create_tensor: loading tensor blk.35.ffn_down.scale
+0.00.303.318 D create_tensor: loading tensor blk.35.ffn_up.scale
+0.00.303.324 D create_tensor: loading tensor blk.35.attn_q.input_scale
+0.00.303.329 D create_tensor: loading tensor blk.35.attn_k.input_scale
+0.00.303.334 D create_tensor: loading tensor blk.35.attn_v.input_scale
+0.00.303.339 D create_tensor: loading tensor blk.35.attn_output.input_scale
+0.00.303.344 D create_tensor: loading tensor blk.35.ffn_gate.input_scale
+0.00.303.349 D create_tensor: loading tensor blk.35.ffn_down.input_scale
+0.00.303.355 D create_tensor: loading tensor blk.35.ffn_up.input_scale
+0.00.303.360 D create_tensor: loading tensor blk.36.attn_q.scale
+0.00.303.365 D create_tensor: loading tensor blk.36.attn_k.scale
+0.00.303.370 D create_tensor: loading tensor blk.36.attn_v.scale
+0.00.303.376 D create_tensor: loading tensor blk.36.attn_output.scale
+0.00.303.381 D create_tensor: loading tensor blk.36.ffn_gate.scale
+0.00.303.386 D create_tensor: loading tensor blk.36.ffn_down.scale
+0.00.303.391 D create_tensor: loading tensor blk.36.ffn_up.scale
+0.00.303.397 D create_tensor: loading tensor blk.36.attn_q.input_scale
+0.00.303.402 D create_tensor: loading tensor blk.36.attn_k.input_scale
+0.00.303.407 D create_tensor: loading tensor blk.36.attn_v.input_scale
+0.00.303.412 D create_tensor: loading tensor blk.36.attn_output.input_scale
+0.00.303.417 D create_tensor: loading tensor blk.36.ffn_gate.input_scale
+0.00.303.423 D create_tensor: loading tensor blk.36.ffn_down.input_scale
+0.00.303.428 D create_tensor: loading tensor blk.36.ffn_up.input_scale
+0.00.303.433 D create_tensor: loading tensor blk.37.attn_q.scale
+0.00.303.438 D create_tensor: loading tensor blk.37.attn_k.scale
+0.00.303.443 D create_tensor: loading tensor blk.37.attn_v.scale
+0.00.303.448 D create_tensor: loading tensor blk.37.attn_output.scale
+0.00.303.454 D create_tensor: loading tensor blk.37.ffn_gate.scale
+0.00.303.459 D create_tensor: loading tensor blk.37.ffn_down.scale
+0.00.303.464 D create_tensor: loading tensor blk.37.ffn_up.scale
+0.00.303.469 D create_tensor: loading tensor blk.37.attn_q.input_scale
+0.00.303.474 D create_tensor: loading tensor blk.37.attn_k.input_scale
+0.00.303.479 D create_tensor: loading tensor blk.37.attn_v.input_scale
+0.00.303.485 D create_tensor: loading tensor blk.37.attn_output.input_scale
+0.00.303.490 D create_tensor: loading tensor blk.37.ffn_gate.input_scale
+0.00.303.495 D create_tensor: loading tensor blk.37.ffn_down.input_scale
+0.00.303.500 D create_tensor: loading tensor blk.37.ffn_up.input_scale
+0.00.303.506 D create_tensor: loading tensor blk.38.attn_q.scale
+0.00.303.511 D create_tensor: loading tensor blk.38.attn_k.scale
+0.00.303.516 D create_tensor: loading tensor blk.38.attn_v.scale
+0.00.303.521 D create_tensor: loading tensor blk.38.attn_output.scale
+0.00.303.526 D create_tensor: loading tensor blk.38.ffn_gate.scale
+0.00.303.532 D create_tensor: loading tensor blk.38.ffn_down.scale
+0.00.303.537 D create_tensor: loading tensor blk.38.ffn_up.scale
+0.00.303.543 D create_tensor: loading tensor blk.38.attn_q.input_scale
+0.00.303.548 D create_tensor: loading tensor blk.38.attn_k.input_scale
+0.00.303.553 D create_tensor: loading tensor blk.38.attn_v.input_scale
+0.00.303.559 D create_tensor: loading tensor blk.38.attn_output.input_scale
+0.00.303.564 D create_tensor: loading tensor blk.38.ffn_gate.input_scale
+0.00.303.570 D create_tensor: loading tensor blk.38.ffn_down.input_scale
+0.00.303.576 D create_tensor: loading tensor blk.38.ffn_up.input_scale
+0.00.303.581 D create_tensor: loading tensor blk.39.attn_q.scale
+0.00.303.586 D create_tensor: loading tensor blk.39.attn_k.scale
+0.00.303.592 D create_tensor: loading tensor blk.39.attn_v.scale
+0.00.303.597 D create_tensor: loading tensor blk.39.attn_output.scale
+0.00.303.603 D create_tensor: loading tensor blk.39.ffn_gate.scale
+0.00.303.609 D create_tensor: loading tensor blk.39.ffn_down.scale
+0.00.303.614 D create_tensor: loading tensor blk.39.ffn_up.scale
+0.00.303.620 D create_tensor: loading tensor blk.39.attn_q.input_scale
+0.00.303.626 D create_tensor: loading tensor blk.39.attn_k.input_scale
+0.00.303.631 D create_tensor: loading tensor blk.39.attn_v.input_scale
+0.00.303.637 D create_tensor: loading tensor blk.39.attn_output.input_scale
+0.00.303.643 D create_tensor: loading tensor blk.39.ffn_gate.input_scale
+0.00.303.648 D create_tensor: loading tensor blk.39.ffn_down.input_scale
+0.00.303.654 D create_tensor: loading tensor blk.39.ffn_up.input_scale
+0.00.303.659 D create_tensor: loading tensor blk.40.attn_q.scale
+0.00.303.665 D create_tensor: loading tensor blk.40.attn_k.scale
+0.00.303.670 D create_tensor: loading tensor blk.40.attn_v.scale
+0.00.303.676 D create_tensor: loading tensor blk.40.attn_output.scale
+0.00.303.681 D create_tensor: loading tensor blk.40.ffn_gate.scale
+0.00.303.687 D create_tensor: loading tensor blk.40.ffn_down.scale
+0.00.303.693 D create_tensor: loading tensor blk.40.ffn_up.scale
+0.00.303.699 D create_tensor: loading tensor blk.40.attn_q.input_scale
+0.00.303.704 D create_tensor: loading tensor blk.40.attn_k.input_scale
+0.00.303.709 D create_tensor: loading tensor blk.40.attn_v.input_scale
+0.00.303.715 D create_tensor: loading tensor blk.40.attn_output.input_scale
+0.00.303.721 D create_tensor: loading tensor blk.40.ffn_gate.input_scale
+0.00.303.726 D create_tensor: loading tensor blk.40.ffn_down.input_scale
+0.00.303.732 D create_tensor: loading tensor blk.40.ffn_up.input_scale
+0.00.303.738 D create_tensor: loading tensor blk.41.attn_q.scale
+0.00.303.743 D create_tensor: loading tensor blk.41.attn_k.scale
+0.00.303.749 D create_tensor: loading tensor blk.41.attn_v.scale
+0.00.303.754 D create_tensor: loading tensor blk.41.attn_output.scale
+0.00.303.760 D create_tensor: loading tensor blk.41.ffn_gate.scale
+0.00.303.765 D create_tensor: loading tensor blk.41.ffn_down.scale
+0.00.303.771 D create_tensor: loading tensor blk.41.ffn_up.scale
+0.00.303.776 D create_tensor: loading tensor blk.41.attn_q.input_scale
+0.00.303.782 D create_tensor: loading tensor blk.41.attn_k.input_scale
+0.00.303.787 D create_tensor: loading tensor blk.41.attn_v.input_scale
+0.00.303.793 D create_tensor: loading tensor blk.41.attn_output.input_scale
+0.00.303.798 D create_tensor: loading tensor blk.41.ffn_gate.input_scale
+0.00.303.804 D create_tensor: loading tensor blk.41.ffn_down.input_scale
+0.00.303.809 D create_tensor: loading tensor blk.41.ffn_up.input_scale
+0.00.303.815 D create_tensor: loading tensor blk.42.attn_q.scale
+0.00.303.820 D create_tensor: loading tensor blk.42.attn_k.scale
+0.00.303.825 D create_tensor: loading tensor blk.42.attn_v.scale
+0.00.303.831 D create_tensor: loading tensor blk.42.attn_output.scale
+0.00.303.836 D create_tensor: loading tensor blk.42.ffn_gate.scale
+0.00.303.842 D create_tensor: loading tensor blk.42.ffn_down.scale
+0.00.303.848 D create_tensor: loading tensor blk.42.ffn_up.scale
+0.00.303.853 D create_tensor: loading tensor blk.42.attn_q.input_scale
+0.00.303.859 D create_tensor: loading tensor blk.42.attn_k.input_scale
+0.00.303.864 D create_tensor: loading tensor blk.42.attn_v.input_scale
+0.00.303.870 D create_tensor: loading tensor blk.42.attn_output.input_scale
+0.00.303.875 D create_tensor: loading tensor blk.42.ffn_gate.input_scale
+0.00.303.881 D create_tensor: loading tensor blk.42.ffn_down.input_scale
+0.00.303.886 D create_tensor: loading tensor blk.42.ffn_up.input_scale
+0.00.303.892 D create_tensor: loading tensor blk.43.attn_q.scale
+0.00.303.897 D create_tensor: loading tensor blk.43.attn_k.scale
+0.00.303.903 D create_tensor: loading tensor blk.43.attn_v.scale
+0.00.303.909 D create_tensor: loading tensor blk.43.attn_output.scale
+0.00.303.914 D create_tensor: loading tensor blk.43.ffn_gate.scale
+0.00.303.920 D create_tensor: loading tensor blk.43.ffn_down.scale
+0.00.303.926 D create_tensor: loading tensor blk.43.ffn_up.scale
+0.00.303.932 D create_tensor: loading tensor blk.43.attn_q.input_scale
+0.00.303.937 D create_tensor: loading tensor blk.43.attn_k.input_scale
+0.00.303.943 D create_tensor: loading tensor blk.43.attn_v.input_scale
+0.00.303.949 D create_tensor: loading tensor blk.43.attn_output.input_scale
+0.00.303.954 D create_tensor: loading tensor blk.43.ffn_gate.input_scale
+0.00.303.960 D create_tensor: loading tensor blk.43.ffn_down.input_scale
+0.00.303.966 D create_tensor: loading tensor blk.43.ffn_up.input_scale
+0.00.303.972 D create_tensor: loading tensor blk.44.attn_q.scale
+0.00.303.977 D create_tensor: loading tensor blk.44.attn_k.scale
+0.00.303.983 D create_tensor: loading tensor blk.44.attn_v.scale
+0.00.303.989 D create_tensor: loading tensor blk.44.attn_output.scale
+0.00.303.995 D create_tensor: loading tensor blk.44.ffn_gate.scale
+0.00.304.001 D create_tensor: loading tensor blk.44.ffn_down.scale
+0.00.304.007 D create_tensor: loading tensor blk.44.ffn_up.scale
+0.00.304.013 D create_tensor: loading tensor blk.44.attn_q.input_scale
+0.00.304.018 D create_tensor: loading tensor blk.44.attn_k.input_scale
+0.00.304.024 D create_tensor: loading tensor blk.44.attn_v.input_scale
+0.00.304.030 D create_tensor: loading tensor blk.44.attn_output.input_scale
+0.00.304.036 D create_tensor: loading tensor blk.44.ffn_gate.input_scale
+0.00.304.041 D create_tensor: loading tensor blk.44.ffn_down.input_scale
+0.00.304.048 D create_tensor: loading tensor blk.44.ffn_up.input_scale
+0.00.304.054 D create_tensor: loading tensor blk.45.attn_q.scale
+0.00.304.060 D create_tensor: loading tensor blk.45.attn_k.scale
+0.00.304.066 D create_tensor: loading tensor blk.45.attn_v.scale
+0.00.304.072 D create_tensor: loading tensor blk.45.attn_output.scale
+0.00.304.078 D create_tensor: loading tensor blk.45.ffn_gate.scale
+0.00.304.084 D create_tensor: loading tensor blk.45.ffn_down.scale
+0.00.304.090 D create_tensor: loading tensor blk.45.ffn_up.scale
+0.00.304.096 D create_tensor: loading tensor blk.45.attn_q.input_scale
+0.00.304.102 D create_tensor: loading tensor blk.45.attn_k.input_scale
+0.00.304.108 D create_tensor: loading tensor blk.45.attn_v.input_scale
+0.00.304.297 D create_tensor: loading tensor blk.45.attn_output.input_scale
+0.00.304.304 D create_tensor: loading tensor blk.45.ffn_gate.input_scale
+0.00.304.310 D create_tensor: loading tensor blk.45.ffn_down.input_scale
+0.00.304.317 D create_tensor: loading tensor blk.45.ffn_up.input_scale
+0.00.304.323 D create_tensor: loading tensor blk.46.attn_q.scale
+0.00.304.329 D create_tensor: loading tensor blk.46.attn_k.scale
+0.00.304.335 D create_tensor: loading tensor blk.46.attn_v.scale
+0.00.304.342 D create_tensor: loading tensor blk.46.attn_output.scale
+0.00.304.348 D create_tensor: loading tensor blk.46.ffn_gate.scale
+0.00.304.354 D create_tensor: loading tensor blk.46.ffn_down.scale
+0.00.304.361 D create_tensor: loading tensor blk.46.ffn_up.scale
+0.00.304.368 D create_tensor: loading tensor blk.46.attn_q.input_scale
+0.00.304.374 D create_tensor: loading tensor blk.46.attn_k.input_scale
+0.00.304.381 D create_tensor: loading tensor blk.46.attn_v.input_scale
+0.00.304.387 D create_tensor: loading tensor blk.46.attn_output.input_scale
+0.00.304.393 D create_tensor: loading tensor blk.46.ffn_gate.input_scale
+0.00.304.400 D create_tensor: loading tensor blk.46.ffn_down.input_scale
+0.00.304.406 D create_tensor: loading tensor blk.46.ffn_up.input_scale
+0.00.304.413 D create_tensor: loading tensor blk.47.attn_q.scale
+0.00.304.420 D create_tensor: loading tensor blk.47.attn_k.scale
+0.00.304.427 D create_tensor: loading tensor blk.47.attn_v.scale
+0.00.304.435 D create_tensor: loading tensor blk.47.attn_output.scale
+0.00.304.441 D create_tensor: loading tensor blk.47.ffn_gate.scale
+0.00.304.449 D create_tensor: loading tensor blk.47.ffn_down.scale
+0.00.304.456 D create_tensor: loading tensor blk.47.ffn_up.scale
+0.00.304.462 D create_tensor: loading tensor blk.47.attn_q.input_scale
+0.00.304.469 D create_tensor: loading tensor blk.47.attn_k.input_scale
+0.00.304.476 D create_tensor: loading tensor blk.47.attn_v.input_scale
+0.00.304.484 D create_tensor: loading tensor blk.47.attn_output.input_scale
+0.00.304.490 D create_tensor: loading tensor blk.47.ffn_gate.input_scale
+0.00.304.498 D create_tensor: loading tensor blk.47.ffn_down.input_scale
+0.00.304.505 D create_tensor: loading tensor blk.47.ffn_up.input_scale
+0.00.304.531 D done_getting_tensors: tensor 'token_embd.weight' (q4_K) (and 12 others) cannot be used with preferred buffer type CUDA_Host, using CPU instead
+0.01.313.539 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 7981.97 MiB on device 0: cudaMalloc failed: out of memory
+0.01.313.548 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 8369700864
+0.01.366.898 E 
