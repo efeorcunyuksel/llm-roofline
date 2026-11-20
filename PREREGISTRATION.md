@@ -362,3 +362,17 @@ buffers in 13 fully resident pilot runs.
   calibration state, so test session day2 is run now, as a background job like
   every other confirmatory batch. `state2_1120` stays exploratory as declared
   above and is not used for H1-H3. Decision (c) above is not needed.
+- **Repeated runs in the evaluation (2026-11-20).** Two test/day1 runs had a
+  CV above 3 % (7B Q8_0 ngl 12: 3.66 %; 7B Q4_K_M ngl 28: 9.17 %) and were
+  repeated once as section 9 prescribes; both repeats were stable (1.37 % and
+  0.95 %). `predict.py evaluate` first took the median of the two runs of a
+  session; it now takes the latest run, so the stable repeat replaces the
+  first run. The first runs stay in the raw data. No test/day2 run exceeded 3 %.
+- **The maxperf batch of 2026-11-20 is not a maxperf batch.** The driver
+  profile import needed elevation and was cancelled, so the 22 runs of
+  `20261120-040937_maxperf` ran under the default profile (see the note in the
+  batch directory). The automatic condition check passed only because the GPU
+  idles in P0 at 8001 MHz under the default profile in this machine state. The
+  batch is reported as a further default-profile replicate, outside H1-H3.
+- **Diagnostic D2 skipped.** The two clock-locked runs need an administrator
+  command and were recorded as `skipped_clocks_not_locked`.

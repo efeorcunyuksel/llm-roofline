@@ -468,10 +468,14 @@ def cmd_evaluate(a) -> int:
                     or (r.get("monitor") or {}).get("clock_sm_median_mhz")) for r in ok]
             sms = [x for x in sms if x]
             cvs = [c for c in (run_cv(r) for r in ok) if c is not None]
-            by_session: dict[str, list[float]] = {}
+            # A run with CV > 3 % is repeated once (pre-registration, section 9); the
+            # repeat replaces it, so each session counts its latest run of the
+            # configuration. The replaced run stays in the raw data.
+            by_session: dict[str, list[dict]] = {}
             for r in ok:
-                by_session.setdefault(r.get("session") or "none", []).append(t_of(r))
-            t_sess = {s: float(np.median(v)) for s, v in sorted(by_session.items())}
+                by_session.setdefault(r.get("session") or "none", []).append(r)
+            t_sess = {s: float(t_of(max(v, key=lambda r: r.get("timestamp") or "")))
+                      for s, v in sorted(by_session.items())}
             if a.sessions == "mean":
                 t_meas = float(np.mean(list(t_sess.values()))) if t_sess else None
             else:

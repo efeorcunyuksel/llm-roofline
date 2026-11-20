@@ -1,0 +1,10 @@
+{
+  "verified": true,
+  "threshold_mhz": 8000.0,
+  "ngl1_mem_clock_mhz": {
+    "maxperf/maxperf/qwen2.5-7b-instruct-q8_0/cuda/ngl1/t6": 8001.0,
+    "maxperf/maxperf/qwen2.5-7b-instruct-q4_k_m/cuda/ngl1/t6": 8001.0
+  },
+  "detail": "2 ngl 1 runs",
+  "checked": "2026-11-20T04:40:12+01:00"
+}
