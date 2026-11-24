@@ -8,3 +8,4 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 # logs under data/raw ARE committed (they are the evidence)
+scripts/pdf_deps/node_modules/

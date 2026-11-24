@@ -256,6 +256,16 @@ run is therefore flagged `suspect_sysmem_fallback` when either of these holds:
 
 Both criteria and their inputs are stored in `fallback_check`.
 
+## Building the paper PDF
+
+`paper/paper.pdf` is generated from `paper/paper.md` (no LaTeX or pandoc needed):
+
+```
+pip install markdown-it-py
+cd scripts/pdf_deps && npm install && cd ../..   # KaTeX for the equations
+python scripts/build_pdf.py                      # needs Microsoft Edge (or set EDGE_PATH)
+```
+
 ## Data layout
 
 ```
