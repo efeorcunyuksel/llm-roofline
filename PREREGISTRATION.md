@@ -406,3 +406,11 @@ buffers in 13 fully resident pilot runs.
   memory clock during the generation window of each run (`monitor_gen`), which
   is the quantity mechanism (i) is about. All 18 runs are reported; 6 of them
   have a CV above 3 % and are marked.
+- **Erratum on two times stated above (2026-11-24, found by an audit of the
+  git history).** The note of 2026-11-20 says "written on 2026-11-20 01:35";
+  its commit `0ec079b` is from 01:10:57. The addition of 2026-11-24 says
+  "12:45"; its commit `c54a870` is from 12:42:40. Both stated times were
+  estimates and are wrong. In both cases the commit precedes the first run of
+  the batch it announces (by 11 s and by 23 s), so the order "written, then
+  run" holds; the stated clock times should be ignored in favour of the commit
+  times.
