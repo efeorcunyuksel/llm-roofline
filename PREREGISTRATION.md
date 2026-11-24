@@ -376,3 +376,16 @@ buffers in 13 fully resident pilot runs.
   batch is reported as a further default-profile replicate, outside H1-H3.
 - **Diagnostic D2 skipped.** The two clock-locked runs need an administrator
   command and were recorded as `skipped_clocks_not_locked`.
+- **Exploratory session `p8idle` (written on 2026-11-24, before the runs).**
+  In all confirmatory sessions the GPU idled in P0 (memory clock 8001 MHz,
+  about 18 W), so the slowdown from ngl 0 to ngl 1 seen in the pilot, where the
+  GPU idled in P8 (405 MHz), could not occur and mechanism (i) of section 4
+  was not exercised. On 2026-11-24 the GPU idles in P8 again (405 MHz, 1.8 W);
+  the visible difference is that no external monitor is connected. One session
+  of 18 runs (`config/p8idle_plan.json`: the three test models at ngl 0, 1, 2,
+  4, 8 and 15 or 16) is run in this state, as phase `pilot`, session `p8idle`,
+  started as a background job like every other batch. A run counts as a P8-idle
+  run only if its recorded idle state before loading is P8. The session is
+  exploratory: it is not used for calibration or for H1-H3, and it is compared
+  with the committed predictions and with the P0-idle test runs of the same
+  configurations in a separate section. Whatever it shows is reported.
