@@ -389,3 +389,11 @@ buffers in 13 fully resident pilot runs.
   exploratory: it is not used for calibration or for H1-H3, and it is compared
   with the committed predictions and with the P0-idle test runs of the same
   configurations in a separate section. Whatever it shows is reported.
+  Addition of 2026-11-24 12:45, still before the runs: the session runs in the
+  OEM mode "Turbo" (memory clock 8501 MHz under load, the mode of the pilot).
+  In the mode "Office" of the confirmatory sessions the GPU stays in P0 at idle
+  (8001 MHz, 16 W, checked today), which explains why the confirmatory data
+  could not show the effect; in "Turbo" the unused GPU leaves P0 after about
+  11 s and draws about 1.2 W. The comparison is therefore made inside the
+  session (ngl 1, 2, 4, 8 against ngl 0 of the same session), and against the
+  committed predictions with the memory-clock scaling of section 4.
