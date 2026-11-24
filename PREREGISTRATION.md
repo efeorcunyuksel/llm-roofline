@@ -397,3 +397,12 @@ buffers in 13 fully resident pilot runs.
   11 s and draws about 1.2 W. The comparison is therefore made inside the
   session (ngl 1, 2, 4, 8 against ngl 0 of the same session), and against the
   committed predictions with the memory-clock scaling of section 4.
+- **Session `p8idle`, note written after the runs (2026-11-24).** The criterion
+  announced above ("recorded idle state before loading is P8") does not work
+  as written: the idle state is recorded by one `nvidia-smi` query, and with no
+  process using it the GPU is powered down, so the query itself wakes it and
+  reads P0 (17 of 18 runs; the GPU leaves P0 again about 11 s later). The
+  criterion is therefore not used. What is reported instead is the P-state and
+  memory clock during the generation window of each run (`monitor_gen`), which
+  is the quantity mechanism (i) is about. All 18 runs are reported; 6 of them
+  have a CV above 3 % and are marked.
