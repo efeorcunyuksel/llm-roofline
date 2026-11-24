@@ -125,7 +125,7 @@ The committed M1 was 5.8% to 25.1% too fast. A run's excess time is its measured
 
 ![Figure 3](figures/fig5_p8idle.png)
 
-*Figure 3. Exploratory: t/s relative to ngl 0 of the same session. Turbo runs (squares) fall below 1.0 at ngl 1 and 2 (to 4 for 7B Q8_0 and 14B); confirmatory runs (dots) and M1 (mostly hidden) rise. M1 + Δt_i (triangles) closes most of the gap in P8/P5, not P4. *: CV > 3%.*
+*Figure 3. Exploratory: t/s relative to ngl 0 of the same session. Turbo runs (squares) fall below 1.0 at ngl 1 and 2 (to 4 for 7B Q8_0 and 14B); confirmatory runs (dots) and M1 (mostly hidden) rise. M1 + Δt_i (triangles) closes most of the gap in P8/P5, not P4. \*: CV > 3%.*
 
 ### 3.5 Deviations from the preregistration
 
