@@ -1,0 +1,483 @@
+{
+  "kind": "evaluation",
+  "created": "2026-11-24T12:37:20+01:00",
+  "repo_commit": "136c14b-dirty",
+  "predictions_file": "C:/Users/ankal/Desktop/dev/llm-roofline/data/processed/predictions_committed.json",
+  "predictions_sha256": "b152518c28e5b50dd98567040cf537291d83cf0a022a3f65279b065f86513c53",
+  "primary": {
+    "parameter_set": "fixed",
+    "overhead": "per_layer",
+    "model": "M1_fixed"
+  },
+  "settings": {
+    "sessions": "mean",
+    "near_limit_mib": 256.0,
+    "borderline_mib": 256.0,
+    "duty_max": 0.25,
+    "sm_peak_mhz": 2535.0,
+    "peak_mem_mhz": 8001.0,
+    "cv_max": 0.03,
+    "include_flagged": false
+  },
+  "metrics": {
+    "qwen2.5-7b-instruct-q8_0": {
+      "all": {
+        "M1_fixed": {
+          "n": 8,
+          "mape_pct": 0.39201684671813286,
+          "max_abs_pct": 0.6897172281281173
+        },
+        "M2_fixed": {
+          "n": 8,
+          "mape_pct": 0.3807211483488312,
+          "max_abs_pct": 0.7211699641764845
+        },
+        "M3_fixed": {
+          "n": 8,
+          "mape_pct": 13.48040313317395,
+          "max_abs_pct": 47.009130199435205
+        },
+        "M1_free": {
+          "n": 8,
+          "mape_pct": 3.6109765205796416,
+          "max_abs_pct": 5.002031238005185
+        },
+        "M2_free": {
+          "n": 8,
+          "mape_pct": 3.6301354029610344,
+          "max_abs_pct": 5.002031238005185
+        },
+        "M3_free": {
+          "n": 8,
+          "mape_pct": 12.456981015509594,
+          "max_abs_pct": 47.45680469171409
+        },
+        "LIN_pred": {
+          "n": 8,
+          "mape_pct": 28.22702732350902,
+          "max_abs_pct": 49.273661356717696
+        },
+        "LIN_meas": {
+          "n": 8,
+          "mape_pct": 28.49858839416531,
+          "max_abs_pct": 49.56885955974344
+        }
+      },
+      "split_only": {
+        "M1_fixed": {
+          "n": 7,
+          "mape_pct": 0.36577715848225406,
+          "max_abs_pct": 0.6897172281281173
+        },
+        "M2_fixed": {
+          "n": 7,
+          "mape_pct": 0.35286778891733794,
+          "max_abs_pct": 0.7211699641764845
+        },
+        "M3_fixed": {
+          "n": 7,
+          "mape_pct": 15.323932914431756,
+          "max_abs_pct": 47.009130199435205
+        },
+        "M1_free": {
+          "n": 7,
+          "mape_pct": 3.412254418090278,
+          "max_abs_pct": 4.243364343315863
+        },
+        "M2_free": {
+          "n": 7,
+          "mape_pct": 3.4341502836690134,
+          "max_abs_pct": 4.256294710335591
+        },
+        "M3_free": {
+          "n": 7,
+          "mape_pct": 13.521973840867366,
+          "max_abs_pct": 47.45680469171409
+        },
+        "LIN_pred": {
+          "n": 7,
+          "mape_pct": 32.17721770338613,
+          "max_abs_pct": 49.273661356717696
+        },
+        "LIN_meas": {
+          "n": 7,
+          "mape_pct": 32.569815307617496,
+          "max_abs_pct": 49.56885955974344
+        }
+      },
+      "primary_by_break_point": {
+        "a_output_unit_only": {
+          "n": 1,
+          "mape_pct": 0.06660368553364965,
+          "max_abs_pct": 0.06660368553364965
+        },
+        "b_near_vram_limit": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "c_final_step": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "d_low_gpu_duty": {
+          "n": 4,
+          "mape_pct": 0.36206256903184525,
+          "max_abs_pct": 0.536337556009728
+        },
+        "regular": {
+          "n": 3,
+          "mape_pct": 0.540426937361344,
+          "max_abs_pct": 0.6897172281281173
+        }
+      },
+      "h3": {
+        "threshold_pct": 10.0,
+        "n_large": 0,
+        "n_large_in_regions": 0,
+        "large_by_region": {},
+        "regular_n": 3,
+        "regular_within_band": true,
+        "regular_max_abs_pct": 0.6897172281281173
+      },
+      "h2_half_point": {
+        "ngl": 15,
+        "n_layers_gpu": 14,
+        "below_linear_pct": 49.273661356717696,
+        "primary_err_pct": -0.43498041746618865
+      },
+      "between_sessions": {
+        "n": 0
+      },
+      "fallback_flagged": [
+        {
+          "ngl": 29,
+          "t_meas": 0.03206063671875,
+          "err_pct_M1_fixed": 0.5868665305068034,
+          "err_pct_M2_fixed": 0.5868665305068034,
+          "err_pct_M3_fixed": 0.5865676073072491,
+          "err_pct_M1_free": 0.13705132100091127,
+          "err_pct_M2_free": 0.13705132100091127,
+          "err_pct_M3_free": 0.1367377695309865,
+          "err_pct_LIN_pred": 0.5868665305068034,
+          "err_pct_LIN_meas": 0.0
+        }
+      ]
+    },
+    "qwen2.5-14b-instruct-q4_k_m": {
+      "all": {
+        "M1_fixed": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "M2_fixed": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "M3_fixed": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "M1_free": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "M2_free": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "M3_free": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "LIN_pred": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "LIN_meas": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        }
+      },
+      "split_only": {
+        "M1_fixed": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "M2_fixed": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "M3_fixed": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "M1_free": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "M2_free": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "M3_free": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "LIN_pred": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "LIN_meas": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        }
+      },
+      "primary_by_break_point": {
+        "a_output_unit_only": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "b_near_vram_limit": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "c_final_step": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "d_low_gpu_duty": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "regular": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        }
+      },
+      "h3": {
+        "threshold_pct": 10.0,
+        "n_large": 0,
+        "n_large_in_regions": 0,
+        "large_by_region": {},
+        "regular_n": 0,
+        "regular_within_band": null,
+        "regular_max_abs_pct": null
+      },
+      "h2_half_point": null,
+      "between_sessions": {
+        "n": 0
+      },
+      "fallback_flagged": []
+    },
+    "qwen2.5-7b-instruct-q4_k_m": {
+      "all": {
+        "M1_fixed": {
+          "n": 9,
+          "mape_pct": 3.1964680560222916,
+          "max_abs_pct": 4.077593453263834
+        },
+        "M2_fixed": {
+          "n": 9,
+          "mape_pct": 3.1681580788730503,
+          "max_abs_pct": 4.053778200938167
+        },
+        "M3_fixed": {
+          "n": 9,
+          "mape_pct": 14.823953243591578,
+          "max_abs_pct": 47.25132789734116
+        },
+        "M1_free": {
+          "n": 9,
+          "mape_pct": 0.4455766419122111,
+          "max_abs_pct": 1.054846094480593
+        },
+        "M2_free": {
+          "n": 9,
+          "mape_pct": 0.42338316937653103,
+          "max_abs_pct": 1.003564705604252
+        },
+        "M3_free": {
+          "n": 9,
+          "mape_pct": 12.233120317392789,
+          "max_abs_pct": 47.80715971706293
+        },
+        "LIN_pred": {
+          "n": 9,
+          "mape_pct": 25.743051797956014,
+          "max_abs_pct": 48.63859258531082
+        },
+        "LIN_meas": {
+          "n": 9,
+          "mape_pct": 24.354346397211984,
+          "max_abs_pct": 48.25438750538831
+        }
+      },
+      "split_only": {
+        "M1_fixed": {
+          "n": 7,
+          "mape_pct": 3.528965007927508,
+          "max_abs_pct": 4.077593453263834
+        },
+        "M2_fixed": {
+          "n": 7,
+          "mape_pct": 3.492566465878484,
+          "max_abs_pct": 4.053778200938167
+        },
+        "M3_fixed": {
+          "n": 7,
+          "mape_pct": 18.478551543703187,
+          "max_abs_pct": 47.25132789734116
+        },
+        "M1_free": {
+          "n": 7,
+          "mape_pct": 0.4695273689656253,
+          "max_abs_pct": 1.054846094480593
+        },
+        "M2_free": {
+          "n": 7,
+          "mape_pct": 0.44099290427689386,
+          "max_abs_pct": 1.003564705604252
+        },
+        "M3_free": {
+          "n": 7,
+          "mape_pct": 15.624901564999996,
+          "max_abs_pct": 47.80715971706293
+        },
+        "LIN_pred": {
+          "n": 7,
+          "mape_pct": 32.51742981898515,
+          "max_abs_pct": 48.63859258531082
+        },
+        "LIN_meas": {
+          "n": 7,
+          "mape_pct": 31.312731082129694,
+          "max_abs_pct": 48.25438750538831
+        }
+      },
+      "primary_by_break_point": {
+        "a_output_unit_only": {
+          "n": 1,
+          "mape_pct": 4.041538889971462,
+          "max_abs_pct": 4.041538889971462
+        },
+        "b_near_vram_limit": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "c_final_step": {
+          "n": 1,
+          "mape_pct": 0.24705683742344509,
+          "max_abs_pct": 0.24705683742344509
+        },
+        "d_low_gpu_duty": {
+          "n": 4,
+          "mape_pct": 3.665016192822221,
+          "max_abs_pct": 4.077593453263834
+        },
+        "regular": {
+          "n": 3,
+          "mape_pct": 3.273184001838944,
+          "max_abs_pct": 3.8184006112846216
+        }
+      },
+      "h3": {
+        "threshold_pct": 10.0,
+        "n_large": 0,
+        "n_large_in_regions": 0,
+        "large_by_region": {},
+        "regular_n": 3,
+        "regular_within_band": true,
+        "regular_max_abs_pct": 3.8184006112846216
+      },
+      "h2_half_point": {
+        "ngl": 15,
+        "n_layers_gpu": 14,
+        "below_linear_pct": 48.63859258531082,
+        "primary_err_pct": -3.3283899788989126
+      },
+      "between_sessions": {
+        "n": 0
+      },
+      "fallback_flagged": []
+    },
+    "overall_split_only": {
+      "M1_fixed": {
+        "n": 14,
+        "mape_pct": 1.9473710832048812,
+        "max_abs_pct": 4.077593453263834
+      },
+      "M2_fixed": {
+        "n": 14,
+        "mape_pct": 1.9227171273979111,
+        "max_abs_pct": 4.053778200938167
+      },
+      "M3_fixed": {
+        "n": 14,
+        "mape_pct": 16.901242229067474,
+        "max_abs_pct": 47.25132789734116
+      },
+      "M1_free": {
+        "n": 14,
+        "mape_pct": 1.9408908935279516,
+        "max_abs_pct": 4.243364343315863
+      },
+      "M2_free": {
+        "n": 14,
+        "mape_pct": 1.9375715939729534,
+        "max_abs_pct": 4.256294710335591
+      },
+      "M3_free": {
+        "n": 14,
+        "mape_pct": 14.57343770293368,
+        "max_abs_pct": 47.80715971706293
+      },
+      "LIN_pred": {
+        "n": 14,
+        "mape_pct": 32.347323761185635,
+        "max_abs_pct": 49.273661356717696
+      },
+      "LIN_meas": {
+        "n": 14,
+        "mape_pct": 31.941273194873595,
+        "max_abs_pct": 49.56885955974344
+      }
+    }
+  },
+  "vram_label_vs_outcome": {
+    "fits": {
+      "ok": 17,
+      "not_run": 82
+    },
+    "borderline": {
+      "not_run": 4,
+      "ok_flagged": 1
+    },
+    "exceeds": {
+      "not_run": 6
+    }
+  }
+}

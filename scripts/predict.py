@@ -474,8 +474,12 @@ def cmd_evaluate(a) -> int:
             by_session: dict[str, list[dict]] = {}
             for r in ok:
                 by_session.setdefault(r.get("session") or "none", []).append(r)
-            t_sess = {s: float(t_of(max(v, key=lambda r: r.get("timestamp") or "")))
-                      for s, v in sorted(by_session.items())}
+            used = {s: max(v, key=lambda r: r.get("timestamp") or "")
+                    for s, v in sorted(by_session.items())}
+            t_sess = {s: float(t_of(r)) for s, r in used.items()}
+            cvs_used = [c for c in (run_cv(r) for r in used.values()) if c is not None]
+            # Section 9: runs flagged suspect_sysmem_fallback are reported apart, not used for H1-H3
+            flagged = any(r.get("suspect_sysmem_fallback") for r in used.values())
             if a.sessions == "mean":
                 t_meas = float(np.mean(list(t_sess.values()))) if t_sess else None
             else:
@@ -487,7 +491,9 @@ def cmd_evaluate(a) -> int:
                          "free_mib": float(np.median(frees)) if frees else None,
                          "mem_mhz": float(np.median(mems)) if mems else None,
                          "sm_mhz": float(np.median(sms)) if sms else None,
-                         "cv_max": max(cvs) if cvs else None}
+                         "cv_max": max(cvs) if cvs else None,
+                         "cv_used_max": max(cvs_used) if cvs_used else None,
+                         "flagged": flagged}
         e0, e1 = meas[0]["t_meas"], meas[n_total]["t_meas"]
         for ngl, p in enumerate(prow):
             m = meas[ngl]
@@ -522,8 +528,10 @@ def cmd_evaluate(a) -> int:
                     "mem_clock_mhz": m["mem_mhz"], "sm_clock_mhz": m["sm_mhz"], "pstate_dt_s": dt_i, "pstate_explained_frac": frac_i,
                     "pstate_supported": bool(frac_i is not None and frac_i >= 0.5),
                     "statuses": "|".join(m["statuses"]), "n_ok": m["n_ok"],
-                    "cv_max": m["cv_max"],
-                    "unstable": bool(m["cv_max"] is not None and m["cv_max"] > a.cv_max),
+                    "cv_max": m["cv_max"], "cv_used_max": m["cv_used_max"],
+                    # unstable: the run kept for the evaluation (after the one repeat) is above the limit
+                    "unstable": bool(m["cv_used_max"] is not None and m["cv_used_max"] > a.cv_max),
+                    "suspect_sysmem_fallback": m["flagged"],
                     "t_day1": m["t_sessions"].get("day1"), "t_day2": m["t_sessions"].get("day2"),
                     "session_diff_pct": m["session_diff_pct"],
                     "t_meas": m["t_meas"]}
@@ -544,8 +552,13 @@ def cmd_evaluate(a) -> int:
         return {"n": len(errs), "mape_pct": float(np.mean(errs)) if errs else None,
                 "max_abs_pct": float(np.max(errs)) if errs else None}
 
+    def counted(l):
+        return a.include_flagged or not l["suspect_sysmem_fallback"]
+
     for mk, prow in pred["predictions"].items():
-        lines = [l for l in residuals if l["model"] == mk]
+        lines = [l for l in residuals if l["model"] == mk and counted(l)]
+        flagged_lines = [l for l in residuals if l["model"] == mk and l["suspect_sysmem_fallback"]
+                         and l["t_meas"]]
         n_layer = len(prow) - 2
         measured = [l for l in lines if l["t_meas"]]
         half = min(measured, key=lambda l: abs(l["n_layers_gpu"] - n_layer / 2), default=None)
@@ -565,12 +578,17 @@ def cmd_evaluate(a) -> int:
             "h3": h3_summary(lines, prim, a.h3_threshold),
             "h2_half_point": h2,
             "between_sessions": session_summary(lines),
+            # reported apart (section 9); empty when --include-flagged puts them in the metrics
+            "fallback_flagged": [] if a.include_flagged else [
+                {"ngl": l["ngl"], "t_meas": l["t_meas"],
+                 **{f"err_pct_{k}": l[f"err_pct_{k}"] for k in methods}} for l in flagged_lines],
         }
-    summary["overall_split_only"] = {k: metrics([l for l in residuals if l["split"]], k)
+    summary["overall_split_only"] = {k: metrics([l for l in residuals if l["split"] and counted(l)], k)
                                      for k in methods}
     conf: dict[str, dict[str, int]] = {}
     for l in residuals:
-        outcome = "oom" if l["oom"] else ("ok" if l["n_ok"] else "not_run")
+        outcome = "oom" if l["oom"] else (("ok_flagged" if l["suspect_sysmem_fallback"] else "ok")
+                                          if l["n_ok"] else "not_run")
         lab = l["vram_label_at_load"] or l["vram_label"]
         conf.setdefault(lab, {}).setdefault(outcome, 0)
         conf[lab][outcome] += 1
@@ -580,9 +598,9 @@ def cmd_evaluate(a) -> int:
            "settings": {"sessions": a.sessions, "near_limit_mib": a.near_limit_mib,
                         "borderline_mib": a.borderline_mib,
                         "duty_max": DUTY_MAX, "sm_peak_mhz": sm_peak, "peak_mem_mhz": mem_peak,
-                        "cv_max": a.cv_max},
+                        "cv_max": a.cv_max, "include_flagged": a.include_flagged},
            "metrics": summary, "vram_label_vs_outcome": conf}
-    stamp = common.stamp()
+    stamp = a.tag or common.stamp()
     common.write_json(a.out / f"evaluation_{stamp}.json", out)
     with (a.out / f"residuals_{stamp}.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(residuals[0].keys()))
@@ -649,6 +667,11 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--borderline-mib", type=float, default=256.0)
     e.add_argument("--cv-max", type=float, default=0.03,
                    help="CV over repetitions above this flags a run unstable (pre-registered 3 %%)")
+    e.add_argument("--tag", default=None,
+                   help="name the outputs evaluation_<tag>.json / residuals_<tag>.csv (default: time stamp)")
+    e.add_argument("--include-flagged", action="store_true",
+                   help="count runs flagged suspect_sysmem_fallback in the metrics (default: report "
+                        "them apart, as section 9 of the preregistration prescribes)")
     e.add_argument("--out", type=Path, default=common.DATA_PROCESSED)
     e.set_defaults(fn=cmd_evaluate)
 

@@ -1,0 +1,526 @@
+{
+  "kind": "evaluation",
+  "created": "2026-11-24T12:37:20+01:00",
+  "repo_commit": "136c14b-dirty",
+  "predictions_file": "C:/Users/ankal/Desktop/dev/llm-roofline/data/processed/predictions_committed.json",
+  "predictions_sha256": "b152518c28e5b50dd98567040cf537291d83cf0a022a3f65279b065f86513c53",
+  "primary": {
+    "parameter_set": "fixed",
+    "overhead": "per_layer",
+    "model": "M1_fixed"
+  },
+  "settings": {
+    "sessions": "mean",
+    "near_limit_mib": 256.0,
+    "borderline_mib": 256.0,
+    "duty_max": 0.25,
+    "sm_peak_mhz": 2520.0,
+    "peak_mem_mhz": 8001.0,
+    "cv_max": 0.03,
+    "include_flagged": false
+  },
+  "metrics": {
+    "qwen2.5-7b-instruct-q8_0": {
+      "all": {
+        "M1_fixed": {
+          "n": 15,
+          "mape_pct": 0.7667192173889653,
+          "max_abs_pct": 2.0987692306897143
+        },
+        "M2_fixed": {
+          "n": 15,
+          "mape_pct": 0.7551918720458596,
+          "max_abs_pct": 2.0800807180941074
+        },
+        "M3_fixed": {
+          "n": 15,
+          "mape_pct": 18.78190778809771,
+          "max_abs_pct": 46.194536445250186
+        },
+        "M1_free": {
+          "n": 15,
+          "mape_pct": 2.470976421213672,
+          "max_abs_pct": 4.3103679849740235
+        },
+        "M2_free": {
+          "n": 15,
+          "mape_pct": 2.4924090587998053,
+          "max_abs_pct": 4.3103679849740235
+        },
+        "M3_free": {
+          "n": 15,
+          "mape_pct": 17.233864484858348,
+          "max_abs_pct": 46.649092742766285
+        },
+        "LIN_pred": {
+          "n": 15,
+          "mape_pct": 31.43536431779624,
+          "max_abs_pct": 49.31258915507488
+        },
+        "LIN_meas": {
+          "n": 15,
+          "mape_pct": 31.719589536717894,
+          "max_abs_pct": 49.589770902837294
+        }
+      },
+      "split_only": {
+        "M1_fixed": {
+          "n": 14,
+          "mape_pct": 0.8152840412973058,
+          "max_abs_pct": 2.0987692306897143
+        },
+        "M2_fixed": {
+          "n": 14,
+          "mape_pct": 0.8029333141439782,
+          "max_abs_pct": 2.0800807180941074
+        },
+        "M3_fixed": {
+          "n": 14,
+          "mape_pct": 20.117271795628103,
+          "max_abs_pct": 46.194536445250186
+        },
+        "M1_free": {
+          "n": 14,
+          "mape_pct": 2.3395913095165035,
+          "max_abs_pct": 4.11241520365424
+        },
+        "M2_free": {
+          "n": 14,
+          "mape_pct": 2.3625548497873607,
+          "max_abs_pct": 4.125329327717425
+        },
+        "M3_free": {
+          "n": 14,
+          "mape_pct": 18.156971377707226,
+          "max_abs_pct": 46.649092742766285
+        },
+        "LIN_pred": {
+          "n": 14,
+          "mape_pct": 33.67454664887653,
+          "max_abs_pct": 49.31258915507488
+        },
+        "LIN_meas": {
+          "n": 14,
+          "mape_pct": 33.985274503626314,
+          "max_abs_pct": 49.589770902837294
+        }
+      },
+      "primary_by_break_point": {
+        "a_output_unit_only": {
+          "n": 1,
+          "mape_pct": 0.19213870019170803,
+          "max_abs_pct": 0.19213870019170803
+        },
+        "b_near_vram_limit": {
+          "n": 1,
+          "mape_pct": 0.03845185005450757,
+          "max_abs_pct": 0.03845185005450757
+        },
+        "c_final_step": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "d_low_gpu_duty": {
+          "n": 7,
+          "mape_pct": 0.9187143223243553,
+          "max_abs_pct": 2.0987692306897143
+        },
+        "regular": {
+          "n": 6,
+          "mape_pct": 0.8065329090529628,
+          "max_abs_pct": 1.8686578473997237
+        }
+      },
+      "h3": {
+        "threshold_pct": 10.0,
+        "n_large": 0,
+        "n_large_in_regions": 0,
+        "large_by_region": {},
+        "regular_n": 6,
+        "regular_within_band": true,
+        "regular_max_abs_pct": 1.8686578473997237
+      },
+      "h2_half_point": {
+        "ngl": 15,
+        "n_layers_gpu": 14,
+        "below_linear_pct": 49.312589155074875,
+        "primary_err_pct": -0.511387410547119
+      },
+      "between_sessions": {
+        "n": 0
+      },
+      "fallback_flagged": [
+        {
+          "ngl": 29,
+          "t_meas": 0.0320405509375,
+          "err_pct_M1_fixed": 0.6499230553991363,
+          "err_pct_M2_fixed": 0.6499230553991363,
+          "err_pct_M3_fixed": 0.6496239448087345,
+          "err_pct_M1_free": 0.19982586291739965,
+          "err_pct_M2_free": 0.19982586291739965,
+          "err_pct_M3_free": 0.19951211488636555,
+          "err_pct_LIN_pred": 0.6499230553991363,
+          "err_pct_LIN_meas": 0.0
+        }
+      ]
+    },
+    "qwen2.5-14b-instruct-q4_k_m": {
+      "all": {
+        "M1_fixed": {
+          "n": 15,
+          "mape_pct": 4.848830160358293,
+          "max_abs_pct": 5.9949337424029565
+        },
+        "M2_fixed": {
+          "n": 15,
+          "mape_pct": 4.831752308757452,
+          "max_abs_pct": 5.977675236388983
+        },
+        "M3_fixed": {
+          "n": 15,
+          "mape_pct": 19.169584119809638,
+          "max_abs_pct": 46.25676853124198
+        },
+        "M1_free": {
+          "n": 15,
+          "mape_pct": 1.6177506861701325,
+          "max_abs_pct": 2.783075120200953
+        },
+        "M2_free": {
+          "n": 15,
+          "mape_pct": 1.6006728345692922,
+          "max_abs_pct": 2.7658166141869787
+        },
+        "M3_free": {
+          "n": 15,
+          "mape_pct": 15.86347248379572,
+          "max_abs_pct": 44.12394156978497
+        },
+        "LIN_pred": {
+          "n": 15,
+          "mape_pct": 36.44131038868079,
+          "max_abs_pct": 51.05985674294344
+        },
+        "LIN_meas": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        }
+      },
+      "split_only": {
+        "M1_fixed": {
+          "n": 14,
+          "mape_pct": 4.811081882524635,
+          "max_abs_pct": 5.9949337424029565
+        },
+        "M2_fixed": {
+          "n": 14,
+          "mape_pct": 4.792784184380879,
+          "max_abs_pct": 5.977675236388983
+        },
+        "M3_fixed": {
+          "n": 14,
+          "mape_pct": 20.154746839079646,
+          "max_abs_pct": 46.25676853124198
+        },
+        "M1_free": {
+          "n": 14,
+          "mape_pct": 1.630786566777926,
+          "max_abs_pct": 2.783075120200953
+        },
+        "M2_free": {
+          "n": 14,
+          "mape_pct": 1.6124888686341685,
+          "max_abs_pct": 2.7658166141869787
+        },
+        "M3_free": {
+          "n": 14,
+          "mape_pct": 16.89405992137677,
+          "max_abs_pct": 44.12394156978497
+        },
+        "LIN_pred": {
+          "n": 14,
+          "mape_pct": 38.660167841441606,
+          "max_abs_pct": 51.05985674294344
+        },
+        "LIN_meas": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        }
+      },
+      "primary_by_break_point": {
+        "a_output_unit_only": {
+          "n": 1,
+          "mape_pct": 5.38873715114315,
+          "max_abs_pct": 5.38873715114315
+        },
+        "b_near_vram_limit": {
+          "n": 1,
+          "mape_pct": 3.5203872042321707,
+          "max_abs_pct": 3.5203872042321707
+        },
+        "c_final_step": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "d_low_gpu_duty": {
+          "n": 10,
+          "mape_pct": 4.981783842552231,
+          "max_abs_pct": 5.9949337424029565
+        },
+        "regular": {
+          "n": 3,
+          "mape_pct": 4.668496541492259,
+          "max_abs_pct": 5.377306050029496
+        }
+      },
+      "h3": {
+        "threshold_pct": 10.0,
+        "n_large": 0,
+        "n_large_in_regions": 0,
+        "large_by_region": {},
+        "regular_n": 3,
+        "regular_within_band": true,
+        "regular_max_abs_pct": 5.377306050029496
+      },
+      "h2_half_point": {
+        "ngl": 25,
+        "n_layers_gpu": 24,
+        "below_linear_pct": 50.61486596892445,
+        "primary_err_pct": -4.937287702459316
+      },
+      "between_sessions": {
+        "n": 0
+      },
+      "fallback_flagged": [
+        {
+          "ngl": 42,
+          "t_meas": 0.06506009734375,
+          "err_pct_M1_fixed": -3.6675251831248317,
+          "err_pct_M2_fixed": -3.6322942951676622,
+          "err_pct_M3_fixed": -49.45428289280076,
+          "err_pct_M1_free": -1.9384182149188685,
+          "err_pct_M2_free": -1.9031873269616988,
+          "err_pct_M3_free": -47.96086040828014,
+          "err_pct_LIN_pred": -34.59564575716731,
+          "err_pct_LIN_meas": null
+        },
+        {
+          "ngl": 43,
+          "t_meas": 0.0615716790625,
+          "err_pct_M1_fixed": -3.607637406610478,
+          "err_pct_M2_fixed": -3.5704104698937855,
+          "err_pct_M3_fixed": -45.601834072010725,
+          "err_pct_M1_free": -2.0513454227747743,
+          "err_pct_M2_free": -2.0141184860580816,
+          "err_pct_M3_free": -46.10059323261811,
+          "err_pct_LIN_pred": -32.191006134408525,
+          "err_pct_LIN_meas": null
+        },
+        {
+          "ngl": 44,
+          "t_meas": 0.0575134109375,
+          "err_pct_M1_fixed": -2.535287048267942,
+          "err_pct_M2_fixed": -2.4954333000266655,
+          "err_pct_M3_fixed": -40.7145090628024,
+          "err_pct_M1_free": -1.156121379538696,
+          "err_pct_M2_free": -1.1162676312974196,
+          "err_pct_M3_free": -41.203702837166404,
+          "err_pct_LIN_pred": -28.747515036381625,
+          "err_pct_LIN_meas": null
+        }
+      ]
+    },
+    "qwen2.5-7b-instruct-q4_k_m": {
+      "all": {
+        "M1_fixed": {
+          "n": 16,
+          "mape_pct": 4.099835324350673,
+          "max_abs_pct": 7.776183834124795
+        },
+        "M2_fixed": {
+          "n": 16,
+          "mape_pct": 4.057210580216193,
+          "max_abs_pct": 7.70220839527743
+        },
+        "M3_fixed": {
+          "n": 16,
+          "mape_pct": 20.706750611997226,
+          "max_abs_pct": 48.345348727309826
+        },
+        "M1_free": {
+          "n": 16,
+          "mape_pct": 1.7432489248190142,
+          "max_abs_pct": 6.511690779941187
+        },
+        "M2_free": {
+          "n": 16,
+          "mape_pct": 1.7033522197228361,
+          "max_abs_pct": 6.437715341093822
+        },
+        "M3_free": {
+          "n": 16,
+          "mape_pct": 18.604939178787383,
+          "max_abs_pct": 48.889652454200146
+        },
+        "LIN_pred": {
+          "n": 16,
+          "mape_pct": 30.538706997284223,
+          "max_abs_pct": 49.84655237868207
+        },
+        "LIN_meas": {
+          "n": 16,
+          "mape_pct": 29.48343980126645,
+          "max_abs_pct": 49.35751157671711
+        }
+      },
+      "split_only": {
+        "M1_fixed": {
+          "n": 14,
+          "mape_pct": 4.359501457078563,
+          "max_abs_pct": 7.776183834124795
+        },
+        "M2_fixed": {
+          "n": 14,
+          "mape_pct": 4.310787463782014,
+          "max_abs_pct": 7.70220839527743
+        },
+        "M3_fixed": {
+          "n": 14,
+          "mape_pct": 23.338814598653936,
+          "max_abs_pct": 48.345348727309826
+        },
+        "M1_free": {
+          "n": 14,
+          "mape_pct": 1.915494315591703,
+          "max_abs_pct": 6.511690779941187
+        },
+        "M2_free": {
+          "n": 14,
+          "mape_pct": 1.8698980811960708,
+          "max_abs_pct": 6.437715341093822
+        },
+        "M3_free": {
+          "n": 14,
+          "mape_pct": 21.18597793625929,
+          "max_abs_pct": 48.889652454200146
+        },
+        "LIN_pred": {
+          "n": 14,
+          "mape_pct": 34.57535479757404,
+          "max_abs_pct": 49.84655237868207
+        },
+        "LIN_meas": {
+          "n": 14,
+          "mape_pct": 33.69535977287593,
+          "max_abs_pct": 49.35751157671711
+        }
+      },
+      "primary_by_break_point": {
+        "a_output_unit_only": {
+          "n": 1,
+          "mape_pct": 3.139323553995066,
+          "max_abs_pct": 3.139323553995066
+        },
+        "b_near_vram_limit": {
+          "n": 0,
+          "mape_pct": null,
+          "max_abs_pct": null
+        },
+        "c_final_step": {
+          "n": 1,
+          "mape_pct": 0.36839621093520236,
+          "max_abs_pct": 0.36839621093520236
+        },
+        "d_low_gpu_duty": {
+          "n": 7,
+          "mape_pct": 5.177079345222333,
+          "max_abs_pct": 6.597596490356206
+        },
+        "regular": {
+          "n": 7,
+          "mape_pct": 3.692870001160596,
+          "max_abs_pct": 7.776183834124795
+        }
+      },
+      "h3": {
+        "threshold_pct": 10.0,
+        "n_large": 0,
+        "n_large_in_regions": 0,
+        "large_by_region": {},
+        "regular_n": 7,
+        "regular_within_band": true,
+        "regular_max_abs_pct": 7.776183834124795
+      },
+      "h2_half_point": {
+        "ngl": 15,
+        "n_layers_gpu": 14,
+        "below_linear_pct": 49.784452482705866,
+        "primary_err_pct": -5.485108938047083
+      },
+      "between_sessions": {
+        "n": 0
+      },
+      "fallback_flagged": []
+    },
+    "overall_split_only": {
+      "M1_fixed": {
+        "n": 42,
+        "mape_pct": 3.3286224603001693,
+        "max_abs_pct": 7.776183834124795
+      },
+      "M2_fixed": {
+        "n": 42,
+        "mape_pct": 3.302168320768957,
+        "max_abs_pct": 7.70220839527743
+      },
+      "M3_fixed": {
+        "n": 42,
+        "mape_pct": 21.20361107778723,
+        "max_abs_pct": 48.345348727309826
+      },
+      "M1_free": {
+        "n": 42,
+        "mape_pct": 1.9619573972953777,
+        "max_abs_pct": 6.511690779941187
+      },
+      "M2_free": {
+        "n": 42,
+        "mape_pct": 1.9483139332058663,
+        "max_abs_pct": 6.437715341093822
+      },
+      "M3_free": {
+        "n": 42,
+        "mape_pct": 18.74566974511443,
+        "max_abs_pct": 48.889652454200146
+      },
+      "LIN_pred": {
+        "n": 42,
+        "mape_pct": 35.63668976263072,
+        "max_abs_pct": 51.05985674294344
+      },
+      "LIN_meas": {
+        "n": 28,
+        "mape_pct": 33.84031713825113,
+        "max_abs_pct": 49.589770902837294
+      }
+    }
+  },
+  "vram_label_vs_outcome": {
+    "fits": {
+      "ok": 44,
+      "not_run": 55
+    },
+    "borderline": {
+      "ok": 2,
+      "ok_flagged": 3
+    },
+    "exceeds": {
+      "ok_flagged": 1,
+      "oom": 5
+    }
+  }
+}
