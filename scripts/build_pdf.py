@@ -36,6 +36,7 @@ EDGE = os.environ.get(
 CSS = r"""
 @page { size: A4; margin: 2.2cm; @bottom-center { content: counter(page); font: 9.5pt "Times New Roman", serif; } }
 html { font-size: 11pt; }
+a { white-space: nowrap; color: #003399; text-decoration: none; }
 body { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 11pt; line-height: 1.38;
        color: #000; text-align: justify; hyphens: auto; margin: 0; orphans: 3; widows: 3; }
 h1 { font-size: 17pt; line-height: 1.22; text-align: center; margin: 0 0 .5em; }
