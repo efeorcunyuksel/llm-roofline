@@ -1,4 +1,4 @@
-# Does a two-bandwidth memory model predict llama.cpp decoding speed under partial GPU offload?
+# Does a two-bandwidth memory model predict llama.cpp speed under partial GPU offload?
 
 **Efe Orçun Yüksel**, student ID 81051
 Vistula University, Architecture of Computers, Student Research Challenge, November 2026
@@ -6,6 +6,8 @@ Vistula University, Architecture of Computers, Student Research Challenge, Novem
 ## Abstract
 
 When a large language model (LLM) does not fit in an 8 GB laptop GPU, llama.cpp can split its layers between GPU memory and system RAM; intuition says speed then grows linearly with the GPU's share. I test an additive alternative: time per token is the bytes read from each memory over its bandwidth, plus a per-layer cost, calibrated only on single-device configurations, with predictions committed before testing. On one laptop and three Qwen2.5 models, its mean absolute percentage error was 0.81%, 5.16% and 4.14%, against 31.58%, 36.62% and 30.59% for the linear baseline; at half offload, measured speed was 49.6% to 50.8% below the baseline. No error exceeded 10%, so the predicted break regions did not appear; the GPU stayed at or near full power during generation. In an exploratory session in the vendor's "Turbo" mode, where the GPU dropped to low-power states, offloading one layer made generation 18.8% to 21.3% slower than CPU-only; clock scaling explained only part of this.
+
+**Keywords:** LLM inference; memory bandwidth; partial GPU offload; llama.cpp; performance model; preregistration
 
 ## 1 Introduction
 
@@ -177,7 +179,7 @@ I used Claude (Anthropic), through Claude Code, an agent that reads and writes f
 - **Literature:** finding sources and checking bibliographic data.
 - **Writing:** drafting and editing this manuscript.
 
-Verification: [TO BE CONFIRMED BY THE AUTHOR BEFORE SUBMISSION: what the author verified himself]
+Verification: I read the full manuscript. On my own computer I ran the test suite and the evaluation from the raw data and compared the output with Table 2. Two further checks were carried out by the AI assistant in separate review passes, not by me by hand: recomputing the reported numbers from the raw files, and opening each cited source to compare it with the sentence that cites it (`paper/AUDIT.md`, `paper/CITATION_CHECK_2026-11-29.md`).
 
 I chose the topic, with the course coordinator's approval, and own the hardware used for all measurements. I take responsibility for the content of the paper, the code and the data.
 

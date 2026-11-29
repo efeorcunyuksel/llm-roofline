@@ -1,7 +1,7 @@
 # Declaration of Generative AI and AI-Assisted Technologies
 
 Author: Efe Orçun Yüksel (student ID 81051). Paper: "Does a two-bandwidth memory
-model predict llama.cpp decoding speed under partial GPU offload?"
+model predict llama.cpp speed under partial GPU offload?"
 
 The manuscript (`paper/paper.md`, section "Declaration of Generative AI and
 AI-Assisted Technologies") contains a short version of this statement. This
@@ -38,7 +38,7 @@ The use was extensive. The assistant:
 
 ## Verification
 
-[TO BE CONFIRMED BY THE AUTHOR BEFORE SUBMISSION: what the author verified himself]
+I read the full manuscript. On my own computer I ran the test suite and the evaluation from the raw data and compared the output with Table 2. Two further checks were carried out by the AI assistant in separate review passes, not by me by hand: recomputing the reported numbers from the raw files, and opening each cited source to compare it with the sentence that cites it (`paper/AUDIT.md`, `paper/CITATION_CHECK_2026-11-29.md`).
 
 ## What the author did
 
