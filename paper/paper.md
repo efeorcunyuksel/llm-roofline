@@ -156,7 +156,7 @@ In the confirmatory sessions the largest errors (about −5%) came from the CPU 
 
 ### 4.3 Limitations
 
-One laptop, one llama.cpp build, one model family (Qwen2.5), two weight formats; generation only, at a 256-cell context. M1 is about 5% optimistic on the CPU side for Q4_K_M. The 7B Q4_K_M endpoints coincide with calibration configurations (its split-only MAPE, 4.32%, avoids them). The 14B break point was predicted at ngl 41 but measured at 44. Four flagged runs are excluded (preregistration section 9) by a criterion that looks conservative here, leaving 7B Q8_0 without a counted full-offload point. Two CV definitions were used, and only two sessions, about 1% apart. Mechanism (i) lacks a confirmatory test; D1 is one run per arm. The exploratory session has single runs, six noisy, and differs in mode, CPU speed and monitor; the mode was never logged.
+One laptop, one llama.cpp build, one model family (Qwen2.5), two weight formats; generation only, at a 256-token context. M1 is about 5% optimistic on the CPU side for Q4_K_M. The 7B Q4_K_M endpoints coincide with calibration configurations (its split-only MAPE, 4.32%, avoids them). The 14B break point was predicted at ngl 41 but measured at 44. Four flagged runs are excluded (preregistration section 9) by a criterion that looks conservative here, leaving 7B Q8_0 without a counted full-offload point. Two CV definitions were used, and only two sessions, about 1% apart. Mechanism (i) lacks a confirmatory test; D1 is one run per arm. The exploratory session has single runs, six noisy, and differs in mode, CPU speed and monitor; the mode was never logged.
 
 ## 5 Conclusion
 
