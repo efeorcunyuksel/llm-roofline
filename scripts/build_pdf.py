@@ -147,7 +147,16 @@ def main():
             "--user-data-dir=" + str(Path(td) / "profile"),
             "--print-to-pdf=" + str(tmp_pdf), hp.as_uri(),
         ], capture_output=True, text=True)
-        if not tmp_pdf.exists():
+        # Newer Edge builds return before the file is written; wait for it.
+        import time
+        last, t0 = -1, time.time()
+        while time.time() - t0 < 60:
+            size = tmp_pdf.stat().st_size if tmp_pdf.exists() else -1
+            if size > 0 and size == last:
+                break
+            last = size
+            time.sleep(1.0)
+        if not tmp_pdf.exists() or tmp_pdf.stat().st_size == 0:
             sys.exit("Edge produced no PDF:\n" + r.stdout + r.stderr)
         OUT.write_bytes(tmp_pdf.read_bytes())
         if os.environ.get("KEEP_HTML"):
