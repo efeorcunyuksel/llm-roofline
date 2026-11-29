@@ -13,7 +13,7 @@ When a large language model (LLM) does not fit in an 8 GB laptop GPU, llama.cpp 
 
 At batch size 1, an LLM generates each token by multiplying one activation vector with every weight matrix, so each weight is read once per token and memory traffic dominates the time [1], [2]. In roofline terms, bandwidth, not peak compute, sets the speed [3]: a bandwidth form of the memory wall [4].
 
-The 8 GB GPU used here (7106 MiB free) cannot hold a 14-billion-parameter model at 4-bit precision. llama.cpp [5] then offers partial offload: `-ngl n` places n layer units in video memory (VRAM) and the rest in system RAM, which the central processing unit (CPU) reads far more slowly. The intuition that tokens per second (t/s) grows linearly with the GPU's share conflicts with Amdahl's argument [6]: the slow part bounds the total time. Yildiz et al. found that throughput in Ollama does not scale linearly with the share of layers on the GPU, especially for smaller models, but proposed no performance model [7].
+The 8 GB GPU used here (7106 MiB free) cannot hold a 14-billion-parameter model at 4-bit precision. llama.cpp [5] then offers partial offload: `-ngl n` places n layer units in video memory (VRAM) and the rest in system RAM, which the central processing unit (CPU) reads far more slowly. The intuition that tokens per second (t/s) grows linearly with the GPU's share conflicts with Amdahl's argument [6]: the slow part bounds the total time. Yildiz et al. found that throughput in Ollama does not scale linearly with the share of layers on the GPU, especially for smaller models, but did not model it [7].
 
 Hybrid systems place work using bytes-over-bandwidth costs, PowerInfer with a single profiled CPU–GPU synchronisation cost per layer [8], FlexGen with the maximum of overlapped transfer and compute times [9]; neither reports how well such costs predict speed. A llama.cpp maintainer wrote informally that runtime decreases linearly with each offloaded layer [10], which is the additive model; I found no preregistered out-of-sample test of it.
 
@@ -197,7 +197,7 @@ I chose the topic, with the course coordinator's approval, and own the hardware 
 
 [6] G. M. Amdahl, "Validity of the single processor approach to achieving large scale computing capabilities," in *Proc. AFIPS Spring Joint Comput. Conf.*, Atlantic City, NJ, USA, Apr. 1967, vol. 30, pp. 483–485, doi: 10.1145/1465482.1465560.
 
-[7] M. Yildiz, P. Spadaccino, A. Rolich, F. Cuomo, and A. Baiocchi, "Towards multi-model LLM schedulers: Empirical insights into offloading and preemption," 2026, *arXiv:2605.19593*.
+[7] M. Yildiz, P. Spadaccino, A. Rolich, F. Cuomo, and A. Baiocchi, "Towards multi-model LLM schedulers: Empirical insights into offloading and preemption," in *Proc. 2026 Mediterranean Artif. Intell. Netw. Conf. (MAIN)*, Palermo, Italy, Jul. 2026, pp. 1–10, doi: 10.1109/MAIN71116.2026.11622343.
 
 [8] Y. Song, Z. Mi, H. Xie, and H. Chen, "PowerInfer: Fast large language model serving with a consumer-grade GPU," in *Proc. ACM SIGOPS 30th Symp. Operating Syst. Princ. (SOSP)*, Austin, TX, USA, 2024, pp. 590–606, doi: 10.1145/3694715.3695964.
 
@@ -209,13 +209,13 @@ I chose the topic, with the course coordinator's approval, and own the hardware 
 
 [12] J. D. McCalpin, "Memory bandwidth and machine balance in current high performance computers," *IEEE Comput. Soc. Tech. Committee Comput. Archit. (TCCA) Newsl.*, pp. 19–25, Dec. 1995.
 
-[13] J. D. McCalpin, "STREAM: Sustainable memory bandwidth in high performance computers," Univ. Virginia, Charlottesville, VA, USA, continually updated tech. rep., 1991–2007. [Online]. Available: http://www.cs.virginia.edu/stream/
+[13] J. D. McCalpin, "STREAM: Sustainable memory bandwidth in high performance computers," Univ. Virginia, Charlottesville, VA, USA, continually updated tech. rep., 1991–2007. [Online]. Available: https://www.cs.virginia.edu/stream/
 
 [14] ggml-org, "GGUF," *ggml* documentation, docs/gguf.md, commit cd6d2b7, Nov. 8, 2026. [Online]. Available: https://github.com/ggml-org/ggml/blob/master/docs/gguf.md
 
 [15] Qwen Team, A. Yang *et al.*, "Qwen2.5 technical report," 2024, *arXiv:2412.15115*.
 
-[16] NVIDIA Corporation, "Release 545 driver for Windows, version 546.01: Release notes," RN-08399-546.01_v01, Oct. 31, 2023. [Online]. Available: https://us.download.nvidia.com/Windows/546.01/546.01-win11-win10-release-notes.pdf
+[16] NVIDIA Corporation, "System memory fallback for Stable Diffusion," NVIDIA Support Knowledgebase, answer ID 5490, updated Oct. 31, 2023. Accessed: Nov. 29, 2026. [Online]. Available: https://nvidia.custhelp.com/app/answers/detail/a_id/5490
 
 [17] B. A. Nosek, C. R. Ebersole, A. C. DeHaven, and D. T. Mellor, "The preregistration revolution," *Proc. Natl. Acad. Sci. USA*, vol. 115, no. 11, pp. 2600–2606, 2018, doi: 10.1073/pnas.1708274114.
 
